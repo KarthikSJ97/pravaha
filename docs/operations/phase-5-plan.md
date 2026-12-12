@@ -16,6 +16,32 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
 | **7** | Compaction + retention workflows | Inventory (ADR 0016) then bounded compact/delete |
 | **8** | Failure tests, worker restart, Phase 5 exit, README **Complete** | [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) Phase 5 checklist |
 
+## Slice 8 verification
+
+```bash
+go test -race -count=1 ./src/cadence-worker/... ./src/internal/cadence/...
+make build-cadence-worker
+make sync-env
+make dev-up-cadence
+curl -s http://localhost:18087/readyz
+make cadence-snapshot REGION=karnataka
+make cadence-snapshot REGION=karnataka
+make cadence-resume-probe RESUME_ID=slice8-1
+make cadence-ping
+```
+
+Expect unit tests to cover retry-then-succeed and exhaust-retries. Snapshot
+completes without downloading a PBF (`present=false` unless a manifest is
+mounted). Second `REGION=karnataka` start is rejected. Resume probe result
+`resumed:pong:pong` after `cadence-worker` restart. Cadence Web:
+`pravaha/snapshot/karnataka`, `pravaha/resume-probe/slice8-1`.
+See [phase-5-exit-criteria.md](phase-5-exit-criteria.md) and
+[ADR 0023](../architecture/adr/0023-cadence-snapshot-workflow.md).
+
+## Slice 3 verification
+
+Slice 3 (snapshot) landed with slice 8. Same as `make cadence-snapshot` above.
+
 ## Scope notes
 
 - **Kafka** remains the high-volume event path.

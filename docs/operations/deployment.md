@@ -36,8 +36,9 @@ optionally verifies TCP connectivity to configured brokers.
   Not on the default `dev-up` path. Slice 6 mounts `hdfs-data` read-only on the
   worker for `ReconcileWorkflow` (ADR 0021).
 
-**Not included yet:** WebHDFS sink mode, snapshot Cadence workflow, Hive, Presto
-(later phases per `PROJECT_CONTEXT.md`).
+**Not included yet:** WebHDFS sink mode, Hive, Presto (later phases per
+`PROJECT_CONTEXT.md`). Snapshot Cadence workflow is ADR 0023 (`make cadence-snapshot`);
+it does not download the PBF.
 
 ## Distributed-test profile (`compose.distributed.yaml`)
 

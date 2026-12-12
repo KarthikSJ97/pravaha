@@ -33,7 +33,8 @@ profile; `make dev-reset-volumes` deletes the volume.
 ## Worker (slice 2)
 
 `cadence-worker` polls task list **`pravaha-lifecycle`** (ADR 0018). Slice 2
-registers only **PingWorkflow** so pollers start.
+registers **PingWorkflow** so pollers start; later slices add lifecycle jobs
+on the same list.
 
 ```bash
 make cadence-tasklist-describe
@@ -48,6 +49,30 @@ Cadence server or the `pravaha` domain.
 ```bash
 docker compose -f deployments/docker/compose.yaml -f deployments/docker/compose.cadence.yaml \
   --profile cadence restart cadence-worker
+```
+
+## Snapshot / bootstrap (slice 3)
+
+`SnapshotWorkflow` records the Phase 1 bootstrap contract (region, snapshot
+topic, expected manifest/alignment paths). It does **not** download the PBF
+([ADR 0023](../architecture/adr/0023-cadence-snapshot-workflow.md)). Workflow id
+`pravaha/snapshot/<region>`.
+
+```bash
+make cadence-snapshot REGION=karnataka
+```
+
+`present=false` until `make osm-snapshot-download` has written a manifest the
+worker can read. Reusing the same region after success is rejected.
+
+## Resume probe (slice 8)
+
+`ResumeProbeWorkflow` pings, sleeps 20s, then pings again. Start it, restart
+`cadence-worker`, and observe `resumed:pong:pong` — history lives on the
+Cadence server, not the worker process.
+
+```bash
+make cadence-resume-probe RESUME_ID=slice8-1
 ```
 
 ## Replay workflow (slice 4)
@@ -114,3 +139,8 @@ make cadence-retention PATH_PREFIX=pravaha/replay/run_id=scenario-baseline \
 
 Workflow ids: `pravaha/compact/<run_id>`, `pravaha/retention/<run_id>`.
 See [ADR 0022](../architecture/adr/0022-cadence-compact-retention.md).
+
+## Exit criteria
+
+[phase-5-exit-criteria.md](phase-5-exit-criteria.md) maps `PROJECT_CONTEXT.md`
+Phase 5. Kafka remains the per-event path.

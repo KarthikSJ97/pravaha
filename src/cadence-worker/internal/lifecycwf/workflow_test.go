@@ -3,6 +3,7 @@ package lifecycwf
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -33,6 +34,39 @@ func TestCompactWorkflowInventoryOnly(t *testing.T) {
 	}
 	if len(got.Jobs) != 1 || got.Jobs[0].JobID != JobInventory || got.Apply {
 		t.Fatalf("%+v", got)
+	}
+}
+
+func TestCompactWorkflowRetriesSubmit(t *testing.T) {
+	var ts testsuite.WorkflowTestSuite
+	env := ts.NewTestWorkflowEnvironment()
+	env.RegisterWorkflow(CompactWorkflow)
+	acts := &Activities{}
+	env.RegisterActivity(acts.PlanCompact)
+	env.RegisterActivity(acts.Submit)
+
+	env.OnActivity(acts.Submit, mock.Anything, mock.Anything).Return(JobResult{}, fmt.Errorf("transient")).Once()
+	env.OnActivity(acts.Submit, mock.Anything, mock.Anything).Return(
+		JobResult{JobID: JobInventory, ExitCode: 0, Summary: []string{"file_count=2"}}, nil,
+	).Once()
+
+	env.ExecuteWorkflow(CompactWorkflow, Input{RunID: "cadence-compact-retry"})
+	if !env.IsWorkflowCompleted() {
+		t.Fatalf("workflow error: %v", env.GetWorkflowError())
+	}
+}
+
+func TestCompactWorkflowFailsAfterRetries(t *testing.T) {
+	var ts testsuite.WorkflowTestSuite
+	env := ts.NewTestWorkflowEnvironment()
+	env.RegisterWorkflow(CompactWorkflow)
+	acts := &Activities{}
+	env.RegisterActivity(acts.PlanCompact)
+	env.RegisterActivity(acts.Submit)
+	env.OnActivity(acts.Submit, mock.Anything, mock.Anything).Return(JobResult{}, fmt.Errorf("permanent"))
+	env.ExecuteWorkflow(CompactWorkflow, Input{RunID: "cadence-compact-fail"})
+	if env.GetWorkflowError() == nil {
+		t.Fatal("expected submit failure after retries")
 	}
 }
 

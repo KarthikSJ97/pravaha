@@ -7,6 +7,7 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/ping"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/reconcilwf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/snapshotwf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/sparkwf"
 	"go.uber.org/cadence/.gen/go/cadence/workflowserviceclient"
 	"go.uber.org/cadence/worker"
@@ -35,6 +36,7 @@ func New(service workflowserviceclient.Interface, domain, taskList string, opts 
 		return nil, err
 	}
 	ping.Register(w)
+	snapshotwf.Register(w, nil)
 	replaywf.Register(w, replayActs)
 	sparkwf.Register(w, sparkActs)
 	reconcilwf.Register(w, reconcileActs)

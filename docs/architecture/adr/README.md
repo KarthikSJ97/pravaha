@@ -27,6 +27,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0020](0020-cadence-spark-etl-workflow.md) | Cadence Spark ETL workflow | Accepted |
 | [0021](0021-cadence-reconcile-workflow.md) | Cadence validation / reconciliation workflow | Accepted |
 | [0022](0022-cadence-compact-retention.md) | Cadence compaction and retention workflows | Accepted |
+| [0023](0023-cadence-snapshot-workflow.md) | Cadence snapshot / bootstrap workflow | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.
