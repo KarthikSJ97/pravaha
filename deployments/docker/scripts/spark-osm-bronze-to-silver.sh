@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Spark local-mode OSM bronze→silver on the hdfs-data volume.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+HDFS_ROOT="${SPARK_HDFS_ROOT:-/hdfs}"
+PATH_PREFIX="${PATH_PREFIX:-pravaha}"
+INGEST_DATE="${INGEST_DATE:?INGEST_DATE is required (YYYY-MM-DD)}"
+JOB_ID="${JOB_ID:-osm-bronze-to-silver}"
+RUN_ID="${RUN_ID:?RUN_ID is required}"
+COMPOSE=(docker compose -f compose.yaml -f compose.spark.yaml --profile spark)
+"${COMPOSE[@]}" up -d spark-dev
+
+"${COMPOSE[@]}" run --rm --no-deps \
+  --entrypoint /opt/spark/bin/spark-submit \
+  spark-dev \
+  --master "local[2]" \
+  "/opt/pravaha/processing/spark/osm/bronze_to_silver.py" \
+  --hdfs-root "${HDFS_ROOT}" \
+  --path-prefix "${PATH_PREFIX}" \
+  --ingest-date "${INGEST_DATE}" \
+  --job-id "${JOB_ID}" \
+  --run-id "${RUN_ID}"

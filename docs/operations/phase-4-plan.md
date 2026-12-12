@@ -43,3 +43,16 @@ make spark-bronze-dry-run PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
 ```
 
 Expect `bronze_record_count` greater than zero. See [spark-etl.md](spark-etl.md).
+
+## Slice 3 verification
+
+Pick an `ingest_date` that exists on the volume (from sink manifests or bronze paths).
+
+```bash
+make dev-up-spark
+make spark-osm-bronze-to-silver INGEST_DATE=2026-12-12 RUN_ID=slice3-smoke-1
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-slice3-1
+```
+
+Expect `accepted` plus `rejected_duplicates` plus `quarantined` to equal `input_records`, Silver Parquet
+under `silver/osm/normalized_events/`, and manifest under `metadata/manifests/spark-etl/osm-bronze-to-silver/`.

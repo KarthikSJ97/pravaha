@@ -12,4 +12,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 2:** `compose.spark.yaml` profile `spark`, `bronze_read_dry_run.py`, `make spark-bronze-dry-run`.
 
+**Slice 3:** `bronze_to_silver.py`, shared helpers in `common/`, `make spark-osm-bronze-to-silver`.
+
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

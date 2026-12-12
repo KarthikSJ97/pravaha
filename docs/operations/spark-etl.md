@@ -38,4 +38,16 @@ make spark-bronze-dry-run PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
 
 Job script: `processing/spark/osm/bronze_read_dry_run.py`.
 
+## OSM bronze→silver (slice 3)
+
+Validates envelope v1, deduplicates on `(source, source_event_id)`, writes Silver Parquet and a
+`spark-etl-run` v1 manifest. Invalid rows land under `quarantine/silver/osm/<job_id>/run_id=<run_id>/`.
+
+```bash
+make spark-osm-bronze-to-silver INGEST_DATE=2026-12-12 RUN_ID=dev-silver-1
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-silver-1
+```
+
+Job script: `processing/spark/osm/bronze_to_silver.py`.
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).

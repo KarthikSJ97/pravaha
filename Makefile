@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -104,3 +104,13 @@ spark-etl-print-paths:
 
 spark-bronze-dry-run:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" bash $(DOCKER_DIR)/scripts/spark-bronze-dry-run.sh
+
+# Usage: make spark-osm-bronze-to-silver INGEST_DATE=2026-12-12 RUN_ID=dev-silver-1 [PATH_PREFIX=pravaha]
+spark-osm-bronze-to-silver:
+	@test -n "$(INGEST_DATE)" || (echo "INGEST_DATE is required (YYYY-MM-DD)" >&2; exit 2)
+	@test -n "$(RUN_ID)" || (echo "RUN_ID is required" >&2; exit 2)
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	RUN_ID="$(RUN_ID)" \
+	JOB_ID="$(or $(JOB_ID),osm-bronze-to-silver)" \
+	bash $(DOCKER_DIR)/scripts/spark-osm-bronze-to-silver.sh

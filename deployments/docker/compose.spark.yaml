@@ -9,7 +9,7 @@ services:
     networks: [pravaha]
     user: "0:0"
     volumes:
-      - hdfs-data:/hdfs:ro
+      - hdfs-data:/hdfs
       - ../../processing/spark:/opt/pravaha/processing/spark:ro
     working_dir: /opt/pravaha
     command: ["tail", "-f", "/dev/null"]
