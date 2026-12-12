@@ -10,6 +10,7 @@ import (
 
 	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/connector"
+	"github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/job"
 	"github.com/KarthikSJ97/pravaha/src/internal/health"
 	"github.com/KarthikSJ97/pravaha/src/internal/httpserver"
 	"github.com/KarthikSJ97/pravaha/src/internal/kafkaready"
@@ -25,6 +26,18 @@ func main() {
 	}
 
 	log := logging.New(cfg.LogLevel, cfg.LogFormat).With("service", cfg.ServiceName)
+	m := metrics.New(cfg.ServiceName)
+
+	if cfg.SnapshotJobMode != "" {
+		log.Info("running one-shot job", "mode", cfg.SnapshotJobMode)
+		if err := job.Run(context.Background(), cfg, log, m); err != nil {
+			log.Error("job failed", "error", err)
+			os.Exit(1)
+		}
+		log.Info("job completed", "mode", cfg.SnapshotJobMode)
+		return
+	}
+
 	log.Info("starting",
 		"http_addr", cfg.HTTPAddr,
 		"raw_topic", cfg.RawTopic,
@@ -37,7 +50,6 @@ func main() {
 		return cfg.WorkerConfigOK()
 	})
 
-	m := metrics.New(cfg.ServiceName)
 	m.SetGauge(cfg.WorkerEnabledMetric, gauge(cfg.WorkerEnabled))
 	srv := httpserver.New(cfg.HTTPAddr, log, healthHandler, m)
 

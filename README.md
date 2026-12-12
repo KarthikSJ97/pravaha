@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 1 — slice 5 next (snapshot downloader); OSM replication → Kafka raw topic in `src/connectors/osm/internal/rawpublish`.
+**Current work:** Phase 1 — exit criteria review; snapshot bootstrap in `docs/operations/osm-karnataka-bootstrap.md` and `make osm-snapshot-download`.
 
 ## Repository layout
 
@@ -59,6 +59,7 @@ Documentation:
 - [Local development](docs/operations/local-development.md)
 - [Phase 0 PR plan](docs/operations/phase-0-pr-plan.md)
 - [Phase 1 plan](docs/operations/phase-1-plan.md)
+- [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License
 

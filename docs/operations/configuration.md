@@ -50,6 +50,11 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 | `PRAVAHA_OSM_KAFKA_REQUIRED_ACKS` | `all`, `1`, or `0` |
 | `PRAVAHA_METRIC_OSM_KAFKA_PUBLISH_*` | Publish success/error counters |
 | `PRAVAHA_METRIC_OSM_CHECKPOINT_SEQUENCE` | Gauge: last checkpointed sequence |
+| `PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC` | Kafka topic for snapshot manifest units |
+| `PRAVAHA_OSM_SNAPSHOT_*` | Snapshot download paths, Geofabrik URL, job mode (`download` / `align`) |
+| `PRAVAHA_OSM_BOOTSTRAP_*` | Replication join sequence, alignment file, verified flag |
+
+See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 
 ## Compose / infrastructure (.env)
 

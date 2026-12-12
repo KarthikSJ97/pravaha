@@ -39,6 +39,27 @@ type Config struct {
 	MetricKafkaPublishTotal       string
 	MetricKafkaPublishErrorsTotal string
 	MetricCheckpointSequence      string
+
+	SnapshotRawTopic string
+	SnapshotJobMode  string
+
+	SnapshotSourceURL       string
+	SnapshotDataPath        string
+	SnapshotManifestPath    string
+	SnapshotGeographicScope string
+	SnapshotSkipIfPresent   bool
+
+	BootstrapAlignmentPath        string
+	BootstrapReplicationSequence  *int64
+	BootstrapReplicationStateTS   string
+	BootstrapVerified             bool
+	BootstrapNotes                string
+	BootstrapApplyOnDownload      bool
+
+	MetricSnapshotDownloadTotal       string
+	MetricSnapshotDownloadErrorsTotal string
+	MetricSnapshotDownloadBytes       string
+	MetricBootstrapAligned            string
 }
 
 func Load() (Config, error) {
@@ -122,6 +143,26 @@ func Load() (Config, error) {
 	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
 		return Config{}, err
 	}
+	snapshotTopic, err := config.RequireEnv("OSM_RAW_SNAPSHOT_TOPIC")
+	if err != nil {
+		return Config{}, err
+	}
+	metricSnapDL, err := config.RequireEnv("METRIC_OSM_SNAPSHOT_DOWNLOAD_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricSnapDLErr, err := config.RequireEnv("METRIC_OSM_SNAPSHOT_DOWNLOAD_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricSnapBytes, err := config.RequireEnv("METRIC_OSM_SNAPSHOT_DOWNLOAD_BYTES")
+	if err != nil {
+		return Config{}, err
+	}
+	metricBootstrap, err := config.RequireEnv("METRIC_OSM_BOOTSTRAP_ALIGNED")
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
 		Common:                       common,
@@ -145,13 +186,59 @@ func Load() (Config, error) {
 		MetricKafkaPublishTotal:           metricPublish,
 		MetricKafkaPublishErrorsTotal:     metricPublishErr,
 		MetricCheckpointSequence:          metricCheckpoint,
+		SnapshotRawTopic:                  snapshotTopic,
+		SnapshotJobMode:                   strings.ToLower(strings.TrimSpace(config.EnvOptional("OSM_SNAPSHOT_JOB_MODE"))),
+		SnapshotSourceURL:                 strings.TrimSpace(config.EnvOptional("OSM_SNAPSHOT_SOURCE_URL")),
+		SnapshotDataPath:                  strings.TrimSpace(config.EnvOptional("OSM_SNAPSHOT_DATA_PATH")),
+		SnapshotManifestPath:              strings.TrimSpace(config.EnvOptional("OSM_SNAPSHOT_MANIFEST_PATH")),
+		SnapshotGeographicScope:           strings.TrimSpace(config.EnvOptional("OSM_SNAPSHOT_GEOGRAPHIC_SCOPE")),
+		BootstrapAlignmentPath:            strings.TrimSpace(config.EnvOptional("OSM_BOOTSTRAP_ALIGNMENT_PATH")),
+		BootstrapReplicationStateTS:       strings.TrimSpace(config.EnvOptional("OSM_BOOTSTRAP_REPLICATION_STATE_TIMESTAMP")),
+		BootstrapNotes:                    strings.TrimSpace(config.EnvOptional("OSM_BOOTSTRAP_NOTES")),
+		MetricSnapshotDownloadTotal:       metricSnapDL,
+		MetricSnapshotDownloadErrorsTotal: metricSnapDLErr,
+		MetricSnapshotDownloadBytes:       metricSnapBytes,
+		MetricBootstrapAligned:            metricBootstrap,
 	}
+
+	skipIfPresent, err := config.RequireBool("OSM_SNAPSHOT_SKIP_IF_PRESENT")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.SnapshotSkipIfPresent = skipIfPresent
+
+	bootstrapVerified, err := config.RequireBool("OSM_BOOTSTRAP_VERIFIED")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.BootstrapVerified = bootstrapVerified
+
+	applyOnDL, err := config.RequireBool("OSM_BOOTSTRAP_APPLY_ON_DOWNLOAD")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.BootstrapApplyOnDownload = applyOnDL
 
 	startSeq, err := optionalInt64("OSM_REPLICATION_START_SEQUENCE")
 	if err != nil {
 		return Config{}, err
 	}
 	cfg.ReplicationStartSequence = startSeq
+
+	bootstrapSeq, err := optionalInt64("OSM_BOOTSTRAP_REPLICATION_SEQUENCE")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.BootstrapReplicationSequence = bootstrapSeq
+
+	if cfg.SnapshotJobMode != "" && cfg.SnapshotJobMode != "download" && cfg.SnapshotJobMode != "align" {
+		return Config{}, fmt.Errorf("OSM_SNAPSHOT_JOB_MODE must be download, align, or empty")
+	}
+	if cfg.SnapshotSourceURL != "" {
+		if _, err := url.ParseRequestURI(cfg.SnapshotSourceURL); err != nil {
+			return Config{}, fmt.Errorf("OSM_SNAPSHOT_SOURCE_URL: %w", err)
+		}
+	}
 
 	if cfg.PollInterval <= 0 {
 		return Config{}, errors.New("OSM_POLL_INTERVAL must be positive")
@@ -216,6 +303,42 @@ func (c Config) WorkerConfigOK() error {
 	}
 	if len(c.KafkaBrokers) == 0 {
 		return errors.New("KAFKA_BROKERS is required when OSM_WORKER_ENABLED=true")
+	}
+	return nil
+}
+
+// SnapshotJobConfigOK validates one-shot download job settings.
+func (c Config) SnapshotJobConfigOK() error {
+	if c.SnapshotSourceURL == "" {
+		return errors.New("OSM_SNAPSHOT_SOURCE_URL is required for download job")
+	}
+	if c.SnapshotDataPath == "" || c.SnapshotManifestPath == "" {
+		return errors.New("OSM_SNAPSHOT_DATA_PATH and OSM_SNAPSHOT_MANIFEST_PATH are required for download job")
+	}
+	if c.SnapshotGeographicScope == "" {
+		return errors.New("OSM_SNAPSHOT_GEOGRAPHIC_SCOPE is required for download job")
+	}
+	if c.BootstrapApplyOnDownload {
+		if err := c.BootstrapAlignConfigOK(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// BootstrapAlignConfigOK validates alignment / checkpoint seeding settings.
+func (c Config) BootstrapAlignConfigOK() error {
+	if c.SnapshotManifestPath == "" {
+		return errors.New("OSM_SNAPSHOT_MANIFEST_PATH is required for bootstrap align")
+	}
+	if c.CheckpointPath == "" {
+		return errors.New("OSM_CHECKPOINT_PATH is required for bootstrap align")
+	}
+	if c.BootstrapAlignmentPath == "" {
+		return errors.New("OSM_BOOTSTRAP_ALIGNMENT_PATH is required for bootstrap align")
+	}
+	if c.BootstrapReplicationSequence == nil {
+		return errors.New("OSM_BOOTSTRAP_REPLICATION_SEQUENCE is required for bootstrap align")
 	}
 	return nil
 }

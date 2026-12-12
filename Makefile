@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes
+.PHONY: build build-osm build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -40,3 +40,9 @@ dev-logs:
 
 dev-reset-volumes:
 	PRAVAHA_CONFIRM_DESTROY=yes bash $(DOCKER_DIR)/scripts/reset-volumes.sh
+
+osm-snapshot-download:
+	bash $(DOCKER_DIR)/scripts/osm-snapshot-job.sh download
+
+osm-bootstrap-align:
+	bash $(DOCKER_DIR)/scripts/osm-snapshot-job.sh align

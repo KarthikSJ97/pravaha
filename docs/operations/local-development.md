@@ -82,7 +82,8 @@ make lint    # requires golangci-lint
 - **Phase 0** — platform skeleton, observability, CI (complete).
 - **Phase 1 slice 1** — raw OSM Kafka topics + Kafbat UI (see [phase-1-plan.md](phase-1-plan.md)).
 - **Phase 1 slice 2** — OSM connector skeleton (`src/connectors/osm`); worker off by default.
-- **Phase 1 slice 3+** — replication fetch, checkpoints, Kafka produce.
+- **Phase 1 slices 3–4** — replication fetch, checkpoints, Kafka produce.
+- **Phase 1 slice 5** — snapshot download and bootstrap alignment (`make osm-snapshot-download`).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), and [phase-1-plan.md](phase-1-plan.md).

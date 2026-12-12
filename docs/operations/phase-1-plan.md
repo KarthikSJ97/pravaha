@@ -10,7 +10,7 @@ Goal: fetch genuine OSM data and deliver it reliably to Kafka (`PROJECT_CONTEXT.
 | **2** | OSM connector skeleton + config/metrics/health | `make build-osm`; `/readyz` OK without publishing |
 | **3** | Replication reader + sequence validation + retries | Fetches diffs without silent skip (tests); **no Kafka produce** |
 | **4** | Checkpoint store + Kafka producer + integration tests | Restart/idempotency rules tested; messages on `pravaha.osm.raw.replication` |
-| **5** | Snapshot downloader + bootstrap alignment procedure | Documented Karnataka bootstrap path |
+| **5** | Snapshot downloader + bootstrap alignment procedure | Documented Karnataka bootstrap path; `make osm-snapshot-download` |
 
 Update [`README.md`](../../README.md) status table only when Phase **1 exit criteria** are met.
 
@@ -72,3 +72,23 @@ docker compose -f deployments/docker/compose.yaml exec osm-connector \
 
 Restart connector (`docker compose ... up -d --force-recreate osm-connector`); sequence
 should resume from checkpoint without skipping.
+
+## Slice 5 verification
+
+```bash
+go test -race -count=1 ./src/connectors/osm/internal/snapshot/... ./src/connectors/osm/internal/bootstrap/... ./src/connectors/osm/internal/job/...
+```
+
+Documented procedure: [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
+
+With `make dev-up` and `.env` snapshot URLs set, a download job on the host needs
+`PRAVAHA_KAFKA_BROKERS=localhost:9092` in `.env`. Run:
+
+```bash
+make sync-env
+make osm-snapshot-download
+```
+
+Expect local manifest JSON and (if Kafka reachable) one record on
+`pravaha.osm.raw.snapshot`. After setting bootstrap sequence, `make osm-bootstrap-align`
+seeds the replication checkpoint.

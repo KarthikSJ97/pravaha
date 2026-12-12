@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (Phase 1 — slice 1, strategy); implementation in connector slices
+Accepted (Phase 1 — slice 1 strategy; slice 5 downloader + alignment jobs)
 
 ## Context
 
