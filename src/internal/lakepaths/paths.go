@@ -55,3 +55,9 @@ func SparkETLRunManifestPath(pathPrefix, jobID, runID string) string {
 	root := lakeRoot(pathPrefix)
 	return fmt.Sprintf("%s/metadata/manifests/spark-etl/%s/%s.manifest.json", root, jobID, runID)
 }
+
+// SparkETLCheckpointPath is the curated processing checkpoint (ADR 0015).
+func SparkETLCheckpointPath(pathPrefix, jobID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/checkpoints/spark-etl/%s.checkpoint.json", root, jobID)
+}

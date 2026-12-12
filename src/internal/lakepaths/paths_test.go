@@ -21,3 +21,15 @@ func TestReplayPrefix(t *testing.T) {
 		t.Fatal(p)
 	}
 }
+
+func TestSparkETLCheckpointPath(t *testing.T) {
+	got := SparkETLCheckpointPath("", "osm-bronze-to-silver")
+	want := "pravaha/metadata/checkpoints/spark-etl/osm-bronze-to-silver.checkpoint.json"
+	if got != want {
+		t.Fatal(got)
+	}
+	replay := SparkETLCheckpointPath("pravaha/replay/run_id=dev-1", "osm-bronze-to-silver")
+	if replay != "pravaha/replay/run_id=dev-1/metadata/checkpoints/spark-etl/osm-bronze-to-silver.checkpoint.json" {
+		t.Fatal(replay)
+	}
+}

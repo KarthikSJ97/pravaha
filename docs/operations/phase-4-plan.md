@@ -56,3 +56,16 @@ make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-basel
 
 Expect `accepted` plus `rejected_duplicates` plus `quarantined` to equal `input_records`, Silver Parquet
 under `silver/osm/normalized_events/`, and manifest under `metadata/manifests/spark-etl/osm-bronze-to-silver/`.
+
+## Slice 4 verification
+
+```bash
+go test -race -count=1 ./src/internal/lakepaths/... ./src/contracts/spark-etl-checkpoint/v1/...
+PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint -v
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=slice4-a
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=slice4-b
+```
+
+The second run must print `idempotent_skip=true` and `silver_write=skipped`. Silver
+`part-*.parquet` mtime must not change. Checkpoint:
+`<prefix>/metadata/checkpoints/spark-etl/osm-bronze-to-silver.checkpoint.json`.

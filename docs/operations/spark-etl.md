@@ -50,4 +50,16 @@ make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-basel
 
 Job script: `processing/spark/osm/bronze_to_silver.py`.
 
+## Processing checkpoint (slice 4)
+
+After Silver is finalized, the job writes
+`<prefix>/metadata/checkpoints/spark-etl/<job_id>.checkpoint.json` (ADR 0015).
+A retry of the same Bronze `batch_ids` prints `idempotent_skip=true` and does not
+rewrite committed Parquet.
+
+```bash
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=slice4-a
+make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=slice4-b
+```
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).

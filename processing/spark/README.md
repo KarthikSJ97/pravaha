@@ -14,4 +14,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 3:** `bronze_to_silver.py`, shared helpers in `common/`, `make spark-osm-bronze-to-silver`.
 
+**Slice 4:** processing checkpoint (`common/checkpoint.py`, ADR 0015); re-run skips committed Silver.
+
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

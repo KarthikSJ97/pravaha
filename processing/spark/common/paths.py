@@ -29,6 +29,16 @@ def spark_etl_manifest_rel(path_prefix: str, job_id: str, run_id: str) -> str:
     return f"{root}/metadata/manifests/spark-etl/{job_id}/{run_id}.manifest.json"
 
 
+def spark_etl_checkpoint_rel(path_prefix: str, job_id: str) -> str:
+    root = lake_root(path_prefix)
+    return f"{root}/metadata/checkpoints/spark-etl/{job_id}.checkpoint.json"
+
+
+def bronze_osm_batch_rel(path_prefix: str, ingest_date: str, batch_id: str) -> str:
+    root = lake_root(path_prefix)
+    return f"{root}/normalized/osm/ingest_date={ingest_date}/batch-{batch_id}.ndjson"
+
+
 def silver_quarantine_rel(path_prefix: str, job_id: str, run_id: str) -> str:
     root = lake_root(path_prefix)
     return f"{root}/quarantine/silver/osm/{job_id}/run_id={run_id}"
