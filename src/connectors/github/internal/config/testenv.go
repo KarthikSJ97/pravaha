@@ -18,4 +18,12 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_GITHUB_ARCHIVE_BASE_URL", "")
 	t.Setenv("PRAVAHA_GITHUB_HTTP_TIMEOUT", "120s")
 	t.Setenv("PRAVAHA_GITHUB_CHECKPOINT_PATH", "")
+	t.Setenv("PRAVAHA_GITHUB_FETCH_MAX_ATTEMPTS", "5")
+	t.Setenv("PRAVAHA_GITHUB_FETCH_RETRY_BASE_DELAY", "1s")
+	t.Setenv("PRAVAHA_GITHUB_ARCHIVE_MAX_BATCH", "1")
+	t.Setenv("PRAVAHA_GITHUB_ARCHIVE_TAIL_ON_START", "true")
+	t.Setenv("PRAVAHA_GITHUB_ARCHIVE_START_HOUR", "")
+	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_FETCH_TOTAL", "pravaha_github_archive_fetch_total")
+	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_FETCH_ERRORS_TOTAL", "pravaha_github_archive_fetch_errors_total")
+	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_LAST_COMPLETED_UNIX", "pravaha_github_archive_last_completed_unix")
 }

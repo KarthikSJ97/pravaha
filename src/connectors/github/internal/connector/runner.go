@@ -3,8 +3,12 @@ package connector
 import (
 	"context"
 	"log/slog"
+	"time"
 
+	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/archive"
+	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/checkpoint"
 	githubconfig "github.com/KarthikSJ97/pravaha/src/connectors/github/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/ingest"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
 
@@ -28,12 +32,40 @@ func (r *Runner) Run(ctx context.Context) {
 		<-ctx.Done()
 		return
 	}
-	r.log.Info("github worker enabled; archive ingestion not implemented (slice 3+)",
+	store, err := checkpoint.OpenFile(r.cfg.CheckpointPath)
+	if err != nil {
+		r.log.Error("checkpoint store failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	handler := ingest.NewCheckpointOnly(r.cfg, r.log, r.met, store)
+	worker := archive.NewWorker(r.cfg, r.log, r.met, handler.Handle, store)
+	r.log.Info("github archive worker started",
+		"poll_interval", r.cfg.PollInterval.String(),
 		"archive_base_url", r.cfg.ArchiveBaseURL,
 		"raw_topic", r.cfg.RawTopic,
 		"checkpoint_path", r.cfg.CheckpointPath,
+		"max_batch", r.cfg.ArchiveMaxBatch,
 	)
-	<-ctx.Done()
+
+	ticker := time.NewTicker(r.cfg.PollInterval)
+	defer ticker.Stop()
+
+	runTick := func() {
+		if err := worker.Tick(ctx); err != nil {
+			r.log.Error("archive tick failed", "error", err)
+		}
+	}
+	runTick()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			runTick()
+		}
+	}
 }
 
 func boolToGauge(v bool) float64 {

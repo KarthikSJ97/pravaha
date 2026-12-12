@@ -4,9 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/archivehour"
 	"github.com/KarthikSJ97/pravaha/src/internal/config"
 )
 
@@ -22,6 +24,16 @@ type Config struct {
 	WorkerEnabledMetric string
 	HTTPTimeout         time.Duration
 	CheckpointPath      string
+
+	FetchMaxAttempts    int
+	FetchRetryBaseDelay time.Duration
+	ArchiveMaxBatch     int
+	ArchiveTailOnStart  bool
+	ArchiveStartHour    *archivehour.Hour
+
+	MetricArchiveFetchTotal        string
+	MetricArchiveFetchErrorsTotal  string
+	MetricArchiveLastCompletedUnix string
 }
 
 // Load reads GitHub connector settings from the environment.
@@ -51,17 +63,58 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	fetchAttempts, err := requireInt("GITHUB_FETCH_MAX_ATTEMPTS")
+	if err != nil {
+		return Config{}, err
+	}
+	fetchBaseDelay, err := config.RequireDuration("GITHUB_FETCH_RETRY_BASE_DELAY")
+	if err != nil {
+		return Config{}, err
+	}
+	maxBatch, err := requireInt("GITHUB_ARCHIVE_MAX_BATCH")
+	if err != nil {
+		return Config{}, err
+	}
+	tailOnStart, err := config.RequireBool("GITHUB_ARCHIVE_TAIL_ON_START")
+	if err != nil {
+		return Config{}, err
+	}
+	metricFetch, err := config.RequireEnv("METRIC_GITHUB_ARCHIVE_FETCH_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricFetchErr, err := config.RequireEnv("METRIC_GITHUB_ARCHIVE_FETCH_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricLastHour, err := config.RequireEnv("METRIC_GITHUB_ARCHIVE_LAST_COMPLETED_UNIX")
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
-		Common:              common,
-		ArchiveBaseURL:      strings.TrimRight(strings.TrimSpace(config.EnvOptional("GITHUB_ARCHIVE_BASE_URL")), "/"),
-		RawTopic:            rawTopic,
-		WorkerEnabled:       workerEnabled,
-		PollInterval:        pollInterval,
-		WorkerEnabledMetric: metricWorker,
-		HTTPTimeout:         httpTimeout,
-		CheckpointPath:      strings.TrimSpace(config.EnvOptional("GITHUB_CHECKPOINT_PATH")),
+		Common:                         common,
+		ArchiveBaseURL:                 strings.TrimRight(strings.TrimSpace(config.EnvOptional("GITHUB_ARCHIVE_BASE_URL")), "/"),
+		RawTopic:                       rawTopic,
+		WorkerEnabled:                  workerEnabled,
+		PollInterval:                   pollInterval,
+		WorkerEnabledMetric:            metricWorker,
+		HTTPTimeout:                    httpTimeout,
+		CheckpointPath:                 strings.TrimSpace(config.EnvOptional("GITHUB_CHECKPOINT_PATH")),
+		FetchMaxAttempts:               fetchAttempts,
+		FetchRetryBaseDelay:            fetchBaseDelay,
+		ArchiveMaxBatch:                maxBatch,
+		ArchiveTailOnStart:             tailOnStart,
+		MetricArchiveFetchTotal:        metricFetch,
+		MetricArchiveFetchErrorsTotal:  metricFetchErr,
+		MetricArchiveLastCompletedUnix: metricLastHour,
 	}
+
+	startHour, err := optionalArchiveHour("GITHUB_ARCHIVE_START_HOUR")
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.ArchiveStartHour = startHour
 
 	if cfg.PollInterval <= 0 {
 		return Config{}, errors.New("GITHUB_POLL_INTERVAL must be positive")
@@ -69,12 +122,48 @@ func Load() (Config, error) {
 	if cfg.HTTPTimeout <= 0 {
 		return Config{}, errors.New("GITHUB_HTTP_TIMEOUT must be positive")
 	}
+	if cfg.FetchMaxAttempts < 1 {
+		return Config{}, errors.New("GITHUB_FETCH_MAX_ATTEMPTS must be >= 1")
+	}
+	if cfg.FetchRetryBaseDelay <= 0 {
+		return Config{}, errors.New("GITHUB_FETCH_RETRY_BASE_DELAY must be positive")
+	}
+	if cfg.ArchiveMaxBatch < 1 {
+		return Config{}, errors.New("GITHUB_ARCHIVE_MAX_BATCH must be >= 1")
+	}
+	if !cfg.ArchiveTailOnStart && cfg.ArchiveStartHour == nil {
+		return Config{}, errors.New("GITHUB_ARCHIVE_START_HOUR is required when GITHUB_ARCHIVE_TAIL_ON_START=false")
+	}
 	if cfg.ArchiveBaseURL != "" {
 		if _, err := url.ParseRequestURI(cfg.ArchiveBaseURL); err != nil {
 			return Config{}, fmt.Errorf("GITHUB_ARCHIVE_BASE_URL: %w", err)
 		}
 	}
 	return cfg, nil
+}
+
+func requireInt(key string) (int, error) {
+	v, err := config.RequireEnv(key)
+	if err != nil {
+		return 0, err
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, fmt.Errorf("PRAVAHA_%s: %w", key, err)
+	}
+	return n, nil
+}
+
+func optionalArchiveHour(key string) (*archivehour.Hour, error) {
+	v := strings.TrimSpace(config.EnvOptional(key))
+	if v == "" {
+		return nil, nil
+	}
+	h, err := archivehour.Parse(v)
+	if err != nil {
+		return nil, fmt.Errorf("PRAVAHA_%s: %w", key, err)
+	}
+	return &h, nil
 }
 
 // WorkerConfigOK is required when the ingestion worker is enabled.
