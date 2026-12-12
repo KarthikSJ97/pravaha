@@ -57,3 +57,39 @@ func TestFinalizeLinksOffsetsToPaths(t *testing.T) {
 		t.Fatal("expected idempotent skip")
 	}
 }
+
+func TestFinalizeRecoversAfterDataWithoutManifest(t *testing.T) {
+	root := t.TempDir()
+	lander, err := land.NewFilesystem(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ckptPath := filepath.Join(root, "ckpt.json")
+	store, err := sinkcheckpoint.OpenFile(ckptPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f := Finalizer{Topic: "pravaha.osm.normalized.events", Lander: lander, Checkpoint: store, CheckpointPath: ckptPath}
+
+	msgs := []kafka.Message{{Partition: 0, Offset: 7}}
+	data := []byte("{\"x\":1}\n")
+	res1, err := f.Finalize(msgs, data, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifestAbs := filepath.Join(root, filepath.FromSlash(manifest.RelativePath(res1.Manifest.BatchID)))
+	if err := os.Remove(manifestAbs); err != nil {
+		t.Fatal(err)
+	}
+
+	res2, err := f.Finalize(msgs, data, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res2.Manifest.BatchID != res1.Manifest.BatchID {
+		t.Fatalf("batch ids differ")
+	}
+	if _, err := os.Stat(manifestAbs); err != nil {
+		t.Fatal("manifest not rewritten")
+	}
+}

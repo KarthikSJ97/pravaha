@@ -18,7 +18,9 @@ type Config struct {
 	HDFSDevRoot       string
 	BatchMaxRecords   int
 	BatchMaxBytes     int
-	CheckpointPath    string
+	CheckpointPath            string
+	QuarantinePath            string
+	QuarantineMaxPayloadBytes int
 
 	WorkerEnabledMetric           string
 	MetricBatchesCommitted        string
@@ -27,7 +29,8 @@ type Config struct {
 	MetricLandErrorsTotal         string
 	MetricConsumeErrorsTotal      string
 	MetricCheckpointSkipTotal     string
-	MetricCheckpointErrorsTotal   string
+	MetricCheckpointErrorsTotal string
+	MetricQuarantineTotal       string
 }
 
 func Load() (Config, error) {
@@ -92,6 +95,14 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 	checkpointPath := strings.TrimSpace(config.EnvOptional("OSM_HDFS_SINK_CHECKPOINT_PATH"))
+	metricQuarantine, err := config.RequireEnv("METRIC_OSM_HDFS_SINK_QUARANTINE_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	maxQuarantinePayload, err := requireInt("QUARANTINE_MAX_PAYLOAD_BYTES")
+	if err != nil {
+		return Config{}, err
+	}
 
 	return Config{
 		Common:                   common,
@@ -101,8 +112,10 @@ func Load() (Config, error) {
 		HDFSDevRoot:              root,
 		BatchMaxRecords:          maxRec,
 		BatchMaxBytes:               maxBytes,
-		CheckpointPath:              checkpointPath,
-		WorkerEnabledMetric:         metricWorker,
+		CheckpointPath:            checkpointPath,
+		QuarantinePath:            strings.TrimSpace(config.EnvOptional("OSM_HDFS_SINK_QUARANTINE_PATH")),
+		QuarantineMaxPayloadBytes: maxQuarantinePayload,
+		WorkerEnabledMetric:       metricWorker,
 		MetricBatchesCommitted:      metricBatches,
 		MetricManifestsCommitted:    metricManifests,
 		MetricRecordsCommitted:      metricRecords,
@@ -110,6 +123,7 @@ func Load() (Config, error) {
 		MetricConsumeErrorsTotal:    metricConsumeErr,
 		MetricCheckpointSkipTotal:   metricCkptSkip,
 		MetricCheckpointErrorsTotal: metricCkptErr,
+		MetricQuarantineTotal:       metricQuarantine,
 	}, nil
 }
 
@@ -125,6 +139,9 @@ func (c Config) WorkerConfigOK() error {
 	}
 	if c.CheckpointPath == "" {
 		return errors.New("OSM_HDFS_SINK_CHECKPOINT_PATH is required when OSM_HDFS_SINK_WORKER_ENABLED=true")
+	}
+	if c.QuarantinePath == "" {
+		return errors.New("OSM_HDFS_SINK_QUARANTINE_PATH is required when OSM_HDFS_SINK_WORKER_ENABLED=true")
 	}
 	return nil
 }

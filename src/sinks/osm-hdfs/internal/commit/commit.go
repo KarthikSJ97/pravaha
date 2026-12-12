@@ -69,6 +69,25 @@ func (f *Finalizer) Finalize(msgs []kafka.Message, data []byte, recordCount int)
 		return Result{}, err
 	}
 
+	if _, err := os.Stat(dataAbs); err == nil {
+		existingData, readErr := os.ReadFile(dataAbs)
+		if readErr != nil {
+			return Result{}, readErr
+		}
+		if !m.MatchesPayload(existingData) {
+			return Result{}, fmt.Errorf("data file exists with different payload for batch %s", m.BatchID)
+		}
+		if err := manifest.WriteAtomic(manifestAbs, m); err != nil {
+			return Result{}, err
+		}
+		if err := f.Checkpoint.SaveRange(f.Topic, rng); err != nil {
+			return Result{}, err
+		}
+		return Result{Manifest: m, Skipped: false}, nil
+	} else if !os.IsNotExist(err) {
+		return Result{}, err
+	}
+
 	if err := f.Lander.CommitBatch(m.DataPath, data); err != nil {
 		return Result{}, err
 	}

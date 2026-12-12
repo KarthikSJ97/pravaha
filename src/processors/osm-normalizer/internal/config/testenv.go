@@ -25,4 +25,7 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_OSM_NORMALIZER_CHECKPOINT_PATH", "")
 	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_CHECKPOINT_SKIP_TOTAL", "pravaha_osm_normalizer_checkpoint_skip_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_CHECKPOINT_ERRORS_TOTAL", "pravaha_osm_normalizer_checkpoint_errors_total")
+	t.Setenv("PRAVAHA_OSM_NORMALIZER_QUARANTINE_PATH", "")
+	t.Setenv("PRAVAHA_QUARANTINE_MAX_PAYLOAD_BYTES", "1048576")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_QUARANTINE_TOTAL", "pravaha_osm_normalizer_quarantine_total")
 }

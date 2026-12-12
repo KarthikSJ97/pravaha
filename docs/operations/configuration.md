@@ -67,6 +67,9 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_METRIC_OSM_NORMALIZER_*` | Worker gauge, raw/processed counters, parse/publish errors |
 | `PRAVAHA_OSM_NORMALIZER_KAFKA_*` | Producer client id and required acks for normalized topic |
 | `PRAVAHA_OSM_NORMALIZER_CHECKPOINT_PATH` | Parser checkpoint file; required if normalizer worker enabled |
+| `PRAVAHA_OSM_NORMALIZER_QUARANTINE_PATH` | Raw parse quarantine directory; required if worker enabled |
+| `PRAVAHA_QUARANTINE_MAX_PAYLOAD_BYTES` | Max raw bytes embedded in quarantine JSON (shared) |
+| `PRAVAHA_METRIC_OSM_NORMALIZER_QUARANTINE_TOTAL` | Counter for quarantined raw units |
 
 ### OSM HDFS sink only (Phase 2 slice 4)
 
@@ -80,6 +83,8 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_OSM_HDFS_SINK_BATCH_MAX_BYTES` | Flush when batch bytes reached |
 | `PRAVAHA_METRIC_OSM_HDFS_SINK_*` | Worker gauge, batches/manifests/records committed, land/consume errors |
 | `PRAVAHA_OSM_HDFS_SINK_CHECKPOINT_PATH` | Sink checkpoint file; required if worker enabled (ADR 0011) |
+| `PRAVAHA_OSM_HDFS_SINK_QUARANTINE_PATH` | Invalid envelope quarantine on hdfs volume |
+| `PRAVAHA_METRIC_OSM_HDFS_SINK_QUARANTINE_TOTAL` | Counter for quarantined normalized records |
 
 ## Compose / infrastructure (.env)
 

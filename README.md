@@ -14,7 +14,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 |------:|-------|--------|
 | 0 | Repository and engineering foundation | **Complete** |
 | 1 | OSM ingestion foundation | **Complete** |
-| 2 | Normalization and durable HDFS landing | **In progress** |
+| 2 | Normalization and durable HDFS landing | **Complete** |
 | 3 | Genuine-data replay and throughput benchmarks | Planned |
 | 4 | Distributed processing with Spark | Planned |
 | 5 | Cadence orchestration | Planned |
@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 2 slice 6 — DLQ/quarantine + crash/replay tests (`docs/operations/phase-2-plan.md`).
+**Current work:** Phase 3 — genuine-data replay and throughput benchmarks (`PROJECT_CONTEXT.md` §Phase 3).
 
 ## Repository layout
 

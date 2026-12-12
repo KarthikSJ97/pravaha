@@ -23,3 +23,14 @@ func TestHandlerExposition(t *testing.T) {
 		t.Fatalf("body: %s", body)
 	}
 }
+
+func TestInitCounterZeroExposed(t *testing.T) {
+	reg := New("svc")
+	reg.InitCounter("pravaha_quarantine_total")
+
+	rec := httptest.NewRecorder()
+	reg.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	if !strings.Contains(rec.Body.String(), `pravaha_quarantine_total{service="svc"} 0`) {
+		t.Fatalf("body: %s", rec.Body.String())
+	}
+}

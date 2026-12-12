@@ -5,11 +5,14 @@ import (
 	"errors"
 	"log/slog"
 
+	envelope "github.com/KarthikSJ97/pravaha/src/contracts/event-envelope/v1"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
 	sinkconfig "github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/batch"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/commit"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/land"
+	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/offsets"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/sinkcheckpoint"
 	"github.com/segmentio/kafka-go"
 )
@@ -41,6 +44,12 @@ func (r *Runner) Run(ctx context.Context) {
 	store, err := sinkcheckpoint.OpenFile(r.cfg.CheckpointPath)
 	if err != nil {
 		r.log.Error("sink checkpoint store failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	qWriter, err := quarantine.NewWriter(r.cfg.QuarantinePath, r.cfg.QuarantineMaxPayloadBytes)
+	if err != nil {
+		r.log.Error("quarantine writer failed", "error", err)
 		<-ctx.Done()
 		return
 	}
@@ -155,6 +164,27 @@ func (r *Runner) Run(ctx context.Context) {
 			continue
 		}
 
+		if _, err := envelope.ParseAndValidate(msg.Value); err != nil {
+			if acc.Len() > 0 {
+				if flushErr := flush(pending); flushErr != nil {
+					r.log.Error("flush before quarantine failed", "error", flushErr)
+					continue
+				}
+				pending = pending[:0]
+			}
+			if err := r.quarantineEnvelope(qWriter, store, msg, err); err != nil {
+				r.met.IncCounter(r.cfg.MetricLandErrorsTotal)
+				r.log.Error("quarantine envelope failed", "error", err)
+				continue
+			}
+			r.met.IncCounter(r.cfg.MetricQuarantineTotal)
+			if err := reader.CommitMessages(ctx, msg); err != nil {
+				r.met.IncCounter(r.cfg.MetricConsumeErrorsTotal)
+				r.log.Error("commit quarantined offset failed", "error", err)
+			}
+			continue
+		}
+
 		if acc.Len() > 0 && msg.Partition != batchPartition {
 			if flushErr := flush(pending); flushErr != nil {
 				r.log.Error("flush failed", "error", flushErr)
@@ -208,4 +238,23 @@ func boolToGauge(v bool) float64 {
 		return 1
 	}
 	return 0
+}
+
+func (r *Runner) quarantineEnvelope(q *quarantine.Writer, store *sinkcheckpoint.Store, msg kafka.Message, cause error) error {
+	b64, truncated := q.EncodePayload(msg.Value)
+	if _, err := q.Write(quarantine.Record{
+		Stage:            "osm_hdfs_sink_envelope",
+		Reason:           "envelope_invalid",
+		Error:            cause.Error(),
+		SourceTopic:      msg.Topic,
+		Partition:        msg.Partition,
+		Offset:           msg.Offset,
+		PayloadBase64:    b64,
+		PayloadTruncated: truncated,
+	}); err != nil {
+		return err
+	}
+	return store.SaveRange(msg.Topic, offsets.Range{
+		Partition: msg.Partition, FirstOffset: msg.Offset, LastOffset: msg.Offset,
+	})
 }

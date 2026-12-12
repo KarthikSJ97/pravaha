@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	envelope "github.com/KarthikSJ97/pravaha/src/contracts/event-envelope/v1"
+	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
 	normconfig "github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/parsercheckpoint"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
@@ -33,7 +34,8 @@ func testHandlerCfg() normconfig.Config {
 		MetricParseErrorsTotal:        "parse_errors",
 		MetricPublishErrorsTotal:      "pub_errors",
 		MetricCheckpointSkipTotal:     "checkpoint_skip",
-		MetricCheckpointErrorsTotal:   "checkpoint_errors",
+		MetricCheckpointErrorsTotal: "checkpoint_errors",
+		MetricQuarantineTotal:       "quarantine_total",
 	}
 }
 
@@ -44,7 +46,7 @@ func TestHandlerProcessFixture(t *testing.T) {
 		t.Fatal(err)
 	}
 	mem := &memPublisher{}
-	h := NewHandler(testHandlerCfg(), slog.New(slog.NewTextHandler(io.Discard, nil)), metrics.New("test"), mem, nil)
+	h := NewHandler(testHandlerCfg(), slog.New(slog.NewTextHandler(io.Discard, nil)), metrics.New("test"), mem, nil, nil)
 
 	msg := kafka.Message{
 		Topic: "pravaha.osm.raw.replication", Partition: 0, Offset: 1,
@@ -73,7 +75,7 @@ func TestHandlerSkipsCheckpointedOffset(t *testing.T) {
 		t.Fatal(err)
 	}
 	mem := &memPublisher{}
-	h := NewHandler(testHandlerCfg(), slog.New(slog.NewTextHandler(io.Discard, nil)), metrics.New("test"), mem, store)
+	h := NewHandler(testHandlerCfg(), slog.New(slog.NewTextHandler(io.Discard, nil)), metrics.New("test"), mem, store, nil)
 
 	msg := kafka.Message{Topic: "t", Partition: 0, Offset: 5, Value: []byte("x")}
 	if err := h.Process(context.Background(), msg); err != nil {
@@ -81,5 +83,43 @@ func TestHandlerSkipsCheckpointedOffset(t *testing.T) {
 	}
 	if len(mem.events) != 0 {
 		t.Fatalf("expected skip, published %d", len(mem.events))
+	}
+}
+
+func TestHandlerQuarantinesParseFailure(t *testing.T) {
+	qRoot := filepath.Join(t.TempDir(), "q")
+	q, err := quarantine.NewWriter(qRoot, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := parsercheckpoint.OpenFile(filepath.Join(t.TempDir(), "p.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	mem := &memPublisher{}
+	h := NewHandler(testHandlerCfg(), slog.New(slog.NewTextHandler(io.Discard, nil)), metrics.New("test"), mem, store, q)
+
+	msg := kafka.Message{
+		Topic: "t", Partition: 0, Offset: 9, Value: []byte("not-xml"),
+		Headers: []kafka.Header{{Key: "pravaha-osm-replication-sequence", Value: []byte("1")}},
+	}
+	if err := h.Process(context.Background(), msg); err != nil {
+		t.Fatal(err)
+	}
+	if len(mem.events) != 0 {
+		t.Fatal("should not publish")
+	}
+	var files []string
+	_ = filepath.WalkDir(qRoot, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !d.IsDir() && filepath.Ext(path) == ".json" {
+			files = append(files, path)
+		}
+		return nil
+	})
+	if len(files) == 0 {
+		t.Fatal("quarantine file missing")
 	}
 }

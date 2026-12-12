@@ -25,6 +25,9 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_CHECKPOINT_SKIP_TOTAL", "pravaha_osm_hdfs_sink_checkpoint_skip_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_CHECKPOINT_ERRORS_TOTAL", "pravaha_osm_hdfs_sink_checkpoint_errors_total")
 	t.Setenv("PRAVAHA_OSM_HDFS_SINK_CHECKPOINT_PATH", "")
+	t.Setenv("PRAVAHA_OSM_HDFS_SINK_QUARANTINE_PATH", "")
+	t.Setenv("PRAVAHA_QUARANTINE_MAX_PAYLOAD_BYTES", "1048576")
+	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_QUARANTINE_TOTAL", "pravaha_osm_hdfs_sink_quarantine_total")
 	t.Setenv("PRAVAHA_SERVICE_NAME", "osm-hdfs-sink")
 	t.Setenv("PRAVAHA_HTTP_ADDR", ":8080")
 }

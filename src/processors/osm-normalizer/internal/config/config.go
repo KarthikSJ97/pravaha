@@ -2,6 +2,7 @@ package config
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 
 	"github.com/KarthikSJ97/pravaha/src/internal/config"
@@ -26,8 +27,11 @@ type Config struct {
 	MetricParseErrorsTotal     string
 
 	CheckpointPath              string
+	QuarantinePath              string
+	QuarantineMaxPayloadBytes   int
 	MetricCheckpointSkipTotal   string
 	MetricCheckpointErrorsTotal string
+	MetricQuarantineTotal       string
 }
 
 func Load() (Config, error) {
@@ -90,6 +94,14 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	metricQuarantine, err := config.RequireEnv("METRIC_OSM_NORMALIZER_QUARANTINE_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	maxQuarantinePayload, err := requireInt("QUARANTINE_MAX_PAYLOAD_BYTES")
+	if err != nil {
+		return Config{}, err
+	}
 	return Config{
 		Common:                 common,
 		RawInputTopic:          rawIn,
@@ -103,9 +115,12 @@ func Load() (Config, error) {
 		MetricParseErrorsTotal:       metricParseErr,
 		KafkaClientID:                kafkaClientID,
 		KafkaRequiredAcks:            kafkaAcks,
-		CheckpointPath:               strings.TrimSpace(config.EnvOptional("OSM_NORMALIZER_CHECKPOINT_PATH")),
-		MetricCheckpointSkipTotal:    metricCkptSkip,
-		MetricCheckpointErrorsTotal:  metricCkptErr,
+		CheckpointPath:              strings.TrimSpace(config.EnvOptional("OSM_NORMALIZER_CHECKPOINT_PATH")),
+		QuarantinePath:              strings.TrimSpace(config.EnvOptional("OSM_NORMALIZER_QUARANTINE_PATH")),
+		QuarantineMaxPayloadBytes:   maxQuarantinePayload,
+		MetricCheckpointSkipTotal:   metricCkptSkip,
+		MetricCheckpointErrorsTotal: metricCkptErr,
+		MetricQuarantineTotal:       metricQuarantine,
 	}, nil
 }
 
@@ -126,5 +141,20 @@ func (c Config) WorkerConfigOK() error {
 	if c.CheckpointPath == "" {
 		return errors.New("OSM_NORMALIZER_CHECKPOINT_PATH is required when OSM_NORMALIZER_WORKER_ENABLED=true")
 	}
+	if c.QuarantinePath == "" {
+		return errors.New("OSM_NORMALIZER_QUARANTINE_PATH is required when OSM_NORMALIZER_WORKER_ENABLED=true")
+	}
 	return nil
+}
+
+func requireInt(key string) (int, error) {
+	v, err := config.RequireEnv(key)
+	if err != nil {
+		return 0, err
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, err
+	}
+	return n, nil
 }

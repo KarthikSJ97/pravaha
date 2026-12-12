@@ -126,3 +126,27 @@ curl -s http://localhost:18084/metrics | grep -E 'manifests_committed|checkpoint
 ```
 
 See [ADR 0011](../architecture/adr/0011-hdfs-commit-manifest.md).
+
+## Slice 6 verification
+
+```bash
+go test -race -count=1 ./src/internal/quarantine/... \
+  ./src/sinks/osm-hdfs/internal/commit/... \
+  ./src/processors/osm-normalizer/internal/consumer/...
+make sync-env
+make test
+```
+
+Quarantine + crash/replay procedures: [phase-2-crash-replay.md](phase-2-crash-replay.md).
+
+```bash
+curl -s http://localhost:18083/metrics | grep pravaha_osm_normalizer_quarantine
+curl -s http://localhost:18084/metrics | grep pravaha_osm_hdfs_sink_quarantine
+```
+
+Quarantine counters are registered at **0** when the worker is enabled (after rebuild).
+They increase only when a record is quarantined. Run `make` targets one per line — do not
+put shell `# comments` on the same line as `make` (Make treats `#` as a target).
+
+When slice 6 passes, Phase **2** meets `PROJECT_CONTEXT.md` §14 exit criteria — update
+[`README.md`](../../README.md) phase table to **Complete**.

@@ -5,9 +5,10 @@ import (
 	"log/slog"
 
 	normconfig "github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
 	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/parsercheckpoint"
 	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/publish"
-	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -55,8 +56,14 @@ func (r *Runner) Run(ctx context.Context) {
 		<-ctx.Done()
 		return
 	}
+	qWriter, err := quarantine.NewWriter(r.cfg.QuarantinePath, r.cfg.QuarantineMaxPayloadBytes)
+	if err != nil {
+		r.log.Error("quarantine writer failed", "error", err)
+		<-ctx.Done()
+		return
+	}
 
-	handler := NewHandler(r.cfg, r.log, r.met, pub, store)
+	handler := NewHandler(r.cfg, r.log, r.met, pub, store, qWriter)
 
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:     r.cfg.KafkaBrokers,

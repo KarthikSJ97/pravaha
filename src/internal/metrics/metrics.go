@@ -39,6 +39,18 @@ func (r *Registry) IncCounter(name string) {
 	r.mu.Unlock()
 }
 
+// InitCounter registers a counter at zero so /metrics exposes it before the first increment.
+func (r *Registry) InitCounter(name string) {
+	if name == "" {
+		return
+	}
+	r.mu.Lock()
+	if _, ok := r.counters[name]; !ok {
+		r.counters[name] = 0
+	}
+	r.mu.Unlock()
+}
+
 func (r *Registry) IncHTTP(method, path, status string) {
 	key := method + "|" + path + "|" + status
 	r.mu.Lock()
