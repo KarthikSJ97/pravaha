@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -103,7 +103,7 @@ spark-etl-print-paths:
 		-batch-id "$(or $(BATCH_ID),examplebatch)"
 
 spark-etl-checkpoint-unit:
-	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report -v
+	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory -v
 
 spark-bronze-dry-run:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" bash $(DOCKER_DIR)/scripts/spark-bronze-dry-run.sh
@@ -133,3 +133,9 @@ spark-osm-gold-query:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
 	INGEST_DATE="$(INGEST_DATE)" \
 	bash $(DOCKER_DIR)/scripts/spark-osm-gold-query.sh
+
+# Usage: make spark-osm-compact-inventory [PATH_PREFIX=pravaha] [LAYER=all|silver|gold]
+spark-osm-compact-inventory:
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	LAYER="$(or $(LAYER),all)" \
+	bash $(DOCKER_DIR)/scripts/spark-osm-compact-inventory.sh

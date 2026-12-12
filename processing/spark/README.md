@@ -20,4 +20,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 6:** DQ/metrics report `*.dq.json` next to each `spark-etl-run` manifest (`common/dq_report.py`).
 
+**Slice 7:** small-file inventory stub (`compact_inventory.py`, ADR 0016); no compact rewrite.
+
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

@@ -93,3 +93,13 @@ make spark-osm-silver-to-gold PATH_PREFIX=pravaha/replay/run_id=scenario-baselin
 
 Expect `spark_etl_dq_report=.../replay-dq-1.dq.json` and `quality.passed=true` in that file
 (alongside the ETL manifest). A skip run still writes a report with `idempotent_skip=true`.
+
+## Slice 7 verification
+
+```bash
+PYTHONPATH=processing/spark python3 -m unittest common.test_compact_inventory -v
+make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+```
+
+Expect `file_count` greater than zero for replay Silver/Gold. Read [ADR 0016](../architecture/adr/0016-compaction-small-files.md).
+`make spark-osm-compact-inventory` with compact rewrite is **not** required for Phase 4 exit.

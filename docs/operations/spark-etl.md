@@ -88,4 +88,16 @@ Contract: `src/contracts/spark-etl-dq-report/v1`. It records Spark throughput (r
 duplicate and quarantine rates, output bytes, and named checks (`count_reconcile`,
 `output_present`). These are **Spark job** metrics, not Kafka ingestion rates.
 
+## Compaction / small files (slice 7)
+
+Spark compaction is opt-in and bounded (ADR 0016). Phase 4 ships an **inventory
+stub** only — it does not rewrite committed Silver/Gold.
+
+```bash
+make spark-osm-compact-inventory
+make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+```
+
+`--apply` is reserved and exits 2. Bronze NDJSON is not compacted (sink checksums).
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).
