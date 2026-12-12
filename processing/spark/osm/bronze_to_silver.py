@@ -25,6 +25,7 @@ from common.checkpoint import (  # noqa: E402
     upsert_partition,
     write_checkpoint_file,
 )
+from common.dq_report import QualityReport, write_quality_report  # noqa: E402
 from common.envelope import envelope_valid_expr, quarantine_reason_expr  # noqa: E402
 from common.manifest import Counts, Manifest, write_manifest_file  # noqa: E402
 from common.paths import (  # noqa: E402
@@ -37,6 +38,7 @@ from common.paths import (  # noqa: E402
     silver_osm_partition_rel,
     silver_quarantine_rel,
     spark_etl_checkpoint_rel,
+    spark_etl_dq_report_rel,
     spark_etl_manifest_rel,
 )
 
@@ -115,6 +117,7 @@ def _print_summary(
     quarantine_rel: str,
     manifest_rel: str,
     checkpoint_rel: str,
+    dq_report_rel: str,
     idempotent_skip: bool,
     silver_write: str,
 ) -> None:
@@ -128,6 +131,7 @@ def _print_summary(
     print(f"quarantine_path={quarantine_rel if quarantined else ''}")
     print(f"spark_etl_manifest={manifest_rel}")
     print(f"spark_etl_checkpoint={checkpoint_rel}")
+    print(f"spark_etl_dq_report={dq_report_rel}")
     print(f"idempotent_skip={'true' if idempotent_skip else 'false'}")
     print(f"silver_write={silver_write}")
 
@@ -152,11 +156,13 @@ def main() -> None:
     silver_partition_rel = silver_osm_partition_rel(path_prefix, DATASET, ingest_date)
     quarantine_rel = silver_quarantine_rel(path_prefix, args.job_id, args.run_id)
     manifest_rel = spark_etl_manifest_rel(path_prefix, args.job_id, args.run_id)
+    dq_rel = spark_etl_dq_report_rel(path_prefix, args.job_id, args.run_id)
     checkpoint_rel = spark_etl_checkpoint_rel(path_prefix, args.job_id)
 
     partition_abs = f"{hdfs_root}/{silver_partition_rel}"
     quarantine_dir_abs = f"{hdfs_root}/{quarantine_rel}"
     manifest_abs = f"{hdfs_root}/{manifest_rel}"
+    dq_abs = f"{hdfs_root}/{dq_rel}"
     checkpoint_abs = f"{hdfs_root}/{checkpoint_rel}"
     staging_parquet = f"{hdfs_root}/{silver_partition_rel}/_staging_run_id={args.run_id}"
 
@@ -189,6 +195,40 @@ def main() -> None:
         )
         write_manifest_file(manifest_abs, m)
 
+    def emit_dq(
+        *,
+        status: str,
+        silver_data_rel: str,
+        counts: Counts,
+        notes: str,
+        idempotent_skip: bool,
+    ) -> None:
+        abs_out = f"{hdfs_root}/{silver_data_rel}"
+        write_quality_report(
+            dq_abs,
+            QualityReport(
+                job_id=args.job_id,
+                run_id=args.run_id,
+                transformation_version=TRANSFORMATION_VERSION,
+                status=status,
+                etl_manifest_path=manifest_rel,
+                input_layer="bronze",
+                output_layer="silver",
+                output_dataset=DATASET,
+                output_data_path=silver_data_rel,
+                started_at=started,
+                finished_at=datetime.now(timezone.utc),
+                input_records=counts.input_records,
+                accepted=counts.accepted,
+                rejected=counts.rejected,
+                quarantined=counts.quarantined,
+                ingest_date=ingest_date,
+                idempotent_skip=idempotent_skip,
+                notes=notes,
+                output_abs=abs_out,
+            ),
+        )
+
     def fail(message: str, used_batch_ids: list[str] | None = None) -> None:
         shutil.rmtree(staging_parquet, ignore_errors=True)
         rel = silver_osm_data_rel(path_prefix, DATASET, ingest_date, args.part_id)
@@ -200,6 +240,7 @@ def main() -> None:
                 notes=message,
                 used_batch_ids=used_batch_ids if used_batch_ids is not None else batch_ids,
             )
+            emit_dq(status="failed", silver_data_rel=rel, counts=Counts(), notes=message, idempotent_skip=False)
         except OSError:
             pass
         print(message, file=sys.stderr)
@@ -225,6 +266,12 @@ def main() -> None:
             f"idempotent_skip: ingest_date={ingest_date} already committed"
             + (f" by run_id={prior_run}" if prior_run else "")
         )
+        skip_counts = Counts(
+            input_records=tot.input_records,
+            accepted=tot.accepted,
+            rejected=tot.rejected,
+            quarantined=tot.quarantined,
+        )
         if os.path.isfile(manifest_abs):
             # Same run_id already recorded; do not rewrite a committed manifest.
             pass
@@ -232,15 +279,17 @@ def main() -> None:
             write_run_manifest(
                 status="committed",
                 silver_data_rel=data_rel,
-                counts=Counts(
-                    input_records=tot.input_records,
-                    accepted=tot.accepted,
-                    rejected=tot.rejected,
-                    quarantined=tot.quarantined,
-                ),
+                counts=skip_counts,
                 notes=notes,
                 used_batch_ids=sorted(ck.committed_batch_ids(ingest_date)) or batch_ids,
             )
+        emit_dq(
+            status="committed",
+            silver_data_rel=data_rel,
+            counts=skip_counts,
+            notes=notes,
+            idempotent_skip=True,
+        )
         _print_summary(
             bronze_glob=bronze_glob,
             batch_ids=batch_ids,
@@ -252,6 +301,7 @@ def main() -> None:
             quarantine_rel="",
             manifest_rel=manifest_rel,
             checkpoint_rel=checkpoint_rel,
+            dq_report_rel=dq_rel,
             idempotent_skip=True,
             silver_write="skipped",
         )
@@ -332,17 +382,25 @@ def main() -> None:
         if silver_write == "preserved":
             notes = "existing_silver_preserved: did not overwrite committed parquet"
 
+        commit_counts = Counts(
+            input_records=input_count,
+            accepted=accepted_count,
+            rejected=duplicate_count,
+            quarantined=quarantine_count,
+        )
         write_run_manifest(
             status="committed",
             silver_data_rel=silver_data_rel,
-            counts=Counts(
-                input_records=input_count,
-                accepted=accepted_count,
-                rejected=duplicate_count,
-                quarantined=quarantine_count,
-            ),
+            counts=commit_counts,
             notes=notes,
             used_batch_ids=read_ids,
+        )
+        emit_dq(
+            status="committed",
+            silver_data_rel=silver_data_rel,
+            counts=commit_counts,
+            notes=notes,
+            idempotent_skip=False,
         )
 
         upsert_partition(
@@ -379,6 +437,7 @@ def main() -> None:
             quarantine_rel=quarantine_rel,
             manifest_rel=manifest_rel,
             checkpoint_rel=checkpoint_rel,
+            dq_report_rel=dq_rel,
             idempotent_skip=False,
             silver_write=silver_write,
         )

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "job_id": "osm-bronze-to-silver",
+  "run_id": "replay-dq-1",
+  "transformation_version": "v0",
+  "generated_at": "2026-12-12T12:00:00Z",
+  "status": "committed",
+  "idempotent_skip": false,
+  "duration_ms": 4100,
+  "etl_manifest_path": "pravaha/replay/run_id=scenario-baseline/metadata/manifests/spark-etl/osm-bronze-to-silver/replay-dq-1.manifest.json",
+  "ingest_date": "2026-12-12",
+  "input_layer": "bronze",
+  "output_layer": "silver",
+  "output_dataset": "normalized_events",
+  "output_data_path": "pravaha/replay/run_id=scenario-baseline/silver/osm/normalized_events/ingest_date=2026-12-12/part-0001.parquet",
+  "counts": {
+    "input_records": 18,
+    "accepted": 3,
+    "rejected": 15,
+    "quarantined": 0
+  },
+  "metrics": {
+    "spark_throughput_records_per_sec": 4.39,
+    "duplicate_rate": 0.8333,
+    "quarantine_rate": 0.0,
+    "output_bytes": 5910,
+    "output_file_count": 1
+  },
+  "quality": {
+    "passed": true,
+    "checks": [
+      {
+        "name": "job_status",
+        "passed": true,
+        "detail": "status=committed"
+      },
+      {
+        "name": "count_reconcile",
+        "passed": true,
+        "detail": "accepted+rejected+quarantined=18 input=18"
+      },
+      {
+        "name": "output_present",
+        "passed": true
+      },
+      {
+        "name": "counts_non_negative",
+        "passed": true
+      }
+    ]
+  }
+}

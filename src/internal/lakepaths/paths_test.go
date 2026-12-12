@@ -41,3 +41,11 @@ func TestSparkETLCheckpointPath(t *testing.T) {
 		t.Fatal(replay)
 	}
 }
+
+func TestSparkETLQualityReportPath(t *testing.T) {
+	got := SparkETLQualityReportPath("", "osm-bronze-to-silver", "run-1")
+	want := "pravaha/metadata/manifests/spark-etl/osm-bronze-to-silver/run-1.dq.json"
+	if got != want {
+		t.Fatal(got)
+	}
+}

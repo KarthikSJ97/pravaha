@@ -103,7 +103,7 @@ spark-etl-print-paths:
 		-batch-id "$(or $(BATCH_ID),examplebatch)"
 
 spark-etl-checkpoint-unit:
-	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint -v
+	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report -v
 
 spark-bronze-dry-run:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" bash $(DOCKER_DIR)/scripts/spark-bronze-dry-run.sh

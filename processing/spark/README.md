@@ -18,4 +18,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 5:** `silver_to_gold.py` Gold `event_counts`; `make spark-osm-silver-to-gold` and `make spark-osm-gold-query`.
 
+**Slice 6:** DQ/metrics report `*.dq.json` next to each `spark-etl-run` manifest (`common/dq_report.py`).
+
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

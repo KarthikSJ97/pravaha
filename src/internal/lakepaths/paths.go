@@ -68,3 +68,9 @@ func SparkETLCheckpointPath(pathPrefix, jobID string) string {
 	root := lakeRoot(pathPrefix)
 	return fmt.Sprintf("%s/metadata/checkpoints/spark-etl/%s.checkpoint.json", root, jobID)
 }
+
+// SparkETLQualityReportPath is the data-quality report next to the ETL run manifest.
+func SparkETLQualityReportPath(pathPrefix, jobID, runID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/spark-etl/%s/%s.dq.json", root, jobID, runID)
+}

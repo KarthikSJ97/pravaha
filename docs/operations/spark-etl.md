@@ -78,4 +78,14 @@ Job: `processing/spark/osm/silver_to_gold.py`.
 Sample SQL: `processing/spark/osm/queries/event_counts.sql`.  
 Query glob: `/hdfs/<prefix>/gold/osm/event_counts/ingest_date=*/part-*.parquet`.
 
+## Data-quality report (slice 6)
+
+Each Spark ETL run writes a DQ/metrics report next to the run manifest:
+
+`<prefix>/metadata/manifests/spark-etl/<job_id>/<run_id>.dq.json`
+
+Contract: `src/contracts/spark-etl-dq-report/v1`. It records Spark throughput (records/sec),
+duplicate and quarantine rates, output bytes, and named checks (`count_reconcile`,
+`output_present`). These are **Spark job** metrics, not Kafka ingestion rates.
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).

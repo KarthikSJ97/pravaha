@@ -29,6 +29,11 @@ def spark_etl_manifest_rel(path_prefix: str, job_id: str, run_id: str) -> str:
     return f"{root}/metadata/manifests/spark-etl/{job_id}/{run_id}.manifest.json"
 
 
+def spark_etl_dq_report_rel(path_prefix: str, job_id: str, run_id: str) -> str:
+    root = lake_root(path_prefix)
+    return f"{root}/metadata/manifests/spark-etl/{job_id}/{run_id}.dq.json"
+
+
 def spark_etl_checkpoint_rel(path_prefix: str, job_id: str) -> str:
     root = lake_root(path_prefix)
     return f"{root}/metadata/checkpoints/spark-etl/{job_id}.checkpoint.json"

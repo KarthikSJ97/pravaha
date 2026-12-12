@@ -82,3 +82,14 @@ make spark-osm-gold-query PATH_PREFIX=pravaha/replay/run_id=scenario-baseline IN
 
 Second job run prints `idempotent_skip=true`. Query prints `gold_query_rows` greater than zero.
 Schema: [osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md).
+
+## Slice 6 verification
+
+```bash
+go test -race -count=1 ./src/internal/lakepaths/... ./src/contracts/spark-etl-dq-report/v1/...
+PYTHONPATH=processing/spark python3 -m unittest common.test_dq_report -v
+make spark-osm-silver-to-gold PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-dq-1
+```
+
+Expect `spark_etl_dq_report=.../replay-dq-1.dq.json` and `quality.passed=true` in that file
+(alongside the ETL manifest). A skip run still writes a report with `idempotent_skip=true`.

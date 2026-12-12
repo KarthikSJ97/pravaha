@@ -25,6 +25,7 @@ from common.checkpoint import (  # noqa: E402
     upsert_partition,
     write_checkpoint_file,
 )
+from common.dq_report import QualityReport, write_quality_report  # noqa: E402
 from common.manifest import Counts, Manifest, write_manifest_file  # noqa: E402
 from common.paths import (  # noqa: E402
     gold_osm_data_rel,
@@ -32,6 +33,7 @@ from common.paths import (  # noqa: E402
     lake_root,
     silver_osm_glob,
     spark_etl_checkpoint_rel,
+    spark_etl_dq_report_rel,
     spark_etl_manifest_rel,
 )
 
@@ -93,6 +95,7 @@ def _print_summary(
     gold_data_rel: str,
     manifest_rel: str,
     checkpoint_rel: str,
+    dq_report_rel: str,
     idempotent_skip: bool,
     gold_write: str,
 ) -> None:
@@ -106,6 +109,7 @@ def _print_summary(
     print(f"gold_data_path={gold_data_rel}")
     print(f"spark_etl_manifest={manifest_rel}")
     print(f"spark_etl_checkpoint={checkpoint_rel}")
+    print(f"spark_etl_dq_report={dq_report_rel}")
     print(f"idempotent_skip={'true' if idempotent_skip else 'false'}")
     print(f"gold_write={gold_write}")
 
@@ -173,8 +177,10 @@ def main() -> None:
     gold_partition_rel = gold_osm_partition_rel(path_prefix, GOLD_DATASET, ingest_date)
     gold_partition_abs = f"{hdfs_root}/{gold_partition_rel}"
     manifest_rel = spark_etl_manifest_rel(path_prefix, args.job_id, args.run_id)
+    dq_rel = spark_etl_dq_report_rel(path_prefix, args.job_id, args.run_id)
     checkpoint_rel = spark_etl_checkpoint_rel(path_prefix, args.job_id)
     manifest_abs = f"{hdfs_root}/{manifest_rel}"
+    dq_abs = f"{hdfs_root}/{dq_rel}"
     checkpoint_abs = f"{hdfs_root}/{checkpoint_rel}"
     staging_parquet = f"{gold_partition_abs}/_staging_run_id={args.run_id}"
 
@@ -203,6 +209,39 @@ def main() -> None:
         )
         write_manifest_file(manifest_abs, m)
 
+    def emit_dq(
+        *,
+        status: str,
+        gold_data_rel: str,
+        counts: Counts,
+        notes: str,
+        idempotent_skip: bool,
+    ) -> None:
+        write_quality_report(
+            dq_abs,
+            QualityReport(
+                job_id=args.job_id,
+                run_id=args.run_id,
+                transformation_version=TRANSFORMATION_VERSION,
+                status=status,
+                etl_manifest_path=manifest_rel,
+                input_layer="silver",
+                output_layer="gold",
+                output_dataset=GOLD_DATASET,
+                output_data_path=gold_data_rel,
+                started_at=started,
+                finished_at=datetime.now(timezone.utc),
+                input_records=counts.input_records,
+                accepted=counts.accepted,
+                rejected=counts.rejected,
+                quarantined=counts.quarantined,
+                ingest_date=ingest_date,
+                idempotent_skip=idempotent_skip,
+                notes=notes,
+                output_abs=f"{hdfs_root}/{gold_data_rel}",
+            ),
+        )
+
     def fail(message: str, used_ids: list[str] | None = None) -> None:
         shutil.rmtree(staging_parquet, ignore_errors=True)
         rel = gold_osm_data_rel(path_prefix, GOLD_DATASET, ingest_date, args.part_id)
@@ -214,6 +253,7 @@ def main() -> None:
                 notes=message,
                 used_ids=used_ids if used_ids is not None else part_ids,
             )
+            emit_dq(status="failed", gold_data_rel=rel, counts=Counts(), notes=message, idempotent_skip=False)
         except OSError:
             pass
         print(message, file=sys.stderr)
@@ -239,19 +279,27 @@ def main() -> None:
             f"idempotent_skip: ingest_date={ingest_date} already committed"
             + (f" by run_id={prior_run}" if prior_run else "")
         )
+        skip_counts = Counts(
+            input_records=tot.input_records,
+            accepted=tot.accepted,
+            rejected=tot.rejected,
+            quarantined=tot.quarantined,
+        )
         if not os.path.isfile(manifest_abs):
             write_run_manifest(
                 status="committed",
                 gold_data_rel=data_rel,
-                counts=Counts(
-                    input_records=tot.input_records,
-                    accepted=tot.accepted,
-                    rejected=tot.rejected,
-                    quarantined=tot.quarantined,
-                ),
+                counts=skip_counts,
                 notes=notes,
                 used_ids=sorted(ck.committed_batch_ids(ingest_date)) or part_ids,
             )
+        emit_dq(
+            status="committed",
+            gold_data_rel=data_rel,
+            counts=skip_counts,
+            notes=notes,
+            idempotent_skip=True,
+        )
         _print_summary(
             silver_glob=silver_glob,
             part_ids=part_ids,
@@ -260,6 +308,7 @@ def main() -> None:
             gold_data_rel=data_rel,
             manifest_rel=manifest_rel,
             checkpoint_rel=checkpoint_rel,
+            dq_report_rel=dq_rel,
             idempotent_skip=True,
             gold_write="skipped",
         )
@@ -304,12 +353,20 @@ def main() -> None:
         if gold_write == "preserved":
             notes += "; existing_gold_preserved: did not overwrite committed parquet"
 
+        commit_counts = Counts(input_records=input_count, accepted=input_count)
         write_run_manifest(
             status="committed",
             gold_data_rel=gold_data_rel,
-            counts=Counts(input_records=input_count, accepted=input_count),
+            counts=commit_counts,
             notes=notes,
             used_ids=read_ids,
+        )
+        emit_dq(
+            status="committed",
+            gold_data_rel=gold_data_rel,
+            counts=commit_counts,
+            notes=notes,
+            idempotent_skip=False,
         )
         upsert_partition(
             ck,
@@ -337,6 +394,7 @@ def main() -> None:
             gold_data_rel=gold_data_rel,
             manifest_rel=manifest_rel,
             checkpoint_rel=checkpoint_rel,
+            dq_report_rel=dq_rel,
             idempotent_skip=False,
             gold_write=gold_write,
         )
