@@ -15,14 +15,14 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 0 | Repository and engineering foundation | **Complete** |
 | 1 | OSM ingestion foundation | **Complete** |
 | 2 | Normalization and durable HDFS landing | **Complete** |
-| 3 | Genuine-data replay and throughput benchmarks | Planned |
+| 3 | Genuine-data replay and throughput benchmarks | **In progress** |
 | 4 | Distributed processing with Spark | Planned |
 | 5 | Cadence orchestration | Planned |
 | 6 | Query layer | Planned |
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 3 — genuine-data replay and throughput benchmarks (`PROJECT_CONTEXT.md` §Phase 3).
+**Current work:** Phase 3 slice 1 — replay namespace + benchmark manifest (`docs/operations/phase-3-plan.md`).
 
 ## Repository layout
 
@@ -64,6 +64,8 @@ Documentation:
 - [Phase 0 PR plan](docs/operations/phase-0-pr-plan.md)
 - [Phase 1 plan](docs/operations/phase-1-plan.md)
 - [Phase 2 plan](docs/operations/phase-2-plan.md)
+- [Phase 3 plan](docs/operations/phase-3-plan.md)
+- [Benchmarking](docs/operations/benchmarking.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

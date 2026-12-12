@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -55,3 +55,8 @@ osm-snapshot-download:
 
 osm-bootstrap-align:
 	bash $(DOCKER_DIR)/scripts/osm-snapshot-job.sh align
+
+# Usage: make replay-print-topics RUN_ID=dev-smoke-1 [MODE=replay]
+replay-print-topics:
+	@test -n "$(RUN_ID)" || (echo "RUN_ID is required, e.g. make replay-print-topics RUN_ID=dev-smoke-1" >&2; exit 2)
+	$(GO) run ./src/tools/replay-print-topics -run-id "$(RUN_ID)" -mode "$(or $(MODE),replay)"

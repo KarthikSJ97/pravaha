@@ -17,6 +17,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0010](0010-hdfs-dev-landing.md) | HDFS dev landing (filesystem batch sink) | Accepted |
 | [0011](0011-hdfs-commit-manifest.md) | HDFS batch commit manifest and sink checkpoint | Accepted |
 | [0012](0012-osm-quarantine-phase2.md) | OSM quarantine (normalizer + HDFS sink) | Accepted |
+| [0013](0013-replay-namespace-isolation.md) | Replay namespace isolation (Phase 3) | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.
