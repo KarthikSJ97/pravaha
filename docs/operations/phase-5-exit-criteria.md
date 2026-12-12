@@ -23,7 +23,7 @@ where Spark jobs are involved). Cadence is **not** the per-event transport.
 | Item | Owner / phase |
 |------|----------------|
 | Cadence activity that downloads the OSM PBF | Connector job; worker does not fetch |
-| Hive Metastore + Presto/Trino SQL | Phase 6 |
+| Hive Metastore + Presto/Trino SQL | [phase-6-exit-criteria.md](phase-6-exit-criteria.md) |
 | Multi-worker Cadence failover (distributed-test) | Later |
 
 ## Sign-off command

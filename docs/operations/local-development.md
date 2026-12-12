@@ -112,9 +112,9 @@ make lint    # requires golangci-lint
 - **Phase 5 slice 6** — `ReconcileWorkflow` ([ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md)).
 - **Phase 5 slice 7** — `CompactWorkflow` + `RetentionWorkflow` ([ADR 0022](../architecture/adr/0022-cadence-compact-retention.md)).
 - **Phase 5 slice 3 / 8** — `SnapshotWorkflow` + resume/retry tests ([ADR 0023](../architecture/adr/0023-cadence-snapshot-workflow.md), [phase-5-exit-criteria.md](phase-5-exit-criteria.md)). Phase 5 **Complete**.
-- **Phase 6** — Hive Metastore + Trino (`make dev-up-query`, [query.md](query.md)); Gold
-  `hive.gold.osm_event_counts` and Silver `hive.silver.osm_normalized_events`
-  ([phase-6-plan.md](phase-6-plan.md)).
+- **Phase 6** — Hive Metastore + Trino (`make dev-up-query`, [query.md](query.md)); table
+  registration, examples, ops lineage ([phase-6-plan.md](phase-6-plan.md),
+  [phase-6-exit-criteria.md](phase-6-exit-criteria.md)). Phase 6 **Complete**.
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and

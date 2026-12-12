@@ -18,11 +18,11 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 3 | Genuine-data replay and throughput benchmarks | **Complete** |
 | 4 | Distributed processing with Spark | **Complete** |
 | 5 | Cadence orchestration | **Complete** |
-| 6 | Query layer | Planned |
+| 6 | Query layer | **Complete** |
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 6 — Query layer (`PROJECT_CONTEXT.md`).
+**Current work:** Phase 7 — GitHub source onboarding (`PROJECT_CONTEXT.md`).
 
 ## Repository layout
 
@@ -78,7 +78,9 @@ Documentation:
 - [Phase 5 exit criteria](docs/operations/phase-5-exit-criteria.md)
 - [Cadence](docs/operations/cadence.md)
 - [Phase 6 plan](docs/operations/phase-6-plan.md)
+- [Phase 6 exit criteria](docs/operations/phase-6-exit-criteria.md)
 - [Query layer](docs/operations/query.md)
+- [Query examples](docs/operations/query-examples.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

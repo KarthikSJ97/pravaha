@@ -2,6 +2,7 @@
 
 Trino is the Presto-compatible SQL engine. Hive Metastore is the catalog.
 Neither is on the ingestion path ([ADR 0024](../architecture/adr/0024-trino-hive-metastore.md)).
+Phase 6 exit: [phase-6-exit-criteria.md](phase-6-exit-criteria.md).
 
 ## Dev profile (slice 1)
 

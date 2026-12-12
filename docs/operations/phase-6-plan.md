@@ -74,7 +74,8 @@ make query-examples INGEST_DATE=2026-12-12
 make query-explain-examples INGEST_DATE=2026-12-12
 ```
 
-All four SQL files under `deployments/docker/queries/trino/` should complete;
+All SQL files under `deployments/docker/queries/trino/` should complete (Gold/Silver
+examples plus ops freshness queries when lineage is registered);
 `EXPLAIN` output should show partitioned Parquet scans. See [query-examples.md](query-examples.md).
 
 ## Slice 5 verification
@@ -91,3 +92,7 @@ INGEST_DATE=2026-12-12 \
 Expect rows for `normalized_events` and `event_counts` freshness plus checkpoint
 `committed_at` for `osm-bronze-to-silver` / `osm-silver-to-gold`.
 See [query-freshness-lineage.md](query-freshness-lineage.md).
+
+## Slice 6 verification
+
+Phase 6 exit: [phase-6-exit-criteria.md](phase-6-exit-criteria.md). Run the **Sign-off command** there, then set README Phase 6 **Complete**.

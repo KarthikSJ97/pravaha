@@ -37,7 +37,7 @@ rates ([benchmarking.md](benchmarking.md)).
 | OSM XML node/way/relation parse and reference validation | Go `osm-normalizer` (Phase 2); not re-done in Spark |
 | Regional / tag-level OSM feature Gold datasets | Later Spark jobs |
 | Compact **rewrite** (`--apply`) | ADR 0016 stub only |
-| Hive Metastore + Presto/Trino SQL | Phase 6 |
+| Hive Metastore + Presto/Trino SQL | [phase-6-exit-criteria.md](phase-6-exit-criteria.md) |
 | Cadence Spark job workflows | Phase 5 |
 | Multi-executor distributed Spark profile | `compose.distributed` / later |
 
