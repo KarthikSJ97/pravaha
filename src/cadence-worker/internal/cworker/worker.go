@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/ping"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
 	"go.uber.org/cadence/.gen/go/cadence/workflowserviceclient"
 	"go.uber.org/cadence/worker"
 )
@@ -18,8 +19,8 @@ func Options(maxConcurrentActivities int) worker.Options {
 	}
 }
 
-// New builds a Cadence worker for domain/task list and registers the ping skeleton.
-func New(service workflowserviceclient.Interface, domain, taskList string, opts worker.Options) (worker.Worker, error) {
+// New builds a Cadence worker for domain/task list and registers workflows.
+func New(service workflowserviceclient.Interface, domain, taskList string, opts worker.Options, replayActs *replaywf.Activities) (worker.Worker, error) {
 	if service == nil {
 		return nil, fmt.Errorf("cadence service client is nil")
 	}
@@ -31,5 +32,6 @@ func New(service workflowserviceclient.Interface, domain, taskList string, opts 
 		return nil, err
 	}
 	ping.Register(w)
+	replaywf.Register(w, replayActs)
 	return w, nil
 }

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "dataset_id": "replaywf-testdata",
+  "units": [
+    {
+      "sequence": 1,
+      "relative_path": "units/one.osc.xml",
+      "payload_format": "osm.osc"
+    }
+  ]
+}

@@ -49,3 +49,17 @@ Cadence server or the `pravaha` domain.
 docker compose -f deployments/docker/compose.yaml -f deployments/docker/compose.cadence.yaml \
   --profile cadence restart cadence-worker
 ```
+
+## Replay workflow (slice 4)
+
+`ReplayWorkflow` publishes a dataset onto ADR 0013 isolated topics, keyed by
+`replay_run_id` (workflow id `pravaha/replay/<run_id>`). Cadence does not replace
+Kafka as the event path.
+
+```bash
+make cadence-replay RUN_ID=cadence-slice4-1
+```
+
+A completed run_id cannot be started again (workflow id reuse: allow duplicate
+only if last run failed). Use a new id for another replay. Optional
+`make dev-up-replay` consumes those topics.

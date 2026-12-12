@@ -9,6 +9,7 @@ import (
 
 	workerconfig "github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/cworker"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
 	"github.com/KarthikSJ97/pravaha/src/internal/cadence"
 	"github.com/KarthikSJ97/pravaha/src/internal/health"
 	"github.com/KarthikSJ97/pravaha/src/internal/httpserver"
@@ -57,7 +58,14 @@ func main() {
 		healthHandler.Register("cadence_domain", func(ctx context.Context) error {
 			return conn.DescribeDomain(ctx)
 		})
-		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities))
+		replayActs := &replaywf.Activities{
+			Brokers:           cfg.KafkaBrokers,
+			TopicPartitions:   cfg.ReplayTopicPartitions,
+			ReplicationFactor: cfg.ReplayReplicationFactor,
+			KafkaClientID:     cfg.ReplayKafkaClientID,
+			KafkaRequiredAcks: cfg.ReplayKafkaRequiredAcks,
+		}
+		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities), replayActs)
 		if err != nil {
 			_ = conn.Close()
 			log.Error("cadence worker create failed", "error", err)

@@ -13,5 +13,7 @@ Durable lifecycle workflows. Cadence is **not** the per-event transport
 **Slice 2:** Go worker `src/cadence-worker` polls `pravaha-lifecycle` (ADR 0018)
 with skeleton `PingWorkflow`.
 
+**Slice 4:** `ReplayWorkflow` in `src/cadence-worker/internal/replaywf` (ADR 0019).
+
 See [phase-5-plan.md](../../docs/operations/phase-5-plan.md) and
 [cadence.md](../../docs/operations/cadence.md).

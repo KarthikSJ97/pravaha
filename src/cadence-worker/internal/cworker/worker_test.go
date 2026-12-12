@@ -14,7 +14,7 @@ func TestOptionsDefault(t *testing.T) {
 }
 
 func TestNewRequiresArgs(t *testing.T) {
-	if _, err := New(nil, "pravaha", "pravaha-lifecycle", Options(10)); err == nil {
+	if _, err := New(nil, "pravaha", "pravaha-lifecycle", Options(10), nil); err == nil {
 		t.Fatal("expected nil service error")
 	}
 }

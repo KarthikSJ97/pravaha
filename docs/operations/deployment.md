@@ -33,7 +33,7 @@ optionally verifies TCP connectivity to configured brokers.
   Cadence Web, domain `pravaha` (ADR 0017), and `cadence-worker` (ADR 0018).
   Not on the default `dev-up` path.
 
-**Not included yet:** WebHDFS sink mode, Cadence workflows, Hive, Presto
+**Not included yet:** WebHDFS sink mode, snapshot Cadence workflow, Hive, Presto
 (later phases per `PROJECT_CONTEXT.md`).
 
 ## Distributed-test profile (`compose.distributed.yaml`)

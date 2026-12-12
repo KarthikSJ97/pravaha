@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -61,6 +61,10 @@ cadence-tasklist-describe:
 
 cadence-ping:
 	bash $(DOCKER_DIR)/scripts/cadence-ping.sh
+
+# Usage: make cadence-replay [RUN_ID=dev-smoke-1]
+cadence-replay:
+	bash $(DOCKER_DIR)/scripts/cadence-replay.sh
 
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh

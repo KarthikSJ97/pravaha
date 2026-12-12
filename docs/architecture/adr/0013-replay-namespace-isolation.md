@@ -37,4 +37,5 @@ Live ingestion uses `pravaha.osm.*` topics and production checkpoint/HDFS paths
 
 ## Revisit when
 
-- Phase 3 slice 3 env profile, multi-run retention, or Cadence-orchestrated replays.
+- Multi-run retention, or Cadence starting replay compose consumers (ADR 0019
+  orchestrates publish onto these namespaces).

@@ -23,6 +23,23 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
 - Workflows must be idempotent, retry-aware, and explicit about input range /
   output version (`PROJECT_CONTEXT.md` §12).
 - Slice 1 is **infrastructure only** — no workers or workflow code.
+Slice 3 (snapshot) is independent of slice 4 (replay).
+
+## Slice 4 verification
+
+```bash
+go test -race -count=1 ./src/cadence-worker/internal/replaywf/...
+make dev-up-cadence
+make cadence-replay RUN_ID=cadence-slice4-1
+make cadence-replay RUN_ID=cadence-slice4-1
+docker compose -f deployments/docker/compose.yaml exec kafka \
+  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep cadence-slice4-1
+```
+
+Expect first run to complete `ReplayWorkflow` with isolated
+`pravaha.replay.cadence-slice4-1.*` topics; second start rejected (same workflow
+id). Cadence Web: domain `pravaha`, workflow id `pravaha/replay/cadence-slice4-1`.
+See [ADR 0019](../architecture/adr/0019-cadence-replay-workflow.md).
 
 ## Slice 2 verification
 

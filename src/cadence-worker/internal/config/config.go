@@ -15,14 +15,19 @@ const defaultMaxConcurrentActivities = 10
 type Config struct {
 	config.Common
 
-	Host                     string
-	Port                     int
-	Domain                   string
-	TaskList                 string
-	ClientName               string
-	WorkerEnabled            bool
-	MaxConcurrentActivities  int
-	WorkerEnabledMetric      string
+	Host                    string
+	Port                    int
+	Domain                  string
+	TaskList                string
+	ClientName              string
+	WorkerEnabled           bool
+	MaxConcurrentActivities int
+	WorkerEnabledMetric     string
+
+	ReplayTopicPartitions   int
+	ReplayReplicationFactor int
+	ReplayKafkaClientID     string
+	ReplayKafkaRequiredAcks string
 }
 
 func Load() (Config, error) {
@@ -72,7 +77,31 @@ func Load() (Config, error) {
 		WorkerEnabled:           worker,
 		MaxConcurrentActivities: maxAct,
 		WorkerEnabledMetric:     metricWorker,
+		ReplayTopicPartitions:   optionalInt("REPLAY_TOPIC_PARTITIONS", 6),
+		ReplayReplicationFactor: optionalInt("REPLAY_TOPIC_REPLICATION_FACTOR", 1),
+		ReplayKafkaClientID:     optionalString("REPLAY_KAFKA_CLIENT_ID", "cadence-worker"),
+		ReplayKafkaRequiredAcks: optionalString("REPLAY_KAFKA_REQUIRED_ACKS", "1"),
 	}, nil
+}
+
+func optionalString(key, def string) string {
+	v := strings.TrimSpace(config.EnvOptional(key))
+	if v == "" {
+		return def
+	}
+	return v
+}
+
+func optionalInt(key string, def int) int {
+	v := strings.TrimSpace(config.EnvOptional(key))
+	if v == "" {
+		return def
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n <= 0 {
+		return def
+	}
+	return n
 }
 
 func (c Config) DialConfig() cadence.DialConfig {
