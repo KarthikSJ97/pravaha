@@ -56,6 +56,9 @@ make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-basel
 
 Job script: `processing/spark/osm/bronze_to_silver.py`.
 
+Trino registration (Phase 6 slice 3): `make query-register-silver-normalized-events`
+then `make query-silver-normalized-events INGEST_DATE=…` ([query.md](query.md)).
+
 ## Processing checkpoint (slice 4)
 
 After Silver is finalized, the job writes

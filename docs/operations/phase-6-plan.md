@@ -49,3 +49,18 @@ make query-gold-event-counts INGEST_DATE=2026-12-12
 ```
 
 Expect grouped `entity_type` / `operation` rows with non-zero `event_count`.
+
+## Slice 3 verification
+
+After Silver Parquet exists for an `ingest_date`:
+
+```bash
+make dev-up-query
+make query-register-silver-normalized-events \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-silver-partitions
+make query-silver-normalized-events INGEST_DATE=2026-12-12
+```
+
+Expect `query-silver-partitions` to list `2026-12-12` and the sample `SELECT`
+to return envelope rows for that partition only.

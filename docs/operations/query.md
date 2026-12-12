@@ -59,4 +59,17 @@ make query-gold-event-counts INGEST_DATE=2026-12-12
 Fully qualified name: `hive.gold.osm_event_counts`. Schema:
 [osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md).
 
-Silver table registration is slice 3+.
+## Silver `osm_normalized_events` (slice 3)
+
+Register Spark Silver Parquet (`normalized_events` on disk) as
+`hive.silver.osm_normalized_events`. Same `PATH_PREFIX` and `_query_roots/`
+hard-link rules as Gold.
+
+```bash
+make query-register-silver-normalized-events \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-silver-partitions
+make query-silver-normalized-events INGEST_DATE=2026-12-12
+```
+
+Schema: [osm-silver-normalized-events.md](../architecture/schemas/osm-silver-normalized-events.md).
