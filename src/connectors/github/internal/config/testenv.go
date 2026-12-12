@@ -26,4 +26,8 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_FETCH_TOTAL", "pravaha_github_archive_fetch_total")
 	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_FETCH_ERRORS_TOTAL", "pravaha_github_archive_fetch_errors_total")
 	t.Setenv("PRAVAHA_METRIC_GITHUB_ARCHIVE_LAST_COMPLETED_UNIX", "pravaha_github_archive_last_completed_unix")
+	t.Setenv("PRAVAHA_GITHUB_KAFKA_CLIENT_ID", "github-connector-test")
+	t.Setenv("PRAVAHA_GITHUB_KAFKA_REQUIRED_ACKS", "1")
+	t.Setenv("PRAVAHA_METRIC_GITHUB_KAFKA_EVENTS_PUBLISHED_TOTAL", "pravaha_github_kafka_events_published_total")
+	t.Setenv("PRAVAHA_METRIC_GITHUB_KAFKA_PUBLISH_ERRORS_TOTAL", "pravaha_github_kafka_publish_errors_total")
 }

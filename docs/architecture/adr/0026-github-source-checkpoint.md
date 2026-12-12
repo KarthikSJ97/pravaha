@@ -16,9 +16,10 @@ produce; slice 4 moves checkpoint advancement to after raw Kafka acceptance.
   archive hour fully fetched and validated through the ingestion handler.
 - **Persistence:** JSON file at `PRAVAHA_GITHUB_CHECKPOINT_PATH`, atomic replace (write
   temp → rename), same pattern as OSM file checkpoint.
-- **Slice 3 handler:** advances checkpoint after successful fetch + NDJSON validation.
-- **Slice 4+ handler:** produce raw events to Kafka, then persist checkpoint (revisit
-  ordering in slice 4 ADR update if needed).
+- **Slice 3 handler:** `ingest.CheckpointOnly` (tests only) advanced checkpoint after
+  fetch + NDJSON validation.
+- **Slice 4+ handler:** [ADR 0027](0027-github-raw-kafka-publish.md) publishes all event
+  lines for the hour to Kafka, then persists checkpoint.
 - **Bootstrap without checkpoint:**
   - `PRAVAHA_GITHUB_ARCHIVE_TAIL_ON_START=true` (default): `last_completed` is the
     previous UTC hour; the worker first attempts the current UTC hour (may 404 until

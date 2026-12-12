@@ -34,6 +34,11 @@ type Config struct {
 	MetricArchiveFetchTotal        string
 	MetricArchiveFetchErrorsTotal  string
 	MetricArchiveLastCompletedUnix string
+
+	KafkaClientID                   string
+	KafkaRequiredAcks               string
+	MetricKafkaEventsPublishedTotal string
+	MetricKafkaPublishErrorsTotal   string
 }
 
 // Load reads GitHub connector settings from the environment.
@@ -91,23 +96,46 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	kafkaClientID, err := config.RequireEnv("GITHUB_KAFKA_CLIENT_ID")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaAcks, err := config.RequireEnv("GITHUB_KAFKA_REQUIRED_ACKS")
+	if err != nil {
+		return Config{}, err
+	}
+	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
+		return Config{}, err
+	}
+	metricEvents, err := config.RequireEnv("METRIC_GITHUB_KAFKA_EVENTS_PUBLISHED_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricPublishErr, err := config.RequireEnv("METRIC_GITHUB_KAFKA_PUBLISH_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
-		Common:                         common,
-		ArchiveBaseURL:                 strings.TrimRight(strings.TrimSpace(config.EnvOptional("GITHUB_ARCHIVE_BASE_URL")), "/"),
-		RawTopic:                       rawTopic,
-		WorkerEnabled:                  workerEnabled,
-		PollInterval:                   pollInterval,
-		WorkerEnabledMetric:            metricWorker,
-		HTTPTimeout:                    httpTimeout,
-		CheckpointPath:                 strings.TrimSpace(config.EnvOptional("GITHUB_CHECKPOINT_PATH")),
-		FetchMaxAttempts:               fetchAttempts,
-		FetchRetryBaseDelay:            fetchBaseDelay,
-		ArchiveMaxBatch:                maxBatch,
-		ArchiveTailOnStart:             tailOnStart,
-		MetricArchiveFetchTotal:        metricFetch,
-		MetricArchiveFetchErrorsTotal:  metricFetchErr,
-		MetricArchiveLastCompletedUnix: metricLastHour,
+		Common:                          common,
+		ArchiveBaseURL:                  strings.TrimRight(strings.TrimSpace(config.EnvOptional("GITHUB_ARCHIVE_BASE_URL")), "/"),
+		RawTopic:                        rawTopic,
+		WorkerEnabled:                   workerEnabled,
+		PollInterval:                    pollInterval,
+		WorkerEnabledMetric:             metricWorker,
+		HTTPTimeout:                     httpTimeout,
+		CheckpointPath:                  strings.TrimSpace(config.EnvOptional("GITHUB_CHECKPOINT_PATH")),
+		FetchMaxAttempts:                fetchAttempts,
+		FetchRetryBaseDelay:             fetchBaseDelay,
+		ArchiveMaxBatch:                 maxBatch,
+		ArchiveTailOnStart:              tailOnStart,
+		MetricArchiveFetchTotal:         metricFetch,
+		MetricArchiveFetchErrorsTotal:   metricFetchErr,
+		MetricArchiveLastCompletedUnix:  metricLastHour,
+		KafkaClientID:                   kafkaClientID,
+		KafkaRequiredAcks:               kafkaAcks,
+		MetricKafkaEventsPublishedTotal: metricEvents,
+		MetricKafkaPublishErrorsTotal:   metricPublishErr,
 	}
 
 	startHour, err := optionalArchiveHour("GITHUB_ARCHIVE_START_HOUR")

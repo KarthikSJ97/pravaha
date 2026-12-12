@@ -15,7 +15,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **1** | ADR 0025 (GitHub Archive feed + topics); `pravaha.github.raw.*` / `pravaha.github.normalized.*` in `kafkatopics` + `init-topics.sh` | **Done** — topics after `make dev-up`; [ADR 0025](../architecture/adr/0025-github-archive-topics.md) |
 | **2** | GitHub connector skeleton (`src/connectors/github`): config, health, metrics; worker off by default | **Done** — `make build-github`; http://localhost:18094/readyz |
 | **3** | Hourly archive discovery + fetch + **source checkpoint** (time window / path; not OSM sequence) | **Done** — [ADR 0026](../architecture/adr/0026-github-source-checkpoint.md); `go test ./src/connectors/github/...` |
-| **4** | Raw Kafka publish (opaque or NDJSON lines per design in ADR) | Records on `pravaha.github.raw.events` |
+| **4** | Raw Kafka publish (opaque or NDJSON lines per design in ADR) | **Done** — [ADR 0027](../architecture/adr/0027-github-raw-kafka-publish.md); `pravaha.github.raw.events` |
 | **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | Normalized topic provisioned; consumer metrics |
 | **6** | Parse GH Archive JSON → envelope v1 (`source=github`); **parser checkpoint**; dedup identity | Unit tests; publish `pravaha.github.normalized.events` |
 | **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | Committed batches on `hdfs-data`; quarantine path |
@@ -72,9 +72,21 @@ With `PRAVAHA_GITHUB_WORKER_ENABLED=true` (and archive base URL), metrics increa
 `pravaha_github_archive_fetch_total`, `pravaha_github_archive_last_completed_unix`.
 No Kafka produce until slice 4.
 
+## Slice 4 verification
+
+```bash
+make sync-env
+go test -count=1 ./src/connectors/github/...
+# optional with dev Kafka (`make dev-up`):
+PRAVAHA_KAFKA_BROKERS=localhost:9092 go test -tags=integration -count=1 ./src/connectors/github/internal/rawpublish/...
+```
+
+With worker enabled, `pravaha_github_kafka_events_published_total` increases; consume
+`pravaha.github.raw.events` in Kafbat UI (`localhost:18081`).
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 4** — raw Kafka publish (`pravaha.github.raw.events`).
+Next: **slice 5** — github-normalizer skeleton + schema contract.

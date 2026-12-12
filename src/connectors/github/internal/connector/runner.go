@@ -9,6 +9,7 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/checkpoint"
 	githubconfig "github.com/KarthikSJ97/pravaha/src/connectors/github/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/ingest"
+	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/rawpublish"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
 
@@ -38,8 +39,28 @@ func (r *Runner) Run(ctx context.Context) {
 		<-ctx.Done()
 		return
 	}
-	handler := ingest.NewCheckpointOnly(r.cfg, r.log, r.met, store)
-	worker := archive.NewWorker(r.cfg, r.log, r.met, handler.Handle, store)
+	acks, err := githubconfig.ParseKafkaRequiredAcks(r.cfg.KafkaRequiredAcks)
+	if err != nil {
+		r.log.Error("kafka acks config invalid", "error", err)
+		<-ctx.Done()
+		return
+	}
+	producer, err := rawpublish.NewKafkaProducer(r.cfg, acks)
+	if err != nil {
+		r.log.Error("kafka producer failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	defer func() {
+		if err := producer.Close(); err != nil {
+			r.log.Error("kafka producer close failed", "error", err)
+		}
+	}()
+
+	var handler ingest.ArchiveHandler
+	handler = rawpublish.NewPublisher(r.cfg, r.log, r.met, producer, store).Handle
+
+	worker := archive.NewWorker(r.cfg, r.log, r.met, handler, store)
 	r.log.Info("github archive worker started",
 		"poll_interval", r.cfg.PollInterval.String(),
 		"archive_base_url", r.cfg.ArchiveBaseURL,

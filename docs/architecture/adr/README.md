@@ -31,6 +31,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0024](0024-trino-hive-metastore.md) | Trino and Hive Metastore in development Compose | Accepted |
 | [0025](0025-github-archive-topics.md) | GitHub Archive feed and Kafka topics | Accepted |
 | [0026](0026-github-source-checkpoint.md) | GitHub Archive source checkpoint | Accepted |
+| [0027](0027-github-raw-kafka-publish.md) | GitHub raw Kafka publish | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.
