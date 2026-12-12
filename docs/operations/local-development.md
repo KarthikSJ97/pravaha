@@ -39,8 +39,10 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, osm-normalizer, osm-hdfs-sink, prometheus, grafana
-make dev-up-hdfs # optional Hadoop 3 namenode/datanode profile (ADR 0010)
+make dev-up         # kafka, topics, kafbat-ui, platform, osm-connector, osm-normalizer, osm-hdfs-sink, prometheus, grafana
+make dev-up-hdfs    # optional Hadoop 3 namenode/datanode profile (ADR 0010)
+make dev-up-spark   # optional Spark local-mode profile (ADR 0014)
+make dev-up-cadence # optional Cadence + Postgres + Web (ADR 0017)
 make dev-status
 make dev-down
 ```
@@ -57,12 +59,14 @@ Endpoints (host):
 | OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
 | OSM normalizer | http://localhost:18083/readyz (`PRAVAHA_OSM_NORMALIZER_HOST_PORT`) |
 | OSM HDFS sink | http://localhost:18084/readyz (`PRAVAHA_OSM_HDFS_SINK_HOST_PORT`) |
+| Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`; `make dev-up-cadence`) |
 
 ### Persistent data
 
-Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, and Prometheus
+Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, Prometheus,
+and (when the Cadence profile is used) Cadence Postgres
 use named volumes (`kafka-data`, `osm-checkpoint`, `hdfs-data`, `prometheus-data`,
-`grafana-data`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
+`grafana-data`, `cadence-postgres-data`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
 UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
 `PRAVAHA_HDFS_DEV_ROOT` (default `/hdfs`). If you see `permission denied` on
 `*.checkpoint.json.tmp`, rebuild both images and recreate services, or run once as root:
@@ -95,6 +99,7 @@ make lint    # requires golangci-lint
 - **Phase 1 slices 3–4** — replication fetch, checkpoints, Kafka produce.
 - **Phase 1** — complete (see [phase-1-plan.md](phase-1-plan.md)).
 - **Phase 2 slice 1** — normalized topic + `osm-normalizer` consumer skeleton ([phase-2-plan.md](phase-2-plan.md)).
+- **Phase 5 slice 1** — Cadence Compose profile ([phase-5-plan.md](phase-5-plan.md), [cadence.md](cadence.md)).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and

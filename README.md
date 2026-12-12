@@ -34,9 +34,10 @@ pravaha/
     processors/osm-normalizer/  # OSM raw → normalized (Phase 2)
     sinks/osm-hdfs/             # normalized → HDFS dev landing (Phase 2)
     replay-runner/              # genuine-data replay to isolated topics (Phase 3)
-  processing/spark/             # Spark ETL jobs (Phase 4+)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
+  processing/spark/             # Spark ETL jobs (Phase 4+)
+  orchestration/cadence/        # Cadence workflows (Phase 5+)
   docs/
   deployments/docker/
   PROJECT_CONTEXT.md
@@ -72,6 +73,8 @@ Documentation:
 - [Phase 4 plan](docs/operations/phase-4-plan.md)
 - [Phase 4 exit criteria](docs/operations/phase-4-exit-criteria.md)
 - [Spark ETL](docs/operations/spark-etl.md)
+- [Phase 5 plan](docs/operations/phase-5-plan.md)
+- [Cadence](docs/operations/cadence.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

@@ -1,0 +1,34 @@
+# Cadence (Phase 5)
+
+Cadence orchestrates long-running lifecycle jobs. It is **not** the per-event
+transport ([ADR 0017](../architecture/adr/0017-cadence-in-compose.md)).
+
+## Dev profile (slice 1)
+
+Optional Compose profile `cadence` (Postgres + Cadence server + Web + domain
+register). Not started by `make dev-up`.
+
+```bash
+make dev-up-cadence
+make cadence-domain-describe
+```
+
+| Service | Host |
+|---------|------|
+| Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`) |
+| Frontend TChannel | `localhost:17933` (`CADENCE_FRONTEND_HOST_PORT`) |
+| Frontend gRPC | `localhost:17833` (`CADENCE_GRPC_HOST_PORT`) |
+| Postgres | `localhost:15432` (`CADENCE_POSTGRES_HOST_PORT`) |
+
+In-cluster (later workers): `cadence:7933` (TChannel), `cadence:7833` (gRPC).
+Domain: **`pravaha`** (`CADENCE_DOMAIN`).
+
+Web talks gRPC (`CADENCE_GRPC_PEERS=cadence:7833`). Local-dev Postgres credentials
+are in `.env` (`CADENCE_POSTGRES_USER` / `CADENCE_POSTGRES_PASSWORD`); do not
+reuse this instance as an application database.
+
+Persistence: named volume `cadence-postgres-data`. `make dev-down` stops the
+profile; `make dev-reset-volumes` deletes the volume.
+
+Slice 1 has **no** workers or workflows. Open the Web UI and confirm domain
+`pravaha` exists.

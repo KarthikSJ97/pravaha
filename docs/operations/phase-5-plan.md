@@ -1,0 +1,38 @@
+# Phase 5 delivery plan
+
+Goal: orchestrate long-running data lifecycle jobs with Cadence
+(`PROJECT_CONTEXT.md` Phase 5). Cadence is **not** the per-event transport.
+
+## Slices
+
+| Slice | Scope | Done when |
+|-------|--------|-----------|
+| **1** | ADR 0017, optional Compose profile `cadence` (Postgres + server + Web + domain `pravaha`) | Web UI up; `make cadence-domain-describe` |
+| **2** | Go worker skeleton, domain client, task list | Worker registers; restart does not crash the server |
+| **3** | Snapshot / bootstrap workflow | Idempotent start; visible in Cadence Web |
+| **4** | Backfill / replay workflow | Isolated replay run keyed by `replay_run_id` |
+| **5** | Spark job workflow (bronze→silver / silver→gold) | Workflow submits existing `make spark-*` jobs; checkpoint skip honored |
+| **6** | Validation / reconciliation workflow | Uses Spark DQ report + sink/ETL manifests |
+| **7** | Compaction + retention workflows | Inventory (ADR 0016) then bounded compact/delete |
+| **8** | Failure tests, worker restart, Phase 5 exit, README **Complete** | [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) Phase 5 checklist |
+
+## Scope notes
+
+- **Kafka** remains the high-volume event path.
+- **Spark** still owns distributed ETL; Cadence only starts and watches jobs.
+- Workflows must be idempotent, retry-aware, and explicit about input range /
+  output version (`PROJECT_CONTEXT.md` §12).
+- Slice 1 is **infrastructure only** — no workers or workflow code.
+
+## Slice 1 verification
+
+```bash
+make sync-env
+make dev-up-cadence
+curl -sI http://localhost:18088/domains | head -n 1
+make cadence-domain-describe
+```
+
+Expect HTTP 200 from Cadence Web (`/` redirects to `/domains`) and domain `pravaha` with retention 30 days.
+See [ADR 0017](../architecture/adr/0017-cadence-in-compose.md) and
+[cadence.md](cadence.md).

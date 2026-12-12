@@ -33,3 +33,8 @@ Accelerated replay throughput is reported separately from live source rates.
 3. Record `spark-etl-run` manifest; commit processing checkpoint only after output finalize.
 
 See [spark-etl.md](../operations/spark-etl.md).
+
+## Cadence (Phase 5+)
+
+Cadence starts and watches multi-step jobs (snapshot, replay, Spark ETL,
+compaction). Kafka remains the per-event path. Dev stack: [cadence.md](../operations/cadence.md).

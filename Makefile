@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -46,6 +46,12 @@ dev-up-replay:
 
 dev-up-spark:
 	bash $(DOCKER_DIR)/scripts/up-spark.sh spark-dev
+
+dev-up-cadence:
+	bash $(DOCKER_DIR)/scripts/up-cadence.sh
+
+cadence-domain-describe:
+	bash $(DOCKER_DIR)/scripts/cadence-domain-describe.sh
 
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh

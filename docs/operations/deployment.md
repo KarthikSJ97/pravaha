@@ -23,8 +23,17 @@ optionally verifies TCP connectivity to configured brokers.
   `hdfs-data` at `PRAVAHA_HDFS_DEV_ROOT` (filesystem backend; see ADR 0010)
 - Optional `compose.hdfs.yaml` + `make dev-up-hdfs` — Hadoop namenode/datanode profile
 
-**Not included yet:** WebHDFS sink mode, Spark, Cadence, Hive, Presto (later phases
-per `PROJECT_CONTEXT.md`).
+**Includes (Phase 4):**
+
+- Optional `compose.spark.yaml` + `make dev-up-spark` — Spark local-mode on `hdfs-data`
+
+**Includes (Phase 5 slice 1):**
+
+- Optional `compose.cadence.yaml` + `make dev-up-cadence` — Postgres, Cadence server,
+  Cadence Web, domain `pravaha` (ADR 0017). Not on the default `dev-up` path.
+
+**Not included yet:** WebHDFS sink mode, Cadence workers/workflows, Hive, Presto
+(later phases per `PROJECT_CONTEXT.md`).
 
 ## Distributed-test profile (`compose.distributed.yaml`)
 

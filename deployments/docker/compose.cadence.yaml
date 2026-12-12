@@ -1,0 +1,92 @@
+# Optional Cadence stack (Phase 5 slice 1). Shares network pravaha-dev.
+#   make dev-up-cadence
+# Cadence is not the per-event transport (PROJECT_CONTEXT.md / ADR 0017).
+
+services:
+  cadence-postgres:
+    profiles: [cadence]
+    image: postgres:15.10-alpine
+    networks: [pravaha]
+    environment:
+      POSTGRES_USER: ${CADENCE_POSTGRES_USER:-cadence}
+      POSTGRES_PASSWORD: ${CADENCE_POSTGRES_PASSWORD:-cadence}
+      POSTGRES_DB: postgres
+    ports:
+      - "${CADENCE_POSTGRES_HOST_PORT:-15432}:5432"
+    volumes:
+      - cadence-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CADENCE_POSTGRES_USER:-cadence} -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  cadence:
+    profiles: [cadence]
+    image: ubercadence/server:v1.4.5-auto-setup
+    networks: [pravaha]
+    ports:
+      - "${CADENCE_FRONTEND_HOST_PORT:-17933}:7933"
+      - "${CADENCE_GRPC_HOST_PORT:-17833}:7833"
+    environment:
+      DB: postgres
+      DB_PORT: "5432"
+      POSTGRES_SEEDS: cadence-postgres
+      POSTGRES_USER: ${CADENCE_POSTGRES_USER:-cadence}
+      POSTGRES_PWD: ${CADENCE_POSTGRES_PASSWORD:-cadence}
+      DBNAME: cadence
+      VISIBILITY_DBNAME: cadence_visibility
+    depends_on:
+      cadence-postgres:
+        condition: service_healthy
+    healthcheck:
+      # Server binds the container IP, not 127.0.0.1.
+      test: ["CMD-SHELL", "nc -z $(hostname) 7933"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  cadence-web:
+    profiles: [cadence]
+    image: ubercadence/web:v4.0.18
+    networks: [pravaha]
+    ports:
+      - "${CADENCE_WEB_HOST_PORT:-18088}:8088"
+    environment:
+      CADENCE_GRPC_PEERS: cadence:7833
+      CADENCE_HISTORY_PAGE_V2_ENABLED: OPT_OUT
+    depends_on:
+      cadence:
+        condition: service_healthy
+
+  cadence-register-domain:
+    profiles: [cadence]
+    image: ubercadence/cli:v1.4.2
+    networks: [pravaha]
+    restart: "no"
+    environment:
+      CADENCE_DOMAIN: ${CADENCE_DOMAIN:-pravaha}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "Waiting for Cadence frontend..."
+        i=0
+        while ! nc -z cadence 7933 2>/dev/null; do
+          i=$$((i+1))
+          if [ "$$i" -gt 60 ]; then
+            echo "timeout waiting for cadence:7933" >&2
+            exit 1
+          fi
+          sleep 2
+        done
+        echo "Registering domain $${CADENCE_DOMAIN}..."
+        cadence --address cadence:7933 --domain "$${CADENCE_DOMAIN}" domain register --rd 30 \
+          || echo "Domain already exists, continuing..."
+    depends_on:
+      cadence:
+        condition: service_healthy
+
+volumes:
+  cadence-postgres-data:

@@ -98,6 +98,12 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `KAFKA_UI_CLUSTER_NAME` | Label in Kafbat UI |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana admin password |
 | `*_HOST_PORT` | Host port mappings (see `.env.example`) |
+| `CADENCE_DOMAIN` | Cadence domain registered by the `cadence` profile (default `pravaha`) |
+| `CADENCE_POSTGRES_USER` / `CADENCE_POSTGRES_PASSWORD` | Dedicated Cadence Postgres (local-dev only) |
+| `CADENCE_FRONTEND_HOST_PORT` | Host map for frontend TChannel (`7933` in-cluster) |
+| `CADENCE_GRPC_HOST_PORT` | Host map for frontend gRPC (`7833`; Cadence Web) |
+| `CADENCE_WEB_HOST_PORT` | Cadence Web UI (default `18088`) |
+| `PRAVAHA_CADENCE_HOST` / `PRAVAHA_CADENCE_PORT` | Host-side client target (later workers; in-cluster use `cadence:7933`) |
 
 ## Metrics
 
