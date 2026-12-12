@@ -113,3 +113,66 @@ func (p Profile) ReplayRunIDPtr() *string {
 	id := p.RunID
 	return &id
 }
+
+func (p Profile) GitHubNormalizerTopics() (rawIn, normalizedOut string, err error) {
+	if p.Mode != ModeReplay {
+		return kafkatopics.GitHubRawEvents, kafkatopics.GitHubNormalizedEvents, nil
+	}
+	rawIn, err = GitHubRawEventsTopic(p.RunID)
+	if err != nil {
+		return "", "", err
+	}
+	normalizedOut, err = GitHubNormalizedEventsTopic(p.RunID)
+	return rawIn, normalizedOut, err
+}
+
+func (p Profile) GitHubNormalizerCheckpointPath() string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	return filepath.Join("/var/lib/pravaha", "replay", p.RunID, "github-parser.checkpoint.json")
+}
+
+func (p Profile) GitHubNormalizerQuarantinePath() string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	return filepath.Join("/var/lib/pravaha", "replay", p.RunID, "quarantine", "github", "raw")
+}
+
+func (p Profile) GitHubHDFSSinkTopics() (normalized, raw string, err error) {
+	rawIn, normOut, err := p.GitHubNormalizerTopics()
+	return normOut, rawIn, err
+}
+
+func (p Profile) GitHubHDFSSinkNormalizedCheckpointPath(hdfsRoot string) string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	prefix, _ := HDFSRootPrefix(p.RunID)
+	return filepath.Join(hdfsRoot, prefix, "metadata", "checkpoints", "github-hdfs-sink-normalized.checkpoint.json")
+}
+
+func (p Profile) GitHubHDFSSinkRawCheckpointPath(hdfsRoot string) string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	prefix, _ := HDFSRootPrefix(p.RunID)
+	return filepath.Join(hdfsRoot, prefix, "metadata", "checkpoints", "github-hdfs-sink-raw.checkpoint.json")
+}
+
+func (p Profile) GitHubHDFSSinkNormalizedQuarantinePath(hdfsRoot string) string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	prefix, _ := HDFSRootPrefix(p.RunID)
+	return filepath.Join(hdfsRoot, prefix, "quarantine", "github", "normalized")
+}
+
+func (p Profile) GitHubHDFSSinkRawQuarantinePath(hdfsRoot string) string {
+	if p.Mode != ModeReplay {
+		return ""
+	}
+	prefix, _ := HDFSRootPrefix(p.RunID)
+	return filepath.Join(hdfsRoot, prefix, "quarantine", "github", "raw")
+}

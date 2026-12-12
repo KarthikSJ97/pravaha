@@ -27,6 +27,8 @@ func main() {
 	log := logging.New(cfg.LogLevel, cfg.LogFormat).With("service", cfg.ServiceName)
 	log.Info("starting",
 		"http_addr", cfg.HTTPAddr,
+		"ingestion_mode", cfg.IngestionMode,
+		"replay_run_id", cfg.ReplayRunID,
 		"normalized_topic", cfg.Normalized.Topic,
 		"raw_topic", cfg.Raw.Topic,
 		"hdfs_root", cfg.HDFSDevRoot,
@@ -39,7 +41,7 @@ func main() {
 		return cfg.WorkerConfigOK()
 	})
 
-	m := metrics.New(cfg.ServiceName)
+	m := metrics.NewWithIngestion(cfg.ServiceName, cfg.IngestionMode, cfg.ReplayRunID)
 	if cfg.WorkerEnabled {
 		m.InitCounter(cfg.Normalized.Metrics.QuarantineTotal)
 		m.InitCounter(cfg.Raw.Metrics.QuarantineTotal)

@@ -44,6 +44,9 @@ type Config struct {
 
 	Normalized StreamConfig
 	Raw        StreamConfig
+
+	IngestionMode string
+	ReplayRunID   string
 }
 
 // Load reads GitHub HDFS sink settings from the environment.
@@ -98,18 +101,22 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
-	return Config{
-		Common:               common,
-		WorkerEnabled:        workerEnabled,
-		HDFSDevRoot:          root,
-		BatchMaxRecords:      maxRec,
-		BatchMaxBytes:        maxBytes,
-		QuarantineMaxBytes:   maxQuarantine,
-		WorkerEnabledMetric:  metricWorker,
-		HDFSPathPrefix:       strings.TrimSpace(config.EnvOptional("GITHUB_HDFS_SINK_PATH_PREFIX")),
-		Normalized:           norm,
-		Raw:                  raw,
-	}, nil
+	cfg := Config{
+		Common:              common,
+		WorkerEnabled:       workerEnabled,
+		HDFSDevRoot:         root,
+		BatchMaxRecords:     maxRec,
+		BatchMaxBytes:       maxBytes,
+		QuarantineMaxBytes:  maxQuarantine,
+		WorkerEnabledMetric: metricWorker,
+		HDFSPathPrefix:      strings.TrimSpace(config.EnvOptional("GITHUB_HDFS_SINK_PATH_PREFIX")),
+		Normalized:          norm,
+		Raw:                 raw,
+	}
+	if err := applyIngestionProfile(&cfg); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
 }
 
 func loadStream(topicKey, groupKey, ckptKey, quarantineKey, metricPrefix string) (StreamConfig, error) {

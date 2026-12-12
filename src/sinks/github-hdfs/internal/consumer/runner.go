@@ -32,6 +32,12 @@ func (r *Runner) Run(ctx context.Context) {
 		return
 	}
 
+	r.log.Info("github hdfs sink worker starting",
+		"ingestion_mode", r.cfg.IngestionMode,
+		"replay_run_id", r.cfg.ReplayRunID,
+		"hdfs_path_prefix", r.cfg.HDFSPathPrefix,
+	)
+
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go func() {

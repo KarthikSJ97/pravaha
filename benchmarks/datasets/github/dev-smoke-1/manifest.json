@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "dataset_id": "github-dev-smoke-1",
+  "source": "github",
+  "units": [
+    {
+      "sequence": 1,
+      "relative_path": "units/event-watch.json",
+      "payload_format": "github.archive.event+json"
+    }
+  ]
+}

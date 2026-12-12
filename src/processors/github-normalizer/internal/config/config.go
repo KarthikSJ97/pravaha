@@ -32,6 +32,9 @@ type Config struct {
 	MetricCheckpointSkipTotal   string
 	MetricCheckpointErrorsTotal string
 	MetricQuarantineTotal       string
+
+	IngestionMode string
+	ReplayRunID   string
 }
 
 // Load reads GitHub normalizer settings from the environment.
@@ -104,7 +107,7 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
-	return Config{
+	cfg := Config{
 		Common:                      common,
 		RawInputTopic:               rawIn,
 		NormalizedOutTopic:          normOut,
@@ -123,7 +126,11 @@ func Load() (Config, error) {
 		MetricCheckpointSkipTotal:   metricCkptSkip,
 		MetricCheckpointErrorsTotal: metricCkptErr,
 		MetricQuarantineTotal:       metricQuarantine,
-	}, nil
+	}
+	if err := applyIngestionProfile(&cfg); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
 }
 
 // WorkerConfigOK validates settings when the consume loop is enabled.

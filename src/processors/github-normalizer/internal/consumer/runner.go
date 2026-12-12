@@ -4,8 +4,11 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/KarthikSJ97/pravaha/src/internal/kafkaadmin"
+	"github.com/KarthikSJ97/pravaha/src/internal/kafkatopics"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
+	"github.com/KarthikSJ97/pravaha/src/internal/replay"
 	githubnorm "github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/parsercheckpoint"
 	"github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/publish"
@@ -38,6 +41,18 @@ func (r *Runner) Run(ctx context.Context) {
 		r.log.Error("kafka acks config invalid", "error", err)
 		<-ctx.Done()
 		return
+	}
+	if r.cfg.IngestionMode == replay.ModeReplay {
+		if err := kafkaadmin.EnsureTopic(
+			r.cfg.KafkaBrokers,
+			r.cfg.NormalizedOutTopic,
+			kafkatopics.DevReplicationPartitions,
+			1,
+		); err != nil {
+			r.log.Error("ensure replay normalized topic", "error", err, "topic", r.cfg.NormalizedOutTopic)
+			<-ctx.Done()
+			return
+		}
 	}
 	pub, err := publish.NewKafkaPublisher(r.cfg, acks)
 	if err != nil {
@@ -81,6 +96,8 @@ func (r *Runner) Run(ctx context.Context) {
 	}()
 
 	r.log.Info("github normalizer consumer started",
+		"ingestion_mode", r.cfg.IngestionMode,
+		"replay_run_id", r.cfg.ReplayRunID,
 		"raw_topic", r.cfg.RawInputTopic,
 		"normalized_topic", r.cfg.NormalizedOutTopic,
 		"group", r.cfg.ConsumerGroup,

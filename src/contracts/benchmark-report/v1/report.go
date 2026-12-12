@@ -38,12 +38,13 @@ type RecoveryOutcome struct {
 }
 
 type RunRef struct {
-	RunID          string `json:"run_id"`
-	Mode           string `json:"mode"`
-	ManifestPath   string `json:"run_manifest_path"`
-	RawTopic       string `json:"raw_topic"`
+	RunID           string `json:"run_id"`
+	Mode            string `json:"mode"`
+	Source          string `json:"source,omitempty"` // osm or github
+	ManifestPath    string `json:"run_manifest_path"`
+	RawTopic        string `json:"raw_topic"`
 	NormalizedTopic string `json:"normalized_topic,omitempty"`
-	HDFSRootPrefix string `json:"hdfs_root_prefix,omitempty"`
+	HDFSRootPrefix  string `json:"hdfs_root_prefix,omitempty"`
 }
 
 type DatasetSummary struct {

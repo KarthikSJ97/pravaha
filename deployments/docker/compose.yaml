@@ -279,6 +279,66 @@ services:
       retries: 6
       start_period: 5s
 
+  github-normalizer-replay:
+    profiles: [replay]
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.github-normalizer
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - osm-checkpoint:/var/lib/pravaha
+    ports:
+      - "${PRAVAHA_GITHUB_NORMALIZER_REPLAY_HOST_PORT:-18097}:8080"
+    environment:
+      PRAVAHA_INGESTION_MODE: replay
+      PRAVAHA_REPLAY_RUN_ID: ${PRAVAHA_REPLAY_RUN_ID}
+      PRAVAHA_SERVICE_NAME: github-normalizer-replay
+      PRAVAHA_HTTP_ADDR: :8080
+      PRAVAHA_GITHUB_NORMALIZER_WORKER_ENABLED: ${PRAVAHA_GITHUB_NORMALIZER_REPLAY_WORKER_ENABLED:-true}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  github-hdfs-sink-replay:
+    profiles: [replay]
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.github-hdfs-sink
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - hdfs-data:/hdfs
+    ports:
+      - "${PRAVAHA_GITHUB_HDFS_SINK_REPLAY_HOST_PORT:-18098}:8080"
+    environment:
+      PRAVAHA_INGESTION_MODE: replay
+      PRAVAHA_REPLAY_RUN_ID: ${PRAVAHA_REPLAY_RUN_ID}
+      PRAVAHA_SERVICE_NAME: github-hdfs-sink-replay
+      PRAVAHA_HTTP_ADDR: :8080
+      PRAVAHA_GITHUB_HDFS_SINK_WORKER_ENABLED: ${PRAVAHA_GITHUB_HDFS_SINK_REPLAY_WORKER_ENABLED:-true}
+      PRAVAHA_GITHUB_HDFS_SINK_BATCH_MAX_RECORDS: ${PRAVAHA_GITHUB_HDFS_SINK_REPLAY_BATCH_MAX_RECORDS:-1}
+      PRAVAHA_GITHUB_HDFS_SINK_BATCH_MAX_BYTES: ${PRAVAHA_GITHUB_HDFS_SINK_REPLAY_BATCH_MAX_BYTES:-4194304}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
   replay-runner:
     build:
       context: ../..

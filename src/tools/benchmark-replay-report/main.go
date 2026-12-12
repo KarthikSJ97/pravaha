@@ -15,10 +15,12 @@ import (
 	report "github.com/KarthikSJ97/pravaha/src/contracts/benchmark-report/v1"
 	dataset "github.com/KarthikSJ97/pravaha/src/contracts/replay-dataset/v1"
 	"github.com/KarthikSJ97/pravaha/src/internal/promtext"
+	"github.com/KarthikSJ97/pravaha/src/internal/replay"
 )
 
 func main() {
 	runID := flag.String("run-id", "", "replay run_id (required)")
+	source := flag.String("source", "osm", "data source: osm or github")
 	datasetPath := flag.String("dataset-manifest", "", "replay dataset manifest path")
 	runManifestPath := flag.String("run-manifest", "", "benchmark-run manifest path")
 	reportOut := flag.String("report-out", "", "benchmark report JSON path (required)")
@@ -37,11 +39,34 @@ func main() {
 		fmt.Fprintln(os.Stderr, "run-id and report-out are required")
 		os.Exit(2)
 	}
+	src, err := replay.NormalizeSource(*source)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
 	if *datasetPath == "" {
-		*datasetPath = filepath.Join("benchmarks", "datasets", "osm", *runID, "manifest.json")
+		switch src {
+		case replay.SourceGitHub:
+			*datasetPath = filepath.Join("benchmarks", "datasets", "github", "dev-smoke-1", "manifest.json")
+		default:
+			*datasetPath = filepath.Join("benchmarks", "datasets", "osm", *runID, "manifest.json")
+		}
 	}
 	if *runManifestPath == "" {
-		*runManifestPath = filepath.Join("benchmarks", "runs", *runID+".manifest.json")
+		switch src {
+		case replay.SourceGitHub:
+			*runManifestPath = filepath.Join("benchmarks", "runs", "github-"+*runID+".manifest.json")
+		default:
+			*runManifestPath = filepath.Join("benchmarks", "runs", *runID+".manifest.json")
+		}
+	}
+	if src == replay.SourceGitHub {
+		if *normalizerURL == "http://127.0.0.1:18093/metrics" {
+			*normalizerURL = "http://127.0.0.1:18097/metrics"
+		}
+		if *sinkURL == "http://127.0.0.1:18086/metrics" {
+			*sinkURL = "http://127.0.0.1:18098/metrics"
+		}
 	}
 
 	ds, _, err := dataset.LoadManifest(*datasetPath)
@@ -52,7 +77,7 @@ func main() {
 	datasetRef := filepath.ToSlash(*datasetPath)
 
 	if *ensureManifest {
-		if err := ensureRunManifest(*runManifestPath, *runID, datasetRef); err != nil {
+		if err := ensureRunManifest(*runManifestPath, *runID, datasetRef, src); err != nil {
 			fmt.Fprintln(os.Stderr, "run manifest:", err)
 			os.Exit(1)
 		}
@@ -68,7 +93,7 @@ func main() {
 		"ingestion_mode": "replay",
 		"replay_run_id":  *runID,
 	}
-	metricsSnap, err := collectMetrics(*runnerURL, *normalizerURL, *sinkURL, replayLabels)
+	metricsSnap, err := collectMetrics(src, *runnerURL, *normalizerURL, *sinkURL, replayLabels)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "metrics:", err)
 		os.Exit(1)
@@ -80,6 +105,7 @@ func main() {
 		Run: report.RunRef{
 			RunID:           runManifest.RunID,
 			Mode:            string(runManifest.Mode),
+			Source:          runManifest.Source,
 			ManifestPath:    filepath.ToSlash(*runManifestPath),
 			RawTopic:        runManifest.RawTopic,
 			NormalizedTopic: runManifest.NormalizedTopic,
@@ -120,14 +146,14 @@ func main() {
 	fmt.Println(*reportOut)
 }
 
-func ensureRunManifest(path, runID, datasetRef string) error {
+func ensureRunManifest(path, runID, datasetRef, source string) error {
 	if _, err := os.Stat(path); err == nil {
 		return nil
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
-	m, err := benchrun.NewManifest(runID, benchrun.ModeReplay, datasetRef)
+	m, err := benchrun.NewManifestForSource(runID, benchrun.ModeReplay, datasetRef, source)
 	if err != nil {
 		return err
 	}
@@ -149,7 +175,7 @@ func readRunManifest(path string) (benchrun.Manifest, error) {
 	return m, nil
 }
 
-func collectMetrics(runnerURL, normalizerURL, sinkURL string, replayLabels map[string]string) (report.MetricsSnapshot, error) {
+func collectMetrics(source, runnerURL, normalizerURL, sinkURL string, replayLabels map[string]string) (report.MetricsSnapshot, error) {
 	var snap report.MetricsSnapshot
 	runner, err := fetchSamples(runnerURL)
 	if err != nil {
@@ -166,14 +192,27 @@ func collectMetrics(runnerURL, normalizerURL, sinkURL string, replayLabels map[s
 
 	snap.RunnerMessagesPublished = u64(counter(runner, "pravaha_replay_runner_messages_published_total", replayLabels))
 	snap.RunnerPublishErrors = u64(counter(runner, "pravaha_replay_runner_publish_errors_total", replayLabels))
-	snap.NormalizerRawMessages = u64(counter(norm, "pravaha_osm_normalizer_raw_messages_total", replayLabels))
-	snap.NormalizerEventsPublished = u64(counter(norm, "pravaha_osm_normalizer_events_published_total", replayLabels))
-	snap.NormalizerParseErrors = u64(counter(norm, "pravaha_osm_normalizer_parse_errors_total", replayLabels))
-	snap.NormalizerQuarantine = u64(counter(norm, "pravaha_osm_normalizer_quarantine_total", replayLabels))
-	snap.HDFSBatchesCommitted = u64(counter(sink, "pravaha_osm_hdfs_sink_batches_committed_total", replayLabels))
-	snap.HDFSRecordsCommitted = u64(counter(sink, "pravaha_osm_hdfs_sink_records_committed_total", replayLabels))
-	snap.HDFSLandErrors = u64(counter(sink, "pravaha_osm_hdfs_sink_land_errors_total", replayLabels))
-	snap.HDFSQuarantine = u64(counter(sink, "pravaha_osm_hdfs_sink_quarantine_total", replayLabels))
+
+	switch source {
+	case replay.SourceGitHub:
+		snap.NormalizerRawMessages = u64(counter(norm, "pravaha_github_normalizer_raw_messages_total", replayLabels))
+		snap.NormalizerEventsPublished = u64(counter(norm, "pravaha_github_normalizer_events_published_total", replayLabels))
+		snap.NormalizerParseErrors = u64(counter(norm, "pravaha_github_normalizer_parse_errors_total", replayLabels))
+		snap.NormalizerQuarantine = u64(counter(norm, "pravaha_github_normalizer_quarantine_total", replayLabels))
+		snap.HDFSBatchesCommitted = u64(counter(sink, "pravaha_github_hdfs_sink_normalized_batches_committed_total", replayLabels))
+		snap.HDFSRecordsCommitted = u64(counter(sink, "pravaha_github_hdfs_sink_normalized_records_committed_total", replayLabels))
+		snap.HDFSLandErrors = u64(counter(sink, "pravaha_github_hdfs_sink_normalized_land_errors_total", replayLabels))
+		snap.HDFSQuarantine = u64(counter(sink, "pravaha_github_hdfs_sink_normalized_quarantine_total", replayLabels))
+	default:
+		snap.NormalizerRawMessages = u64(counter(norm, "pravaha_osm_normalizer_raw_messages_total", replayLabels))
+		snap.NormalizerEventsPublished = u64(counter(norm, "pravaha_osm_normalizer_events_published_total", replayLabels))
+		snap.NormalizerParseErrors = u64(counter(norm, "pravaha_osm_normalizer_parse_errors_total", replayLabels))
+		snap.NormalizerQuarantine = u64(counter(norm, "pravaha_osm_normalizer_quarantine_total", replayLabels))
+		snap.HDFSBatchesCommitted = u64(counter(sink, "pravaha_osm_hdfs_sink_batches_committed_total", replayLabels))
+		snap.HDFSRecordsCommitted = u64(counter(sink, "pravaha_osm_hdfs_sink_records_committed_total", replayLabels))
+		snap.HDFSLandErrors = u64(counter(sink, "pravaha_osm_hdfs_sink_land_errors_total", replayLabels))
+		snap.HDFSQuarantine = u64(counter(sink, "pravaha_osm_hdfs_sink_quarantine_total", replayLabels))
+	}
 	return snap, nil
 }
 

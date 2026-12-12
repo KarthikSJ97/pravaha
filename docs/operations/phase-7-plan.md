@@ -19,7 +19,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | **Done** — [ADR 0028](../architecture/adr/0028-github-normalized-topic.md); `make build-github-normalizer` |
 | **6** | Parse GH Archive JSON → envelope v1 (`source=github`); **parser checkpoint**; dedup identity | **Done** — [ADR 0029](../architecture/adr/0029-github-parser-checkpoint.md); unit tests |
 | **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | **Done** — [ADR 0030](../architecture/adr/0030-github-hdfs-landing.md); `make build-github-hdfs-sink` |
-| **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | `benchmark-*` or replay run documents GitHub separately |
+| **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | **Done** — [ADR 0031](../architecture/adr/0031-github-replay-benchmark.md); `make benchmark-github-replay-dry-run` |
 | **9** | Grafana/dashboards: **source** label on ingest metrics; concurrent OSM+GitHub dev smoke | Dashboards or PromQL doc; both connectors healthy |
 | **10** | Phase 7 exit + README **Complete** | [phase-7-exit-criteria.md](phase-7-exit-criteria.md) |
 
@@ -125,9 +125,24 @@ curl -s http://localhost:18096/readyz
 With `PRAVAHA_GITHUB_HDFS_SINK_WORKER_ENABLED=true` and data on both GitHub topics, files appear under
 `/hdfs/pravaha/normalized/github/` and `/hdfs/pravaha/raw/github/events/` (host: inspect `hdfs-data` volume).
 
+## Slice 8 verification
+
+```bash
+go test -race -count=1 ./src/internal/replay/... ./src/processors/github-normalizer/internal/config/... ./src/sinks/github-hdfs/internal/config/...
+make replay-print-topics RUN_ID=dev-smoke-1 SOURCE=github
+make dev-up-replay
+make replay-github-chain-smoke
+BENCHMARK_SKIP_RUN=true make benchmark-github-replay-dry-run RUN_ID=dev-smoke-1
+BENCHMARK_SKIP_RUN=true make benchmark-replay-dry-run RUN_ID=dev-smoke-1
+make benchmark-replay-compare RUN_ID=dev-smoke-1
+```
+
+Expect `pravaha.replay.dev-smoke-1.github.*` topics, replay labels on GitHub worker metrics
+(ports **18097** / **18098**), and `benchmarks/reports/compare-dev-smoke-1.json` with both sources.
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 8** — GitHub replay/benchmark vs OSM.
+Next: **slice 9** — Grafana source labels + concurrent OSM+GitHub dev smoke.

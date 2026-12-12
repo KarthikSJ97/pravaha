@@ -30,6 +30,8 @@ and publishes units to `pravaha.replay.<run_id>.osm.raw.replication` at
 
 Default dev dataset: `benchmarks/datasets/osm/dev-smoke-1/`.
 
+GitHub dev dataset (Phase 7): `benchmarks/datasets/github/dev-smoke-1/` (`source: github` in the manifest).
+
 ## Replay profile (slice 3)
 
 | Env | Live (default) | Replay workers |
@@ -46,9 +48,16 @@ Start replay normalizer + HDFS sink alongside the dev stack:
 make dev-up-replay
 ```
 
-Hosts: normalizer replay **18093**, sink replay **18086** (override via `.env`).
+Hosts: OSM normalizer replay **18093**, OSM sink replay **18086**; GitHub normalizer replay **18097**,
+GitHub sink replay **18098** (override via `.env`).
 
 Normalized events include `replay_run_id` in the envelope when the normalizer runs in replay mode.
+
+Compare OSM vs GitHub replay for the same `run_id`:
+
+```bash
+make benchmark-replay-compare RUN_ID=dev-smoke-1
+```
 
 ## Metrics and Prometheus (slice 4)
 

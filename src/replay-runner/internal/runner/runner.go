@@ -32,7 +32,19 @@ func (r *Runner) Run(ctx context.Context) {
 		return
 	}
 
-	topic, err := replay.RawReplicationTopic(r.cfg.RunID)
+	manifest, root, err := dataset.LoadManifest(r.cfg.DatasetManifest)
+	if err != nil {
+		r.log.Error("load dataset", "error", err)
+		<-ctx.Done()
+		return
+	}
+	src, err := manifest.DataSource()
+	if err != nil {
+		r.log.Error("dataset source", "error", err)
+		<-ctx.Done()
+		return
+	}
+	topic, err := replay.RawTopicForSource(src, r.cfg.RunID, true)
 	if err != nil {
 		r.log.Error("replay topic", "error", err)
 		<-ctx.Done()
@@ -59,16 +71,10 @@ func (r *Runner) Run(ctx context.Context) {
 		_ = pub.Close()
 	}()
 
-	manifest, root, err := dataset.LoadManifest(r.cfg.DatasetManifest)
-	if err != nil {
-		r.log.Error("load dataset", "error", err)
-		<-ctx.Done()
-		return
-	}
-
 	interval := pacingInterval(r.cfg.MessagesPerSecond, r.cfg.SpeedMultiplier)
 	r.log.Info("replay run started",
 		"run_id", r.cfg.RunID,
+		"source", src,
 		"topic", topic,
 		"units", len(manifest.Units),
 		"msgs_per_sec", r.cfg.MessagesPerSecond,
@@ -97,7 +103,7 @@ func (r *Runner) Run(ctx context.Context) {
 			r.log.Error("read unit payload", "error", err, "path", path)
 			continue
 		}
-		if err := pub.PublishUnit(ctx, unit, payload); err != nil {
+		if err := pub.PublishUnit(ctx, src, unit, payload); err != nil {
 			r.met.IncCounter(r.cfg.MetricPublishErrorsTotal)
 			r.log.Error("publish unit", "error", err, "sequence", unit.Sequence)
 			continue

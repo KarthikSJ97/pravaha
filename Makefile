@@ -196,7 +196,7 @@ osm-bootstrap-align:
 # Usage: make replay-print-topics RUN_ID=dev-smoke-1 [MODE=replay]
 replay-print-topics:
 	@test -n "$(RUN_ID)" || (echo "RUN_ID is required, e.g. make replay-print-topics RUN_ID=dev-smoke-1" >&2; exit 2)
-	$(GO) run ./src/tools/replay-print-topics -run-id "$(RUN_ID)" -mode "$(or $(MODE),replay)"
+	$(GO) run ./src/tools/replay-print-topics -run-id "$(RUN_ID)" -mode "$(or $(MODE),replay)" -source "$(or $(SOURCE),osm)"
 
 replay-smoke:
 	bash $(DOCKER_DIR)/scripts/replay-smoke.sh
@@ -204,9 +204,20 @@ replay-smoke:
 replay-chain-smoke:
 	bash $(DOCKER_DIR)/scripts/replay-chain-smoke.sh
 
+replay-github-chain-smoke:
+	bash $(DOCKER_DIR)/scripts/replay-github-chain-smoke.sh
+
 # Usage: make benchmark-replay-dry-run [RUN_ID=dev-smoke-1] [BENCHMARK_SKIP_RUN=true]
 benchmark-replay-dry-run:
 	bash benchmarks/scripts/replay-dry-run.sh
+
+# Usage: make benchmark-github-replay-dry-run [RUN_ID=dev-smoke-1] [BENCHMARK_SKIP_RUN=true]
+benchmark-github-replay-dry-run:
+	bash benchmarks/scripts/github-replay-dry-run.sh
+
+# Usage: make benchmark-replay-compare RUN_ID=dev-smoke-1
+benchmark-replay-compare:
+	bash benchmarks/scripts/compare-replay-sources.sh
 
 # Collect report only (stack must be up): make benchmark-replay-report RUN_ID=dev-smoke-1 REPORT_OUT=benchmarks/reports/foo.json
 benchmark-replay-report:

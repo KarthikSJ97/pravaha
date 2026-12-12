@@ -23,6 +23,14 @@ scrape_configs:
     static_configs:
       - targets: ["github-hdfs-sink:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-github-normalizer-replay
+    static_configs:
+      - targets: ["github-normalizer-replay:8080"]
+    metrics_path: /metrics
+  - job_name: pravaha-github-hdfs-sink-replay
+    static_configs:
+      - targets: ["github-hdfs-sink-replay:8080"]
+    metrics_path: /metrics
   - job_name: pravaha-osm-normalizer
     static_configs:
       - targets: ["osm-normalizer:8080"]

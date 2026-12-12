@@ -6,6 +6,7 @@ import "fmt"
 const (
 	segmentReplay = "replay"
 	segmentOSM    = "osm"
+	segmentGitHub = "github"
 )
 
 func prefix(runID string) (string, error) {
@@ -31,6 +32,24 @@ func NormalizedEventsTopic(runID string) (string, error) {
 		return "", err
 	}
 	return p + ".osm.normalized.events", nil
+}
+
+// GitHubRawEventsTopic returns the replay GitHub raw topic for runID.
+func GitHubRawEventsTopic(runID string) (string, error) {
+	p, err := prefix(runID)
+	if err != nil {
+		return "", err
+	}
+	return p + "." + segmentGitHub + ".raw.events", nil
+}
+
+// GitHubNormalizedEventsTopic returns the replay GitHub normalized topic for runID.
+func GitHubNormalizedEventsTopic(runID string) (string, error) {
+	p, err := prefix(runID)
+	if err != nil {
+		return "", err
+	}
+	return p + "." + segmentGitHub + ".normalized.events", nil
 }
 
 // HDFSRootPrefix returns the lake path prefix for replay landings.

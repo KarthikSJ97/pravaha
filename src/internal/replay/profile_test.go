@@ -29,6 +29,22 @@ func TestProfileReplayPaths(t *testing.T) {
 	}
 }
 
+func TestProfileReplayGitHubPaths(t *testing.T) {
+	t.Setenv("PRAVAHA_INGESTION_MODE", "replay")
+	t.Setenv("PRAVAHA_REPLAY_RUN_ID", "dev-smoke-1")
+	p, err := LoadProfile()
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, norm, err := p.GitHubNormalizerTopics()
+	if err != nil || raw != "pravaha.replay.dev-smoke-1.github.raw.events" {
+		t.Fatalf("%q %v", raw, err)
+	}
+	if norm != "pravaha.replay.dev-smoke-1.github.normalized.events" {
+		t.Fatal(norm)
+	}
+}
+
 func TestProfileLiveDefault(t *testing.T) {
 	config.SetTestEnv(t)
 	t.Setenv("PRAVAHA_INGESTION_MODE", "")

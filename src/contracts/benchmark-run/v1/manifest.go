@@ -6,7 +6,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/KarthikSJ97/pravaha/src/internal/kafkatopics"
 	"github.com/KarthikSJ97/pravaha/src/internal/replay"
 )
 
@@ -22,25 +21,35 @@ const (
 
 // Manifest describes a reproducible benchmark or replay run (Phase 3).
 type Manifest struct {
-	SchemaVersion int       `json:"schema_version"`
-	RunID         string    `json:"run_id"`
-	Mode          Mode      `json:"mode"`
-	CreatedAt     time.Time `json:"created_at"`
-	DatasetRef    string    `json:"dataset_ref,omitempty"`
-	Notes         string    `json:"notes,omitempty"`
-	RawTopic      string    `json:"raw_topic"`
-	NormalizedTopic string  `json:"normalized_topic,omitempty"`
-	HDFSRootPrefix string   `json:"hdfs_root_prefix,omitempty"`
+	SchemaVersion   int       `json:"schema_version"`
+	RunID           string    `json:"run_id"`
+	Mode            Mode      `json:"mode"`
+	Source          string    `json:"source,omitempty"` // osm (default) or github
+	CreatedAt       time.Time `json:"created_at"`
+	DatasetRef      string    `json:"dataset_ref,omitempty"`
+	Notes           string    `json:"notes,omitempty"`
+	RawTopic        string    `json:"raw_topic"`
+	NormalizedTopic string    `json:"normalized_topic,omitempty"`
+	HDFSRootPrefix  string    `json:"hdfs_root_prefix,omitempty"`
 }
 
 func NewManifest(runID string, mode Mode, datasetRef string) (Manifest, error) {
+	return NewManifestForSource(runID, mode, datasetRef, replay.SourceOSM)
+}
+
+func NewManifestForSource(runID string, mode Mode, datasetRef, source string) (Manifest, error) {
 	if mode != ModeLive && mode != ModeReplay {
 		return Manifest{}, fmt.Errorf("invalid benchmark mode %q", mode)
+	}
+	src, err := replay.NormalizeSource(source)
+	if err != nil {
+		return Manifest{}, err
 	}
 	m := Manifest{
 		SchemaVersion: schemaVersion,
 		RunID:         runID,
 		Mode:          mode,
+		Source:        src,
 		CreatedAt:     time.Now().UTC(),
 		DatasetRef:    datasetRef,
 	}
@@ -49,14 +58,18 @@ func NewManifest(runID string, mode Mode, datasetRef string) (Manifest, error) {
 		if err := replay.ValidateRunID(runID); err != nil {
 			return Manifest{}, err
 		}
-		m.RawTopic = kafkatopics.OSMRawReplication
-	case ModeReplay:
-		raw, err := replay.RawReplicationTopic(runID)
+		raw, err := replay.RawTopicForSource(src, runID, false)
 		if err != nil {
 			return Manifest{}, err
 		}
 		m.RawTopic = raw
-		norm, err := replay.NormalizedEventsTopic(runID)
+	case ModeReplay:
+		raw, err := replay.RawTopicForSource(src, runID, true)
+		if err != nil {
+			return Manifest{}, err
+		}
+		m.RawTopic = raw
+		norm, err := replay.NormalizedTopicForSource(src, runID, true)
 		if err != nil {
 			return Manifest{}, err
 		}
