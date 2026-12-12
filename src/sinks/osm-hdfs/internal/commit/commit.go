@@ -7,10 +7,10 @@ import (
 	"time"
 
 	envelope "github.com/KarthikSJ97/pravaha/src/contracts/event-envelope/v1"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/land"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/land"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/manifest"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/offsets"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/sinkcheckpoint"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/offsets"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/sinkcheckpoint"
 	"github.com/segmentio/kafka-go"
 )
 

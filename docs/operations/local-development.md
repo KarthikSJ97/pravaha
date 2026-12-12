@@ -60,6 +60,7 @@ Endpoints (host):
 | OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
 | GitHub connector | http://localhost:18094/readyz (`PRAVAHA_GITHUB_CONNECTOR_HOST_PORT`) |
 | GitHub normalizer | http://localhost:18095/readyz (`PRAVAHA_GITHUB_NORMALIZER_HOST_PORT`) |
+| GitHub HDFS sink | http://localhost:18096/readyz (`PRAVAHA_GITHUB_HDFS_SINK_HOST_PORT`) |
 | OSM normalizer | http://localhost:18083/readyz (`PRAVAHA_OSM_NORMALIZER_HOST_PORT`) |
 | OSM HDFS sink | http://localhost:18084/readyz (`PRAVAHA_OSM_HDFS_SINK_HOST_PORT`) |
 | Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`; `make dev-up-cadence`) |

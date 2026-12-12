@@ -18,7 +18,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **4** | Raw Kafka publish (opaque or NDJSON lines per design in ADR) | **Done** — [ADR 0027](../architecture/adr/0027-github-raw-kafka-publish.md); `pravaha.github.raw.events` |
 | **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | **Done** — [ADR 0028](../architecture/adr/0028-github-normalized-topic.md); `make build-github-normalizer` |
 | **6** | Parse GH Archive JSON → envelope v1 (`source=github`); **parser checkpoint**; dedup identity | **Done** — [ADR 0029](../architecture/adr/0029-github-parser-checkpoint.md); unit tests |
-| **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | Committed batches on `hdfs-data`; quarantine path |
+| **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | **Done** — [ADR 0030](../architecture/adr/0030-github-hdfs-landing.md); `make build-github-hdfs-sink` |
 | **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | `benchmark-*` or replay run documents GitHub separately |
 | **9** | Grafana/dashboards: **source** label on ingest metrics; concurrent OSM+GitHub dev smoke | Dashboards or PromQL doc; both connectors healthy |
 | **10** | Phase 7 exit + README **Complete** | [phase-7-exit-criteria.md](phase-7-exit-criteria.md) |
@@ -112,9 +112,22 @@ curl -s http://localhost:18095/metrics | grep pravaha_github_normalizer_events_p
 # Kafbat: messages on pravaha.github.normalized.events
 ```
 
+## Slice 7 verification
+
+```bash
+make sync-env
+make build-github-hdfs-sink
+go test ./src/sinks/github-hdfs/...
+make dev-up
+curl -s http://localhost:18096/readyz
+```
+
+With `PRAVAHA_GITHUB_HDFS_SINK_WORKER_ENABLED=true` and data on both GitHub topics, files appear under
+`/hdfs/pravaha/normalized/github/` and `/hdfs/pravaha/raw/github/events/` (host: inspect `hdfs-data` volume).
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 7** — github-hdfs-sink (raw + normalized lake paths).
+Next: **slice 8** — GitHub replay/benchmark vs OSM.

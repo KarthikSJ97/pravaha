@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/land"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/land"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/manifest"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/sinkcheckpoint"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/sinkcheckpoint"
 	"github.com/segmentio/kafka-go"
 )
 

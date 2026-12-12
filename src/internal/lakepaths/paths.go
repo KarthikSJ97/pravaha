@@ -31,6 +31,32 @@ func BronzeNormalizedOSMManifestPath(pathPrefix, batchID string) string {
 	return fmt.Sprintf("%s/metadata/manifests/normalized/osm/%s.manifest.json", root, batchID)
 }
 
+// BronzeNormalizedGitHubDataPath is the GitHub normalized bronze landing path (Phase 7).
+func BronzeNormalizedGitHubDataPath(pathPrefix, ingestDate, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/normalized/github/ingest_date=%s/batch-%s.ndjson",
+		root, ingestDate, batchID)
+}
+
+// BronzeNormalizedGitHubManifestPath is the GitHub normalized batch manifest path.
+func BronzeNormalizedGitHubManifestPath(pathPrefix, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/normalized/github/%s.manifest.json", root, batchID)
+}
+
+// BronzeRawGitHubEventsDataPath lands raw Kafka event lines under raw/github/events (Phase 7).
+func BronzeRawGitHubEventsDataPath(pathPrefix, ingestDate, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/raw/github/events/ingest_date=%s/batch-%s.ndjson",
+		root, ingestDate, batchID)
+}
+
+// BronzeRawGitHubManifestPath is the GitHub raw batch manifest path.
+func BronzeRawGitHubManifestPath(pathPrefix, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/raw/github/%s.manifest.json", root, batchID)
+}
+
 // SilverOSMDataPath is a deterministic Silver partition file (format decided in Spark slice).
 func SilverOSMDataPath(pathPrefix, dataset, ingestDate, partID string) string {
 	root := lakeRoot(pathPrefix)

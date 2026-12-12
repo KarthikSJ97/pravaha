@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/offsets"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/offsets"
 )
 
 var (

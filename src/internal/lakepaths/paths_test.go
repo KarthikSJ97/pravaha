@@ -2,6 +2,17 @@ package lakepaths
 
 import "testing"
 
+func TestBronzeGitHubPaths(t *testing.T) {
+	data := BronzeNormalizedGitHubDataPath("", "2026-12-12", "abc")
+	if data != "pravaha/normalized/github/ingest_date=2026-12-12/batch-abc.ndjson" {
+		t.Fatal(data)
+	}
+	raw := BronzeRawGitHubEventsDataPath("", "2026-12-12", "abc")
+	if raw != "pravaha/raw/github/events/ingest_date=2026-12-12/batch-abc.ndjson" {
+		t.Fatal(raw)
+	}
+}
+
 func TestBronzePathsMatchPhase2(t *testing.T) {
 	data := BronzeNormalizedOSMDataPath("", "2026-12-12", "abc123")
 	if data != "pravaha/normalized/osm/ingest_date=2026-12-12/batch-abc123.ndjson" {

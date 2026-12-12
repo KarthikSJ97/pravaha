@@ -9,11 +9,11 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
 	sinkconfig "github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/config"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/batch"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/batch"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/commit"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/land"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/offsets"
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/sinkcheckpoint"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/land"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/offsets"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/sinkcheckpoint"
 	"github.com/segmentio/kafka-go"
 )
 

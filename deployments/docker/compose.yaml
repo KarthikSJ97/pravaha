@@ -192,6 +192,31 @@ services:
       retries: 6
       start_period: 5s
 
+  github-hdfs-sink:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.github-hdfs-sink
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - hdfs-data:/hdfs
+    ports:
+      - "${PRAVAHA_GITHUB_HDFS_SINK_HOST_PORT:-18096}:8080"
+    environment:
+      PRAVAHA_SERVICE_NAME: ${PRAVAHA_GITHUB_HDFS_SINK_SERVICE_NAME}
+      PRAVAHA_HTTP_ADDR: ${PRAVAHA_GITHUB_HDFS_SINK_HTTP_ADDR}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
   # Phase 3 replay pipeline — start with: make dev-up-replay (compose profile `replay`)
   osm-normalizer-replay:
     profiles: [replay]
@@ -325,6 +350,8 @@ services:
       github-connector:
         condition: service_healthy
       github-normalizer:
+        condition: service_healthy
+      github-hdfs-sink:
         condition: service_healthy
 
   grafana:

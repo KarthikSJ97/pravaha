@@ -8,7 +8,6 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/archive"
 	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/checkpoint"
 	githubconfig "github.com/KarthikSJ97/pravaha/src/connectors/github/internal/config"
-	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/ingest"
 	"github.com/KarthikSJ97/pravaha/src/connectors/github/internal/rawpublish"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
@@ -57,8 +56,7 @@ func (r *Runner) Run(ctx context.Context) {
 		}
 	}()
 
-	var handler ingest.ArchiveHandler
-	handler = rawpublish.NewPublisher(r.cfg, r.log, r.met, producer, store).Handle
+	handler := rawpublish.NewPublisher(r.cfg, r.log, r.met, producer, store).Handle
 
 	worker := archive.NewWorker(r.cfg, r.log, r.met, handler, store)
 	r.log.Info("github archive worker started",

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/offsets"
+	"github.com/KarthikSJ97/pravaha/src/internal/hdfssink/offsets"
 )
 
 const schemaVersion = 1
