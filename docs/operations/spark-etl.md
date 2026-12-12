@@ -100,4 +100,5 @@ make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-base
 
 `--apply` is reserved and exits 2. Bronze NDJSON is not compacted (sink checksums).
 
+Phase 4 sign-off: [phase-4-exit-criteria.md](phase-4-exit-criteria.md).
 Delivery: [phase-4-plan.md](phase-4-plan.md).

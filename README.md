@@ -16,13 +16,13 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 1 | OSM ingestion foundation | **Complete** |
 | 2 | Normalization and durable HDFS landing | **Complete** |
 | 3 | Genuine-data replay and throughput benchmarks | **Complete** |
-| 4 | Distributed processing with Spark | **In progress** |
+| 4 | Distributed processing with Spark | **Complete** |
 | 5 | Cadence orchestration | Planned |
 | 6 | Query layer | Planned |
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 4 slice 3 — bronze→silver Spark job (`docs/operations/phase-4-plan.md`).
+**Current work:** Phase 5 — Cadence orchestration (`PROJECT_CONTEXT.md`).
 
 ## Repository layout
 
@@ -70,6 +70,7 @@ Documentation:
 - [Benchmarking](docs/operations/benchmarking.md)
 - [Phase 3 exit criteria](docs/operations/phase-3-exit-criteria.md)
 - [Phase 4 plan](docs/operations/phase-4-plan.md)
+- [Phase 4 exit criteria](docs/operations/phase-4-exit-criteria.md)
 - [Spark ETL](docs/operations/spark-etl.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 

@@ -103,3 +103,19 @@ make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-base
 
 Expect `file_count` greater than zero for replay Silver/Gold. Read [ADR 0016](../architecture/adr/0016-compaction-small-files.md).
 `make spark-osm-compact-inventory` with compact rewrite is **not** required for Phase 4 exit.
+
+## Slice 8 verification
+
+Exit checklist: [phase-4-exit-criteria.md](phase-4-exit-criteria.md). When signed off, set README
+Phase 4 to **Complete**.
+
+```bash
+go test -race -count=1 ./src/internal/lakepaths/... \
+  ./src/contracts/spark-etl-run/v1/... \
+  ./src/contracts/spark-etl-checkpoint/v1/... \
+  ./src/contracts/spark-etl-dq-report/v1/...
+PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory -v
+make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+```
+
+Confirm [README.md](../../README.md) Phase 4 is **Complete**.

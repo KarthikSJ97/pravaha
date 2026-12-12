@@ -22,4 +22,4 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 7:** small-file inventory stub (`compact_inventory.py`, ADR 0016); no compact rewrite.
 
-See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).
+See [phase-4-plan.md](../../docs/operations/phase-4-plan.md), [phase-4-exit-criteria.md](../../docs/operations/phase-4-exit-criteria.md), and [spark-etl.md](../../docs/operations/spark-etl.md).
