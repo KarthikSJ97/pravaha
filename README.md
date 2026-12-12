@@ -81,6 +81,7 @@ Documentation:
 - [Phase 6 exit criteria](docs/operations/phase-6-exit-criteria.md)
 - [Query layer](docs/operations/query.md)
 - [Query examples](docs/operations/query-examples.md)
+- [Phase 7 plan](docs/operations/phase-7-plan.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

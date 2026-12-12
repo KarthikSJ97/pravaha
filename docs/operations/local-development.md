@@ -115,6 +115,7 @@ make lint    # requires golangci-lint
 - **Phase 6** — Hive Metastore + Trino (`make dev-up-query`, [query.md](query.md)); table
   registration, examples, ops lineage ([phase-6-plan.md](phase-6-plan.md),
   [phase-6-exit-criteria.md](phase-6-exit-criteria.md)). Phase 6 **Complete**.
+- **Phase 7** — GitHub public events ([phase-7-plan.md](phase-7-plan.md)); slice 1 = ADR + Kafka topics.
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and
