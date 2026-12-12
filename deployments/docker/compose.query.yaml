@@ -41,6 +41,8 @@ services:
       - "${HIVE_METASTORE_HOST_PORT:-18092}:9083"
     volumes:
       - hive-warehouse:/opt/hive/data/warehouse
+      - hdfs-data:/storage/datalake:ro
+      - ./config/trino/hadoop/core-site.xml:/opt/hive/conf/core-site.xml:ro
     depends_on:
       hive-postgres:
         condition: service_healthy
@@ -54,6 +56,8 @@ services:
   trino:
     profiles: [query]
     image: trinodb/trino:484
+    # Root so Trino can read hdfs-data dirs (mode 750, owner 65532) and write /data/trino.
+    user: "0:0"
     networks: [pravaha]
     ports:
       - "${TRINO_HOST_PORT:-18091}:8443"
@@ -62,11 +66,13 @@ services:
       TRINO_PASSWORD: ${TRINO_PASSWORD:-change-me}
     volumes:
       - ./config/trino/catalog/hive.properties:/etc/trino/catalog/hive.properties:ro
+      - ./config/trino/hadoop/core-site.xml:/etc/trino/hadoop/core-site.xml:ro
       - ./config/trino/config.properties:/etc/trino/config.properties:ro
       - ./config/trino/password-authenticator.properties:/etc/trino/password-authenticator.properties:ro
       - ./config/trino/auth/password.db:/etc/trino/password.db:ro
       - ./config/trino/auth/tls.pem:/etc/trino/tls.pem:ro
-      - hdfs-data:/hdfs:ro
+      # RW so registration can write _query_roots/ symlinks; lake data stays Parquet-only.
+      - hdfs-data:/storage/datalake
     depends_on:
       hive-metastore:
         condition: service_healthy

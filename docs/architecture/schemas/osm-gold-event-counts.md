@@ -57,4 +57,16 @@ make spark-osm-gold-query
 make spark-osm-gold-query PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12
 ```
 
+Trino (Phase 6 slice 2): register then query via Hive Metastore:
+
+```bash
+make query-register-gold-event-counts \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-gold-event-counts INGEST_DATE=2026-12-12
+```
+
+Table `hive.gold.osm_event_counts`; registered via
+`make query-register-gold-event-counts` (symlink under `_query_roots/` on the
+query profile mount).
+
 Query glob: `/hdfs/<prefix>/gold/osm/event_counts/ingest_date=*/part-*.parquet`.

@@ -42,4 +42,21 @@ reuse Cadence Postgres.
 Persistence: `hive-postgres-data`, `hive-warehouse`. `make dev-down` stops the
 profile; `make dev-reset-volumes` deletes the volumes.
 
-Gold/Silver tables are slice 2+.
+## Gold `osm_event_counts` (slice 2)
+
+Register an external Hive table over Spark-written Parquet (same `hdfs-data`
+volume, mounted at `/storage/datalake` in the query profile). Re-run when
+`PATH_PREFIX` changes (replay isolation). Registration hard-links Parquet into
+a Hive table root under `_query_roots/` (Hadoop `file://` URIs cannot include
+`=` from replay path segments).
+
+```bash
+make query-register-gold-event-counts \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-gold-event-counts INGEST_DATE=2026-12-12
+```
+
+Fully qualified name: `hive.gold.osm_event_counts`. Schema:
+[osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md).
+
+Silver table registration is slice 3+.

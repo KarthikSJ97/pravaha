@@ -36,3 +36,16 @@ make query-show-catalogs
 
 Expect HTTP 200 from Trino UI and catalogs including `hive`.
 See [ADR 0024](../architecture/adr/0024-trino-hive-metastore.md) and [query.md](query.md).
+
+## Slice 2 verification
+
+After Gold Parquet exists (e.g. replay baseline):
+
+```bash
+make dev-up-query
+make query-register-gold-event-counts \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-gold-event-counts INGEST_DATE=2026-12-12
+```
+
+Expect grouped `entity_type` / `operation` rows with non-zero `event_count`.

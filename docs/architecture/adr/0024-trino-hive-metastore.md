@@ -31,6 +31,9 @@ as an application or metastore database.
   rejected at startup unless they resolve to a real directory.
 - Metastore: **Apache Hive 4.0.1** Thrift on `9083`, schema in dedicated
   **Postgres 15.10**. JDBC driver is baked in `Dockerfile.hive-metastore`.
+  Trino and Hive Metastore mount the same `hdfs-data` volume at
+  `/storage/datalake` (not `/hdfs`) so `local:///` table locations resolve
+  consistently with Trino 484’s local filesystem support.
 - Compose profile **`query`** (`compose.query.yaml`). Not on `make dev-up`.
 - Host ports (18xxx / 15xxx offsets):
 
@@ -52,8 +55,12 @@ as an application or metastore database.
 - `make dev-up-query` starts Kafka (via `dev-up`) plus the query profile.
 - Extra RAM (Trino heap + Hive JVM + Postgres) and volumes
   `hive-postgres-data`, `hive-warehouse`.
-- Table `LOCATION` strings in later slices must be under `local:///hdfs/…`
-  so Trino and Spark see the same Parquet.
+- External Gold tables use a `file://` root under `_query_roots/` with
+  hard-linked Parquet per `ingest_date` (replay `run_id=` segments cannot appear
+  in `file://` URIs). Spark still reads `/hdfs/<prefix>/…` on the same volume.
+- Trino coordinator runs as **root** in Compose so it can read lake dirs owned by
+  UID 65532 (`chmod 750` on `<prefix>/`) and write `/data/trino`. Revisit with
+  aligned UIDs or ACLs outside local-dev.
 
 ## Revisit when
 
