@@ -6,42 +6,54 @@ import (
 	"time"
 
 	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/replication"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
 
-// Runner hosts the future replication worker. Slice 2: idle loop only (no fetch/publish).
+// Runner hosts the replication worker (fetch only in slice 3; Kafka in slice 4).
 type Runner struct {
-	cfg  osmconfig.Config
-	log  *slog.Logger
-	met  *metrics.Registry
+	cfg osmconfig.Config
+	log *slog.Logger
+	met *metrics.Registry
 }
 
 func New(cfg osmconfig.Config, log *slog.Logger, met *metrics.Registry) *Runner {
 	return &Runner{cfg: cfg, log: log, met: met}
 }
 
-// Run blocks until ctx is cancelled. Does not produce to Kafka in slice 2.
+// Run blocks until ctx is cancelled.
 func (r *Runner) Run(ctx context.Context) {
 	r.met.SetGauge(r.cfg.WorkerEnabledMetric, boolToGauge(r.cfg.WorkerEnabled))
 	if !r.cfg.WorkerEnabled {
-		r.log.Info("osm worker disabled; publish path not started")
+		r.log.Info("osm worker disabled; replication fetch not started")
 		<-ctx.Done()
 		return
 	}
 
-	r.log.Info("osm worker enabled; idle until replication reader (slice 3)",
+	worker := replication.NewWorker(r.cfg, r.log, r.met, nil)
+	r.log.Info("osm replication worker started",
 		"poll_interval", r.cfg.PollInterval.String(),
+		"base_url", r.cfg.ReplicationBaseURL,
 		"raw_topic", r.cfg.RawTopic,
+		"max_batch", r.cfg.ReplicationMaxBatch,
 	)
 
 	ticker := time.NewTicker(r.cfg.PollInterval)
 	defer ticker.Stop()
+
+	runTick := func() {
+		if err := worker.Tick(ctx); err != nil {
+			r.log.Error("replication tick failed", "error", err)
+		}
+	}
+	runTick()
+
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			r.log.Debug("osm worker tick (no-op)")
+			runTick()
 		}
 	}
 }

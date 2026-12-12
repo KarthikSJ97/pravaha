@@ -8,7 +8,7 @@ Goal: fetch genuine OSM data and deliver it reliably to Kafka (`PROJECT_CONTEXT.
 |-------|--------|-----------|
 | **1** | ADRs 0004–0006, raw topic provisioning, Kafbat UI, `kafkatopics` constants | Topics exist after `make dev-up`; UI lists `pravaha.osm.raw.*` |
 | **2** | OSM connector skeleton + config/metrics/health | `make build-osm`; `/readyz` OK without publishing |
-| **3** | Replication reader + sequence validation + retries | Fetches diffs without silent skip (tests) |
+| **3** | Replication reader + sequence validation + retries | Fetches diffs without silent skip (tests); **no Kafka produce** |
 | **4** | Checkpoint store + Kafka producer + integration tests | Restart/idempotency rules tested |
 | **5** | Snapshot downloader + bootstrap alignment procedure | Documented Karnataka bootstrap path |
 
@@ -38,3 +38,13 @@ curl -s http://localhost:18082/metrics | grep pravaha_osm_worker_enabled
 Readiness does not require Kafka produce. With `PRAVAHA_OSM_WORKER_ENABLED=false`
 (default), `/readyz` passes when Kafka is reachable. Enabling the worker without
 `PRAVAHA_OSM_REPLICATION_BASE_URL` makes `/readyz` fail (misconfiguration guard).
+
+## Slice 3 verification
+
+```bash
+go test -race -count=1 ./src/connectors/osm/internal/replication/...
+```
+
+With worker enabled locally (mock or planet URL in `.env`), logs show `replication
+cursor initialized` and `pravaha_osm_replication_fetch_total` increases. Cursor is
+in-memory until slice 4 persistent checkpointing.

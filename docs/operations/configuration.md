@@ -37,7 +37,14 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 | `PRAVAHA_OSM_POLL_INTERVAL` | Worker poll interval (e.g. `60s`) |
 | `PRAVAHA_OSM_WORKER_ENABLED` | `true` / `false` |
 | `PRAVAHA_OSM_REPLICATION_BASE_URL` | Planet replication base URL; required if worker enabled |
-| `PRAVAHA_METRIC_OSM_WORKER_ENABLED` | Prometheus gauge name for worker enabled state |
+| `PRAVAHA_OSM_HTTP_TIMEOUT` | HTTP client timeout per request |
+| `PRAVAHA_OSM_FETCH_MAX_ATTEMPTS` | Retries for 5xx / network errors |
+| `PRAVAHA_OSM_FETCH_RETRY_BASE_DELAY` | Linear backoff base (× attempt) |
+| `PRAVAHA_OSM_REPLICATION_MAX_BATCH` | Max diffs fetched per poll tick |
+| `PRAVAHA_OSM_REPLICATION_TAIL_ON_START` | `true` = start at current head (no backlog) |
+| `PRAVAHA_OSM_REPLICATION_START_SEQUENCE` | Required when tail_on_start=false |
+| `PRAVAHA_METRIC_OSM_WORKER_ENABLED` | Gauge: worker enabled |
+| `PRAVAHA_METRIC_OSM_REPLICATION_*` | Gauges/counters for sequence, fetch, errors, gaps |
 
 ## Compose / infrastructure (.env)
 

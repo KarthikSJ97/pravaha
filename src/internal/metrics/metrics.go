@@ -11,9 +11,9 @@ import (
 type Registry struct {
 	service string
 	mu      sync.Mutex
-	// key: method|path|status -> count
 	httpCounts map[string]uint64
 	gauges     map[string]float64
+	counters   map[string]uint64
 }
 
 func New(service string) *Registry {
@@ -21,6 +21,7 @@ func New(service string) *Registry {
 		service:    service,
 		httpCounts: make(map[string]uint64),
 		gauges:     make(map[string]float64),
+		counters:   make(map[string]uint64),
 	}
 }
 
@@ -28,6 +29,13 @@ func New(service string) *Registry {
 func (r *Registry) SetGauge(name string, value float64) {
 	r.mu.Lock()
 	r.gauges[name] = value
+	r.mu.Unlock()
+}
+
+// IncCounter increments a counter metric (bounded name from configuration).
+func (r *Registry) IncCounter(name string) {
+	r.mu.Lock()
+	r.counters[name]++
 	r.mu.Unlock()
 }
 
@@ -45,6 +53,9 @@ func (r *Registry) Handler() http.Handler {
 		defer r.mu.Unlock()
 		for name, val := range r.gauges {
 			_, _ = fmt.Fprintf(w, "%s{service=%q} %g\n", name, r.service, val)
+		}
+		for name, count := range r.counters {
+			_, _ = fmt.Fprintf(w, "%s{service=%q} %d\n", name, r.service, count)
 		}
 		for key, count := range r.httpCounts {
 			parts := strings.SplitN(key, "|", 3)
