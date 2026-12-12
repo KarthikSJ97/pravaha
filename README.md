@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 1 — slice 4 next (checkpoint + Kafka produce); replication reader in `src/connectors/osm/internal/replication`.
+**Current work:** Phase 1 — slice 5 next (snapshot downloader); OSM replication → Kafka raw topic in `src/connectors/osm/internal/rawpublish`.
 
 ## Repository layout
 

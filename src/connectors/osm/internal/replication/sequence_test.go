@@ -4,7 +4,9 @@ import "testing"
 
 func TestCursorNoSkip(t *testing.T) {
 	var c Cursor
-	c.InitAt(1)
+	if err := c.InitAt(1); err != nil {
+		t.Fatal(err)
+	}
 	if c.Next() != 1 {
 		t.Fatal("next")
 	}

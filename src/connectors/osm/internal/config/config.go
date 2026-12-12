@@ -32,6 +32,13 @@ type Config struct {
 	MetricReplicationFetchTotal      string
 	MetricReplicationFetchErrorsTotal string
 	MetricReplicationGapTotal         string
+
+	CheckpointPath                string
+	KafkaClientID                 string
+	KafkaRequiredAcks             string
+	MetricKafkaPublishTotal       string
+	MetricKafkaPublishErrorsTotal string
+	MetricCheckpointSequence      string
 }
 
 func Load() (Config, error) {
@@ -92,6 +99,29 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	metricPublish, err := config.RequireEnv("METRIC_OSM_KAFKA_PUBLISH_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricPublishErr, err := config.RequireEnv("METRIC_OSM_KAFKA_PUBLISH_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricCheckpoint, err := config.RequireEnv("METRIC_OSM_CHECKPOINT_SEQUENCE")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaClientID, err := config.RequireEnv("OSM_KAFKA_CLIENT_ID")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaAcks, err := config.RequireEnv("OSM_KAFKA_REQUIRED_ACKS")
+	if err != nil {
+		return Config{}, err
+	}
+	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
+		return Config{}, err
+	}
 
 	cfg := Config{
 		Common:                       common,
@@ -109,6 +139,12 @@ func Load() (Config, error) {
 		MetricReplicationFetchTotal:       metricFetch,
 		MetricReplicationFetchErrorsTotal: metricFetchErr,
 		MetricReplicationGapTotal:         metricGap,
+		CheckpointPath:                    strings.TrimSpace(config.EnvOptional("OSM_CHECKPOINT_PATH")),
+		KafkaClientID:                     kafkaClientID,
+		KafkaRequiredAcks:                 kafkaAcks,
+		MetricKafkaPublishTotal:           metricPublish,
+		MetricKafkaPublishErrorsTotal:     metricPublishErr,
+		MetricCheckpointSequence:          metricCheckpoint,
 	}
 
 	startSeq, err := optionalInt64("OSM_REPLICATION_START_SEQUENCE")
@@ -174,6 +210,12 @@ func (c Config) WorkerConfigOK() error {
 	}
 	if c.ReplicationBaseURL == "" {
 		return errors.New("OSM_REPLICATION_BASE_URL is required when OSM_WORKER_ENABLED=true")
+	}
+	if c.CheckpointPath == "" {
+		return errors.New("OSM_CHECKPOINT_PATH is required when OSM_WORKER_ENABLED=true")
+	}
+	if len(c.KafkaBrokers) == 0 {
+		return errors.New("KAFKA_BROKERS is required when OSM_WORKER_ENABLED=true")
 	}
 	return nil
 }

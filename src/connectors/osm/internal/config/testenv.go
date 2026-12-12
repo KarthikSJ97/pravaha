@@ -25,4 +25,10 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_METRIC_OSM_REPLICATION_FETCH_TOTAL", "pravaha_osm_replication_fetch_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_REPLICATION_FETCH_ERRORS_TOTAL", "pravaha_osm_replication_fetch_errors_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_REPLICATION_GAP_TOTAL", "pravaha_osm_replication_gap_total")
+	t.Setenv("PRAVAHA_OSM_CHECKPOINT_PATH", "")
+	t.Setenv("PRAVAHA_OSM_KAFKA_CLIENT_ID", "osm-connector-test")
+	t.Setenv("PRAVAHA_OSM_KAFKA_REQUIRED_ACKS", "1")
+	t.Setenv("PRAVAHA_METRIC_OSM_KAFKA_PUBLISH_TOTAL", "pravaha_osm_kafka_publish_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_KAFKA_PUBLISH_ERRORS_TOTAL", "pravaha_osm_kafka_publish_errors_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_CHECKPOINT_SEQUENCE", "pravaha_osm_checkpoint_sequence")
 }

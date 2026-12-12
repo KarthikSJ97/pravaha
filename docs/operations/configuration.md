@@ -45,6 +45,11 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 | `PRAVAHA_OSM_REPLICATION_START_SEQUENCE` | Required when tail_on_start=false |
 | `PRAVAHA_METRIC_OSM_WORKER_ENABLED` | Gauge: worker enabled |
 | `PRAVAHA_METRIC_OSM_REPLICATION_*` | Gauges/counters for sequence, fetch, errors, gaps |
+| `PRAVAHA_OSM_CHECKPOINT_PATH` | File path for last accepted replication sequence; required if worker enabled |
+| `PRAVAHA_OSM_KAFKA_CLIENT_ID` | Kafka producer client id |
+| `PRAVAHA_OSM_KAFKA_REQUIRED_ACKS` | `all`, `1`, or `0` |
+| `PRAVAHA_METRIC_OSM_KAFKA_PUBLISH_*` | Publish success/error counters |
+| `PRAVAHA_METRIC_OSM_CHECKPOINT_SEQUENCE` | Gauge: last checkpointed sequence |
 
 ## Compose / infrastructure (.env)
 

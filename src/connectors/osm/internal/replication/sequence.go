@@ -8,6 +8,16 @@ type Cursor struct {
 	ok   bool
 }
 
+// InitFromCheckpoint resumes after lastSequence was durably accepted (next = lastSequence+1).
+func (c *Cursor) InitFromCheckpoint(lastSequence int64) error {
+	if lastSequence < 0 {
+		return fmt.Errorf("last sequence must be >= 0")
+	}
+	c.last = lastSequence
+	c.ok = true
+	return nil
+}
+
 // InitTail sets the cursor to head so only sequences > head are fetched (live tail).
 func (c *Cursor) InitTail(head int64) {
 	c.last = head

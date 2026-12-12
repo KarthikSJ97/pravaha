@@ -9,13 +9,14 @@ services:
     hostname: kafka
     networks: [pravaha]
     ports:
-      - "${KAFKA_HOST_PORT:-9092}:9092"
+      # Host clients (integration tests, local go run) use EXTERNAL → localhost:9092.
+      - "${KAFKA_HOST_PORT:-9092}:9094"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
       KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
@@ -72,6 +73,8 @@ services:
       dockerfile: deployments/docker/Dockerfile.osm-connector
     networks: [pravaha]
     env_file: .env
+    volumes:
+      - osm-checkpoint:/var/lib/pravaha
     ports:
       - "${PRAVAHA_OSM_CONNECTOR_HOST_PORT:-18082}:8080"
     environment:
@@ -150,3 +153,4 @@ volumes:
   kafka-data:
   prometheus-data:
   grafana-data:
+  osm-checkpoint:

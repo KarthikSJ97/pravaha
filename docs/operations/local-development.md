@@ -57,9 +57,10 @@ Endpoints (host):
 
 ### Persistent data
 
-Kafka and Prometheus use named volumes (`kafka-data`, `prometheus-data`,
-`grafana-data`). Restarting containers with `make dev-down` / `make dev-up`
-**without** `dev-reset-volumes` keeps broker log segments and metrics TSDB data.
+Kafka, OSM connector checkpoints, and Prometheus use named volumes (`kafka-data`,
+`osm-checkpoint`, `prometheus-data`, `grafana-data`). Restarting containers with
+`make dev-down` / `make dev-up` **without** `dev-reset-volumes` keeps broker log
+segments, replication checkpoint files, and metrics TSDB data.
 
 Destructive reset (deletes volumes):
 

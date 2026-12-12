@@ -6,6 +6,7 @@ import (
 	"log/slog"
 
 	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/checkpoint"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
 
@@ -20,9 +21,10 @@ type Worker struct {
 	client  *Client
 	cursor  Cursor
 	handle  DiffHandler
+	store   checkpoint.Store
 }
 
-func NewWorker(cfg osmconfig.Config, log *slog.Logger, met *metrics.Registry, handle DiffHandler) *Worker {
+func NewWorker(cfg osmconfig.Config, log *slog.Logger, met *metrics.Registry, handle DiffHandler, store checkpoint.Store) *Worker {
 	if handle == nil {
 		handle = func(context.Context, int64, []byte) error { return nil }
 	}
@@ -32,7 +34,7 @@ func NewWorker(cfg osmconfig.Config, log *slog.Logger, met *metrics.Registry, ha
 		cfg.FetchMaxAttempts,
 		cfg.FetchRetryBaseDelay,
 	)
-	return &Worker{cfg: cfg, log: log, met: met, client: cli, handle: handle}
+	return &Worker{cfg: cfg, log: log, met: met, client: cli, handle: handle, store: store}
 }
 
 // Tick performs one poll cycle. No sequence is advanced on fetch failure.
@@ -44,7 +46,7 @@ func (w *Worker) Tick(ctx context.Context) error {
 	}
 
 	if !w.cursor.Initialized() {
-		if err := w.initCursor(st.Sequence); err != nil {
+		if err := w.bootstrapCursor(st.Sequence); err != nil {
 			return err
 		}
 		w.log.Info("replication cursor initialized",
@@ -70,12 +72,12 @@ func (w *Worker) Tick(ctx context.Context) error {
 			w.met.IncCounter(w.cfg.MetricReplicationFetchErrorsTotal)
 			return err
 		}
-		if err := w.cursor.Advance(next); err != nil {
-			w.met.IncCounter(w.cfg.MetricReplicationGapTotal)
-			return err
-		}
 		if err := w.handle(ctx, next, body); err != nil {
 			w.met.IncCounter(w.cfg.MetricReplicationFetchErrorsTotal)
+			return err
+		}
+		if err := w.cursor.Advance(next); err != nil {
+			w.met.IncCounter(w.cfg.MetricReplicationGapTotal)
 			return err
 		}
 		w.met.IncCounter(w.cfg.MetricReplicationFetchTotal)
@@ -83,6 +85,22 @@ func (w *Worker) Tick(ctx context.Context) error {
 		fetched++
 	}
 	return nil
+}
+
+func (w *Worker) bootstrapCursor(head int64) error {
+	if w.store != nil {
+		last, ok, err := w.store.Load()
+		if err != nil {
+			return err
+		}
+		if ok {
+			if err := w.cursor.InitFromCheckpoint(last); err != nil {
+				return err
+			}
+			return nil
+		}
+	}
+	return w.initCursor(head)
 }
 
 func (w *Worker) initCursor(head int64) error {

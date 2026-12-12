@@ -12,13 +12,12 @@ import (
 	"time"
 
 	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
-	"github.com/KarthikSJ97/pravaha/src/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
 
 func testReplicationConfig(t *testing.T, base string) osmconfig.Config {
 	t.Helper()
-	config.SetTestEnv(t)
+	osmconfig.SetTestEnv(t)
 	t.Setenv("PRAVAHA_OSM_RAW_TOPIC", "pravaha.osm.raw.replication")
 	t.Setenv("PRAVAHA_OSM_POLL_INTERVAL", "60s")
 	t.Setenv("PRAVAHA_OSM_WORKER_ENABLED", "true")
@@ -64,7 +63,7 @@ func TestWorkerFetchesContiguousSequence(t *testing.T) {
 	w := NewWorker(cfg, log, met, func(_ context.Context, seq int64, _ []byte) error {
 		fetched = append(fetched, seq)
 		return nil
-	})
+	}, nil)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
@@ -100,7 +99,7 @@ func TestWorkerDoesNotAdvancePastMissingDiff(t *testing.T) {
 			t.Fatalf("unexpected seq %d", seq)
 		}
 		return nil
-	})
+	}, nil)
 
 	ctx := context.Background()
 	if err := w.Tick(ctx); err != nil {

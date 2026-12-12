@@ -9,7 +9,7 @@ Goal: fetch genuine OSM data and deliver it reliably to Kafka (`PROJECT_CONTEXT.
 | **1** | ADRs 0004–0006, raw topic provisioning, Kafbat UI, `kafkatopics` constants | Topics exist after `make dev-up`; UI lists `pravaha.osm.raw.*` |
 | **2** | OSM connector skeleton + config/metrics/health | `make build-osm`; `/readyz` OK without publishing |
 | **3** | Replication reader + sequence validation + retries | Fetches diffs without silent skip (tests); **no Kafka produce** |
-| **4** | Checkpoint store + Kafka producer + integration tests | Restart/idempotency rules tested |
+| **4** | Checkpoint store + Kafka producer + integration tests | Restart/idempotency rules tested; messages on `pravaha.osm.raw.replication` |
 | **5** | Snapshot downloader + bootstrap alignment procedure | Documented Karnataka bootstrap path |
 
 Update [`README.md`](../../README.md) status table only when Phase **1 exit criteria** are met.
@@ -47,4 +47,28 @@ go test -race -count=1 ./src/connectors/osm/internal/replication/...
 
 With worker enabled locally (mock or planet URL in `.env`), logs show `replication
 cursor initialized` and `pravaha_osm_replication_fetch_total` increases. Cursor is
-in-memory until slice 4 persistent checkpointing.
+persists to `PRAVAHA_OSM_CHECKPOINT_PATH` after each successful Kafka ack (ADR 0007).
+
+## Slice 4 verification
+
+```bash
+make sync-env
+go test -race -count=1 ./src/connectors/osm/...
+# optional with dev Kafka running (`make dev-up`; broker advertises localhost for host clients):
+PRAVAHA_KAFKA_BROKERS=localhost:9092 go test -tags=integration -count=1 ./src/connectors/osm/internal/rawpublish/...
+```
+
+Set brokers **after** `osmconfig.SetTestEnv` in tests — the shared test helper clears them.
+
+With worker enabled and planet URL:
+
+```bash
+make dev-up
+curl -s http://localhost:18082/metrics | grep -E 'kafka_publish|checkpoint_sequence'
+# Kafbat UI → pravaha.osm.raw.replication → growing message count
+docker compose -f deployments/docker/compose.yaml exec osm-connector \
+  cat /var/lib/pravaha/osm-replication.checkpoint.json
+```
+
+Restart connector (`docker compose ... up -d --force-recreate osm-connector`); sequence
+should resume from checkpoint without skipping.
