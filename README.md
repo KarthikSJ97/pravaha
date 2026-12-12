@@ -34,6 +34,7 @@ pravaha/
     processors/osm-normalizer/  # OSM raw → normalized (Phase 2)
     sinks/osm-hdfs/             # normalized → HDFS dev landing (Phase 2)
     replay-runner/              # genuine-data replay to isolated topics (Phase 3)
+    cadence-worker/             # Cadence task-list worker (Phase 5)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
   processing/spark/             # Spark ETL jobs (Phase 4+)

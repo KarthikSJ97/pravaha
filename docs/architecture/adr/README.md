@@ -22,6 +22,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0015](0015-curated-processing-checkpoint.md) | Curated processing checkpoint (Spark ETL) | Accepted |
 | [0016](0016-compaction-small-files.md) | Compaction and small-file controls | Accepted |
 | [0017](0017-cadence-in-compose.md) | Cadence in development Compose | Accepted |
+| [0018](0018-cadence-go-worker.md) | Cadence Go worker process | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

@@ -30,5 +30,22 @@ reuse this instance as an application database.
 Persistence: named volume `cadence-postgres-data`. `make dev-down` stops the
 profile; `make dev-reset-volumes` deletes the volume.
 
-Slice 1 has **no** workers or workflows. Open the Web UI and confirm domain
-`pravaha` exists.
+## Worker (slice 2)
+
+`cadence-worker` polls task list **`pravaha-lifecycle`** (ADR 0018). Slice 2
+registers only **PingWorkflow** so pollers start.
+
+```bash
+make cadence-tasklist-describe
+curl -s http://localhost:18087/readyz
+make cadence-ping
+```
+
+Host: http://localhost:18087 (`PRAVAHA_CADENCE_WORKER_HOST_PORT`). In-cluster the
+worker dials `cadence:7933` (TChannel). Restarting the worker must not take down
+Cadence server or the `pravaha` domain.
+
+```bash
+docker compose -f deployments/docker/compose.yaml -f deployments/docker/compose.cadence.yaml \
+  --profile cadence restart cadence-worker
+```

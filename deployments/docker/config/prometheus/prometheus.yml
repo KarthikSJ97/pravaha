@@ -31,3 +31,7 @@ scrape_configs:
     static_configs:
       - targets: ["osm-hdfs-sink-replay:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-cadence-worker
+    static_configs:
+      - targets: ["cadence-worker:8080"]
+    metrics_path: /metrics

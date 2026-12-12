@@ -51,8 +51,7 @@ Host port offsets (avoid colliding with a local CosmosBDR / stock Cadence):
 | Postgres | `15432` | `5432` |
 
 Slice 1 does **not** add workers, workflows, or Cadence Prometheus scrape.
-Later Go workers talk to `cadence:7933` in-cluster (TChannel) unless a gRPC
-client is chosen.
+Go workers (slice 2, ADR 0018) talk to `cadence:7933` in-cluster (TChannel).
 
 ## Consequences
 

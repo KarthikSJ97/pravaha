@@ -88,5 +88,32 @@ services:
       cadence:
         condition: service_healthy
 
+  cadence-worker:
+    profiles: [cadence]
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.cadence-worker
+    networks: [pravaha]
+    env_file: .env
+    ports:
+      - "${PRAVAHA_CADENCE_WORKER_HOST_PORT:-18087}:8080"
+    environment:
+      PRAVAHA_SERVICE_NAME: ${PRAVAHA_CADENCE_WORKER_SERVICE_NAME}
+      PRAVAHA_HTTP_ADDR: ${PRAVAHA_CADENCE_WORKER_HTTP_ADDR}
+      PRAVAHA_CADENCE_HOST: cadence
+      PRAVAHA_CADENCE_PORT: "7933"
+      PRAVAHA_REQUIRE_KAFKA: "false"
+    depends_on:
+      cadence:
+        condition: service_healthy
+      cadence-register-domain:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
 volumes:
   cadence-postgres-data:

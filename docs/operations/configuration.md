@@ -20,7 +20,7 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 
 | Variable | Used by | Description |
 |----------|---------|-------------|
-| `PRAVAHA_SERVICE_NAME` | platform, osm, normalizer, hdfs sink | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME`, `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME`, `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME`, or `PRAVAHA_OSM_HDFS_SINK_SERVICE_NAME` |
+| `PRAVAHA_SERVICE_NAME` | platform, osm, normalizer, hdfs sink, cadence-worker | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME`, `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME`, `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME`, `PRAVAHA_OSM_HDFS_SINK_SERVICE_NAME`, or `PRAVAHA_CADENCE_WORKER_SERVICE_NAME` |
 | `PRAVAHA_HTTP_ADDR` | platform, osm, normalizer, hdfs sink | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
 | `PRAVAHA_SHUTDOWN_TIMEOUT` | all | Graceful shutdown window (e.g. `15s`) |
 | `PRAVAHA_LOG_LEVEL` | all | `debug`, `info`, `warn`, `error` |
@@ -103,7 +103,13 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `CADENCE_FRONTEND_HOST_PORT` | Host map for frontend TChannel (`7933` in-cluster) |
 | `CADENCE_GRPC_HOST_PORT` | Host map for frontend gRPC (`7833`; Cadence Web) |
 | `CADENCE_WEB_HOST_PORT` | Cadence Web UI (default `18088`) |
-| `PRAVAHA_CADENCE_HOST` / `PRAVAHA_CADENCE_PORT` | Host-side client target (later workers; in-cluster use `cadence:7933`) |
+| `PRAVAHA_CADENCE_HOST` / `PRAVAHA_CADENCE_PORT` | Cadence frontend TChannel (host `localhost:17933`; Compose worker uses `cadence:7933`) |
+| `PRAVAHA_CADENCE_DOMAIN` | Domain (`pravaha`) |
+| `PRAVAHA_CADENCE_TASK_LIST` | Worker task list (`pravaha-lifecycle`) |
+| `PRAVAHA_CADENCE_WORKER_ENABLED` | `true` / `false` — poll the task list |
+| `PRAVAHA_CADENCE_CLIENT_NAME` | TChannel client identity |
+| `PRAVAHA_CADENCE_MAX_CONCURRENT_ACTIVITIES` | Worker activity concurrency cap |
+| `PRAVAHA_METRIC_CADENCE_WORKER_ENABLED` | Gauge name for worker enabled |
 
 ## Metrics
 

@@ -8,7 +8,10 @@ Durable lifecycle workflows. Cadence is **not** the per-event transport
 | `workflows/` | Workflow definitions (slice 3+) |
 | `activities/` | Activities called by workflows (slice 3+) |
 
-**Slice 1:** Compose profile `cadence` only (`make dev-up-cadence`). No workers yet.
+**Slice 1:** Compose profile `cadence` (`make dev-up-cadence`).
+
+**Slice 2:** Go worker `src/cadence-worker` polls `pravaha-lifecycle` (ADR 0018)
+with skeleton `PingWorkflow`.
 
 See [phase-5-plan.md](../../docs/operations/phase-5-plan.md) and
 [cadence.md](../../docs/operations/cadence.md).

@@ -24,6 +24,25 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
   output version (`PROJECT_CONTEXT.md` §12).
 - Slice 1 is **infrastructure only** — no workers or workflow code.
 
+## Slice 2 verification
+
+```bash
+go test -race -count=1 ./src/internal/cadence/... ./src/cadence-worker/...
+make build-cadence-worker
+make sync-env
+make dev-up-cadence
+curl -s http://localhost:18087/readyz
+make cadence-tasklist-describe
+make cadence-ping
+docker compose -f deployments/docker/compose.yaml -f deployments/docker/compose.cadence.yaml --profile cadence restart cadence-worker
+curl -s http://localhost:18087/readyz
+make cadence-domain-describe
+make cadence-tasklist-describe
+```
+
+Expect `/readyz` ok, pollers on `pravaha-lifecycle`, `PingWorkflow` completes with `pong`, and domain `pravaha` still registered after worker restart.
+See [ADR 0018](../architecture/adr/0018-cadence-go-worker.md).
+
 ## Slice 1 verification
 
 ```bash
