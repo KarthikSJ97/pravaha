@@ -76,3 +76,18 @@ make query-explain-examples INGEST_DATE=2026-12-12
 
 All four SQL files under `deployments/docker/queries/trino/` should complete;
 `EXPLAIN` output should show partitioned Parquet scans. See [query-examples.md](query-examples.md).
+
+## Slice 5 verification
+
+```bash
+make dev-up-query
+make query-register-etl-lineage \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-etl-freshness INGEST_DATE=2026-12-12
+INGEST_DATE=2026-12-12 \
+  bash deployments/docker/scripts/query-sql-file.sh trino/06_etl_checkpoint_committed_at.sql
+```
+
+Expect rows for `normalized_events` and `event_counts` freshness plus checkpoint
+`committed_at` for `osm-bronze-to-silver` / `osm-silver-to-gold`.
+See [query-freshness-lineage.md](query-freshness-lineage.md).

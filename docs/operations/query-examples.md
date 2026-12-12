@@ -11,6 +11,8 @@ make query-register-gold-event-counts \
   PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
 make query-register-silver-normalized-events \
   PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+make query-register-etl-lineage \
+  PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
 ```
 
 Replace `__INGEST_DATE__` / `INGEST_DATE` (default `2026-12-12`) with a
@@ -26,6 +28,8 @@ Under `deployments/docker/queries/trino/`:
 | `02_silver_counts_by_type.sql` | Silver envelope row counts for the same grain. |
 | `03_silver_vs_gold_totals.sql` | One-row compare: Silver `COUNT(*)` vs Gold `SUM(event_count)`. |
 | `04_silver_amenity_tag.sql` | Silver rows with `payload.tags.amenity` (fixture-dependent). |
+| `05_etl_freshness_by_dataset.sql` | Latest manifest `finished_at` per output dataset (needs `query-register-etl-lineage`). |
+| `06_etl_checkpoint_committed_at.sql` | Latest checkpoint `committed_at` per job/dataset. |
 
 Spark has a similar Gold sample under
 `processing/spark/osm/queries/event_counts.sql` (temp view name differs).

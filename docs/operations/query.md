@@ -78,3 +78,9 @@ Schema: [osm-silver-normalized-events.md](../architecture/schemas/osm-silver-nor
 
 `make query-examples` and `make query-explain-examples` run the files in
 `deployments/docker/queries/trino/`. See [query-examples.md](query-examples.md).
+
+## Freshness / lineage (slice 5)
+
+`make query-register-etl-lineage` builds `hive.ops.spark_etl_runs` and
+`hive.ops.spark_etl_checkpoint_outputs` from spark-etl manifests and processing
+checkpoints. See [query-freshness-lineage.md](query-freshness-lineage.md).

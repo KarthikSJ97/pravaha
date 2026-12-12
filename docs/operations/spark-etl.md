@@ -97,6 +97,8 @@ Contract: `src/contracts/spark-etl-dq-report/v1`. It records Spark throughput (r
 duplicate and quarantine rates, output bytes, and named checks (`count_reconcile`,
 `output_present`). These are **Spark job** metrics, not Kafka ingestion rates.
 
+Trino ops tables over manifests/checkpoints (Phase 6 slice 5): [query-freshness-lineage.md](query-freshness-lineage.md).
+
 ## Compaction / small files (slice 7)
 
 Spark compaction is opt-in and bounded (ADR 0016). Phase 4 ships an **inventory
