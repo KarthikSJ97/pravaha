@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "source": "osm",
+  "source_event_id": "osm:12345:node:999:3:modify",
+  "source_cursor": "12345",
+  "event_time": "2026-01-15T10:00:00Z",
+  "ingested_at": "2026-01-15T10:00:01Z",
+  "entity_type": "node",
+  "entity_id": "999",
+  "operation": "modify",
+  "payload_format": "osm-replication-xml",
+  "payload": "<node .../>",
+  "replay_run_id": null
+}

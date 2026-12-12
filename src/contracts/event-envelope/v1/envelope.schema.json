@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/KarthikSJ97/pravaha/src/contracts/event-envelope/v1/envelope.schema.json",
+  "title": "PravahaEventEnvelopeV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "source_event_id",
+    "ingested_at",
+    "payload_format",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Envelope major version; increment when breaking semantics change."
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Logical source identifier (e.g. osm, github)."
+    },
+    "source_event_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable source-specific logical identity for deduplication."
+    },
+    "source_cursor": {
+      "type": "string",
+      "description": "Source progress marker (e.g. OSM replication sequence). Optional when not applicable."
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Source-reported event time when available."
+    },
+    "ingested_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Platform time when the event was accepted at the ingestion boundary."
+    },
+    "entity_type": {
+      "type": "string",
+      "description": "Source entity type when applicable (e.g. node, way)."
+    },
+    "entity_id": {
+      "type": "string",
+      "description": "Source entity identifier when applicable."
+    },
+    "operation": {
+      "type": "string",
+      "description": "Source operation when applicable (e.g. create, modify, delete)."
+    },
+    "payload_format": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Format identifier for payload (e.g. osm-replication-xml, github-archive-json)."
+    },
+    "payload": {
+      "description": "Source-faithful payload or durable reference (URI) to raw bytes.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object" }
+      ]
+    },
+    "replay_run_id": {
+      "type": ["string", "null"],
+      "description": "Non-null when the event belongs to an isolated replay/benchmark run."
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Source-specific optional fields; keys must be stable and documented per source.",
+      "additionalProperties": true
+    }
+  }
+}

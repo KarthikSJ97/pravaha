@@ -1,0 +1,60 @@
+# Deployment profiles
+
+Container assets live under `deployments/docker/`. Image versions are pinned in
+Compose files; update deliberately with ADR/release notes when bumping.
+
+## Development profile (`compose.yaml`)
+
+**Purpose:** single-machine feature development and integration tests for the
+active phase.
+
+**Includes (Phase 0):**
+
+- `platform` — Go skeleton with health, readiness, Prometheus metrics
+- `kafka` — single KRaft broker with persistent volume
+- `prometheus`, `grafana` — scrape and visualize platform metrics
+
+**Health:** Kafka and platform expose Compose health checks. Platform readiness
+optionally verifies TCP connectivity to configured brokers.
+
+**Not included yet:** HDFS, Spark, Cadence, Hive, Presto (added in later phases
+per `PROJECT_CONTEXT.md`).
+
+## Distributed-test profile (`compose.distributed.yaml`)
+
+**Purpose:** exercise multi-broker Kafka behavior on one machine. This is a
+**test** topology, not a production cluster.
+
+**Includes (Phase 0):**
+
+- Three KRaft Kafka brokers (`kafka-1` … `kafka-3`) with replication-related
+  defaults (`default.replication.factor=3`, `min.insync.replicas=2`).
+
+**Scenarios this profile is intended to support (manual or future automated):**
+
+| Scenario | What to observe |
+|----------|-----------------|
+| Broker loss | Stop one broker (`docker stop pravaha-distributed-kafka-2-1`); producers/consumers should retry; under RF=3 topics, produce/consume continues while min ISR is met |
+| Recovery | Restart stopped broker; replicas catch up; no assumption of exactly-once |
+| Replication | Create a topic with RF=3; describe under-replicated partitions before/after broker loss |
+
+**Out of scope for Phase 0:** automated failure-injection CI, HDFS multi-DataNode
+loss, Spark executor loss, or Cadence worker failover (documented for future phases).
+
+**Start:**
+
+```bash
+cd deployments/docker
+docker compose -f compose.distributed.yaml up -d
+```
+
+Host bootstrap addresses: `localhost:9092`, `localhost:9093`, `localhost:9094`
+(EXTERNAL listeners on each broker).
+
+**Stop:**
+
+```bash
+docker compose -f compose.distributed.yaml down
+```
+
+Add `-v` only when you intend to wipe broker data (destructive).
