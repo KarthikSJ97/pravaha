@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 2 slice 4 — HDFS dev profile + batch sink (`docs/operations/phase-2-plan.md`).
+**Current work:** Phase 2 slice 5 — HDFS commit manifest + offset linkage (`docs/operations/phase-2-plan.md`).
 
 ## Repository layout
 
@@ -32,6 +32,7 @@ pravaha/
     main.go               # platform skeleton entrypoint
     connectors/osm/       # OSM connector (Phase 1)
     processors/osm-normalizer/  # OSM raw → normalized (Phase 2)
+    sinks/osm-hdfs/             # normalized → HDFS dev landing (Phase 2)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
   docs/
@@ -46,6 +47,7 @@ make test
 make dev-up
 curl -s http://localhost:18080/readyz
 curl -s http://localhost:18083/readyz   # osm-normalizer
+curl -s http://localhost:18084/readyz   # osm-hdfs-sink
 ```
 
 Run the platform service on the host without Docker:

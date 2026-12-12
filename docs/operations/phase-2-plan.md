@@ -71,3 +71,31 @@ docker compose -f deployments/docker/compose.yaml exec osm-normalizer \
 After restarting `osm-normalizer`, offsets already in the checkpoint file should not
 republish (`pravaha_osm_normalizer_checkpoint_skip_total` may increase). Offset gaps
 surface as checkpoint errors, not silent skips.
+
+## Slice 4 verification
+
+```bash
+go test -race -count=1 ./src/sinks/osm-hdfs/...
+make sync-env
+make dev-up
+curl -s http://localhost:18084/readyz
+curl -s http://localhost:18084/metrics | grep pravaha_osm_hdfs_sink
+```
+
+With `PRAVAHA_OSM_HDFS_SINK_WORKER_ENABLED=true` (and normalizer publishing to
+`pravaha.osm.normalized.events`), recreate `osm-hdfs-sink` and confirm NDJSON
+batches land on the dev volume:
+
+```bash
+docker compose -f deployments/docker/compose.yaml exec osm-hdfs-sink \
+  find /hdfs/pravaha/normalized/osm -name '*.ndjson' | head
+```
+
+Optional Hadoop inspection profile (not required for the sink):
+
+```bash
+make dev-up-hdfs   # adds hdfs-namenode + hdfs-datanode profile
+```
+
+See [ADR 0010](../architecture/adr/0010-hdfs-dev-landing.md). Offset↔HDFS manifests
+are slice 5.

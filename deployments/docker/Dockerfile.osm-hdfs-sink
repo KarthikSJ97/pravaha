@@ -1,0 +1,19 @@
+# Build stage
+FROM golang:1.23-bookworm AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/osm-hdfs-sink ./src/sinks/osm-hdfs
+
+# Runtime stage
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates wget su-exec \
+  && adduser -D -u 65532 -g 65532 nonroot
+WORKDIR /
+COPY --from=build /out/osm-hdfs-sink /osm-hdfs-sink
+COPY deployments/docker/entrypoint-hdfs-sink.sh /entrypoint-hdfs-sink.sh
+RUN chmod +x /entrypoint-hdfs-sink.sh
+EXPOSE 8080
+ENTRYPOINT ["/entrypoint-hdfs-sink.sh"]
+CMD ["/osm-hdfs-sink"]

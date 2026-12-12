@@ -17,7 +17,13 @@ active phase.
 **Health:** Kafka and platform expose Compose health checks. Platform readiness
 optionally verifies TCP connectivity to configured brokers.
 
-**Not included yet:** HDFS, Spark, Cadence, Hive, Presto (added in later phases
+**Includes (Phase 2 slice 4):**
+
+- `osm-hdfs-sink` — consumes normalized events, lands NDJSON batches on volume
+  `hdfs-data` at `PRAVAHA_HDFS_DEV_ROOT` (filesystem backend; see ADR 0010)
+- Optional `compose.hdfs.yaml` + `make dev-up-hdfs` — Hadoop namenode/datanode profile
+
+**Not included yet:** WebHDFS sink mode, Spark, Cadence, Hive, Presto (later phases
 per `PROJECT_CONTEXT.md`).
 
 ## Distributed-test profile (`compose.distributed.yaml`)

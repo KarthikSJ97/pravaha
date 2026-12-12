@@ -1,0 +1,38 @@
+# Optional Hadoop 3 stack for manual hdfs dfs experiments (profile: hdfs).
+# The osm-hdfs-sink lands files via filesystem backend on volume hdfs-data at /hdfs;
+# use `docker compose exec osm-hdfs-sink find /hdfs` to inspect NDJSON batches.
+# This profile does not share hdfs-data with the sink volume — slice 5+ adds WebHDFS.
+
+services:
+  hdfs-namenode:
+    profiles: [hdfs]
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    networks: [pravaha]
+    environment:
+      CLUSTER_NAME: pravaha-hdfs-dev
+    ports:
+      - "${HDFS_NAMENODE_HOST_PORT:-9870}:9870"
+    volumes:
+      - hdfs-namenode:/hadoop/dfs/name
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9870/ || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 60s
+
+  hdfs-datanode:
+    profiles: [hdfs]
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    networks: [pravaha]
+    environment:
+      SERVICE_PRECONDITION: hdfs-namenode:9870
+    volumes:
+      - hdfs-datanode:/hadoop/dfs/data
+    depends_on:
+      hdfs-namenode:
+        condition: service_healthy
+
+volumes:
+  hdfs-namenode:
+  hdfs-datanode:

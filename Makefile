@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -12,7 +12,10 @@ build-osm:
 build-osm-normalizer:
 	$(GO) build -o bin/osm-normalizer ./src/processors/osm-normalizer
 
-build-all: build build-osm build-osm-normalizer
+build-osm-hdfs-sink:
+	$(GO) build -o bin/osm-hdfs-sink ./src/sinks/osm-hdfs
+
+build-all: build build-osm build-osm-normalizer build-osm-hdfs-sink
 
 test:
 	$(GO) test ./src/...
@@ -31,6 +34,9 @@ docker-build:
 
 dev-up:
 	bash $(DOCKER_DIR)/scripts/up.sh
+
+dev-up-hdfs:
+	bash $(DOCKER_DIR)/scripts/up-hdfs.sh
 
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh

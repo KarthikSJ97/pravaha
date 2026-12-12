@@ -15,3 +15,7 @@ scrape_configs:
     static_configs:
       - targets: ["osm-normalizer:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-osm-hdfs-sink
+    static_configs:
+      - targets: ["osm-hdfs-sink:8080"]
+    metrics_path: /metrics

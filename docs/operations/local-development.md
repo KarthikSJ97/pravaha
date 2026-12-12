@@ -39,7 +39,8 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, osm-normalizer, prometheus, grafana
+make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, osm-normalizer, osm-hdfs-sink, prometheus, grafana
+make dev-up-hdfs # optional Hadoop 3 namenode/datanode profile (ADR 0010)
 make dev-status
 make dev-down
 ```
@@ -55,14 +56,16 @@ Endpoints (host):
 | Kafbat UI  | http://localhost:18081 (override with `KAFKA_UI_HOST_PORT`) |
 | OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
 | OSM normalizer | http://localhost:18083/readyz (`PRAVAHA_OSM_NORMALIZER_HOST_PORT`) |
+| OSM HDFS sink | http://localhost:18084/readyz (`PRAVAHA_OSM_HDFS_SINK_HOST_PORT`) |
 
 ### Persistent data
 
-Kafka, OSM connector/normalizer checkpoints, and Prometheus use named volumes
-(`kafka-data`, `osm-checkpoint`, `prometheus-data`, `grafana-data`). Connector and
-normalizer entrypoints `chown` `/var/lib/pravaha` for UID **65532** before dropping
-privileges. If you see `permission denied` on `*.checkpoint.json.tmp`, rebuild both
-images and recreate services, or run once as root:
+Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, and Prometheus
+use named volumes (`kafka-data`, `osm-checkpoint`, `hdfs-data`, `prometheus-data`,
+`grafana-data`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
+UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
+`PRAVAHA_HDFS_DEV_ROOT` (default `/hdfs`). If you see `permission denied` on
+`*.checkpoint.json.tmp`, rebuild both images and recreate services, or run once as root:
 `docker compose exec -u root osm-normalizer chown -R 65532:65532 /var/lib/pravaha`.
 
 Restarting containers with

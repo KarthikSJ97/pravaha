@@ -20,8 +20,8 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 
 | Variable | Used by | Description |
 |----------|---------|-------------|
-| `PRAVAHA_SERVICE_NAME` | platform, osm, normalizer | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME`, `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME`, or `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME` |
-| `PRAVAHA_HTTP_ADDR` | platform, osm, normalizer | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
+| `PRAVAHA_SERVICE_NAME` | platform, osm, normalizer, hdfs sink | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME`, `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME`, `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME`, or `PRAVAHA_OSM_HDFS_SINK_SERVICE_NAME` |
+| `PRAVAHA_HTTP_ADDR` | platform, osm, normalizer, hdfs sink | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
 | `PRAVAHA_SHUTDOWN_TIMEOUT` | all | Graceful shutdown window (e.g. `15s`) |
 | `PRAVAHA_LOG_LEVEL` | all | `debug`, `info`, `warn`, `error` |
 | `PRAVAHA_LOG_FORMAT` | all | `json` or `text` |
@@ -68,6 +68,18 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_OSM_NORMALIZER_KAFKA_*` | Producer client id and required acks for normalized topic |
 | `PRAVAHA_OSM_NORMALIZER_CHECKPOINT_PATH` | Parser checkpoint file; required if normalizer worker enabled |
 
+### OSM HDFS sink only (Phase 2 slice 4)
+
+| Variable | Description |
+|----------|-------------|
+| `PRAVAHA_OSM_HDFS_SINK_NORMALIZED_TOPIC` | Consume from normalized envelope topic |
+| `PRAVAHA_OSM_HDFS_SINK_CONSUMER_GROUP` | Kafka consumer group id |
+| `PRAVAHA_OSM_HDFS_SINK_WORKER_ENABLED` | `true` / `false` — batch + land loop |
+| `PRAVAHA_HDFS_DEV_ROOT` | Landing root on volume (default `/hdfs` in Compose) |
+| `PRAVAHA_OSM_HDFS_SINK_BATCH_MAX_RECORDS` | Flush when record count reached |
+| `PRAVAHA_OSM_HDFS_SINK_BATCH_MAX_BYTES` | Flush when batch bytes reached |
+| `PRAVAHA_METRIC_OSM_HDFS_SINK_*` | Worker gauge, batches/records committed, land/consume errors |
+
 ## Compose / infrastructure (.env)
 
 | Variable | Description |
@@ -100,6 +112,8 @@ go run ./src
 For the OSM connector, set `PRAVAHA_SERVICE_NAME` from `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME` and all OSM variables from `.env`.
 
 For the OSM normalizer, map `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME` → `PRAVAHA_SERVICE_NAME` and normalizer variables from `.env`.
+
+For the OSM HDFS sink, map `PRAVAHA_OSM_HDFS_SINK_SERVICE_NAME` → `PRAVAHA_SERVICE_NAME` and sink variables from `.env`.
 
 ## Tests
 
