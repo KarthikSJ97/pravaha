@@ -38,15 +38,15 @@ in place.
   walks Silver/Gold `part-*.parquet` and prints file count, total/average bytes,
   small-file count, and files per `ingest_date` partition. It does **not**
   rewrite data.
-- **Future compact apply (not implemented):** read one bounded partition
+- **Compact apply (Phase 5 slice 7 / ADR 0022):** read one bounded partition
   (`layer` + `dataset` + `ingest_date`), write staging
-  `_compact_run_id=<run_id>/`, promote to `part-compacted-<id>.parquet` only if
+  `_compact_run_id=<run_id>/`, promote to `part-compacted-0001.parquet` only if
   that path is absent, then record a `spark-etl-run` manifest + DQ report.
-  Original `part-NNNN.parquet` stays until a retention job (Phase 5+) deletes
-  them. Queries that glob `part-*.parquet` must later prefer compacted parts or
-  a documented snapshot list.
-- **Orchestration:** Cadence may trigger inventory/compact later; Spark owns
-  execution. Compaction is never a per-event or always-on rewrite.
+  Original `part-NNNN.parquet` stays until **RetentionWorkflow** deletes them
+  (bounded, opt-in `apply`). Queries that glob `part-*.parquet` may see both
+  names until retention apply.
+- **Orchestration:** Cadence `CompactWorkflow` / `RetentionWorkflow` (ADR 0022);
+  Spark owns Parquet rewrite. Compaction is never a per-event or always-on rewrite.
 
 ## Consequences
 

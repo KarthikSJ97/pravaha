@@ -38,6 +38,17 @@ class ArgvTest(unittest.TestCase):
         self.assertIn("/opt/pravaha/processing/spark/osm/bronze_to_silver.py", argv)
         self.assertIn("osm-bronze-to-silver", argv)
 
+    def test_inventory(self):
+        argv = submit_server.build_job_argv(
+            "osm-compact-inventory",
+            {"path_prefix": "pravaha", "layer": "gold", "run_id": "c1"},
+            spark_submit="spark-submit",
+            master="local[2]",
+        )
+        self.assertEqual(argv[0], "python3")
+        self.assertIn("--layer", argv)
+        self.assertIn("gold", argv)
+
     def test_unknown(self):
         with self.assertRaises(ValueError):
             submit_server.build_spark_argv(

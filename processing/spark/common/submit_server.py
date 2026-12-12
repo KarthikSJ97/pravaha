@@ -14,7 +14,12 @@ from urllib.parse import urlparse
 JOB_SCRIPTS = {
     "osm-bronze-to-silver": "/opt/pravaha/processing/spark/osm/bronze_to_silver.py",
     "osm-silver-to-gold": "/opt/pravaha/processing/spark/osm/silver_to_gold.py",
+    "osm-compact-inventory": "/opt/pravaha/processing/spark/osm/compact_inventory.py",
+    "osm-compact-apply": "/opt/pravaha/processing/spark/osm/compact_apply.py",
+    "osm-retention-delete": "/opt/pravaha/processing/spark/osm/retain_delete.py",
 }
+
+_ETL_JOBS = frozenset({"osm-bronze-to-silver", "osm-silver-to-gold"})
 
 SparkRunner = Callable[[list[str]], subprocess.CompletedProcess]
 
@@ -73,6 +78,108 @@ def build_spark_argv(
     ]
 
 
+def build_job_argv(
+    job_id: str,
+    body: dict,
+    *,
+    spark_submit: str,
+    master: str,
+) -> list[str]:
+    script = JOB_SCRIPTS.get(job_id)
+    if not script:
+        raise ValueError(f"unknown job_id {job_id!r}")
+    hdfs_root = str(body.get("hdfs_root") or "/hdfs").strip()
+    path_prefix = str(body.get("path_prefix") or "").strip()
+    ingest_date = str(body.get("ingest_date") or "").strip()
+    run_id = str(body.get("run_id") or "").strip()
+    if job_id in _ETL_JOBS:
+        return build_spark_argv(
+            job_id,
+            hdfs_root=hdfs_root,
+            path_prefix=path_prefix,
+            ingest_date=ingest_date,
+            run_id=run_id,
+            spark_submit=spark_submit,
+            master=master,
+        )
+    if job_id == "osm-compact-inventory":
+        argv = [
+            "python3",
+            script,
+            "--hdfs-root",
+            hdfs_root,
+            "--path-prefix",
+            path_prefix,
+            "--layer",
+            str(body.get("layer") or "all").strip() or "all",
+        ]
+        if run_id:
+            argv += ["--run-id", run_id]
+        return argv
+    if job_id == "osm-compact-apply":
+        return [
+            spark_submit,
+            "--master",
+            master,
+            script,
+            "--hdfs-root",
+            hdfs_root,
+            "--path-prefix",
+            path_prefix,
+            "--layer",
+            str(body.get("layer") or "").strip(),
+            "--dataset",
+            str(body.get("dataset") or "").strip(),
+            "--ingest-date",
+            ingest_date,
+            "--job-id",
+            job_id,
+            "--run-id",
+            run_id,
+        ]
+    if job_id == "osm-retention-delete":
+        argv = [
+            "python3",
+            script,
+            "--hdfs-root",
+            hdfs_root,
+            "--path-prefix",
+            path_prefix,
+            "--layer",
+            str(body.get("layer") or "").strip(),
+            "--dataset",
+            str(body.get("dataset") or "").strip(),
+            "--ingest-date",
+            ingest_date,
+            "--run-id",
+            run_id,
+            "--max-files",
+            str(int(body.get("max_files") or 32)),
+        ]
+        if body.get("apply") is True or str(body.get("apply") or "").lower() in ("true", "1", "yes"):
+            argv.append("--apply")
+        return argv
+    raise ValueError(f"unknown job_id {job_id!r}")
+
+
+def _required_fields(job_id: str, body: dict) -> str | None:
+    path_prefix = str(body.get("path_prefix") or "").strip()
+    ingest_date = str(body.get("ingest_date") or "").strip()
+    run_id = str(body.get("run_id") or "").strip()
+    if not path_prefix:
+        return "path_prefix is required"
+    if job_id == "osm-compact-inventory":
+        return None
+    if not ingest_date or not run_id:
+        return "ingest_date and run_id are required"
+    if job_id in ("osm-compact-apply", "osm-retention-delete"):
+        layer = str(body.get("layer") or "").strip()
+        dataset = str(body.get("dataset") or "").strip()
+        if layer not in ("silver", "gold") or not dataset:
+            return "layer (silver|gold) and dataset are required"
+    return None
+
+
 def default_runner(argv: list[str]) -> subprocess.CompletedProcess:
     timeout = int(os.environ.get("SPARK_SUBMIT_TIMEOUT_SEC", "1700"))
     return subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
@@ -121,22 +228,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": "json object required"})
             return
         job_id = str(body.get("job_id") or "").strip()
-        hdfs_root = str(body.get("hdfs_root") or "/hdfs").strip()
-        path_prefix = str(body.get("path_prefix") or "").strip()
-        ingest_date = str(body.get("ingest_date") or "").strip()
-        run_id = str(body.get("run_id") or "").strip()
         if job_id not in JOB_SCRIPTS:
             self._json(400, {"error": f"unknown job_id {job_id!r}"})
             return
-        if not path_prefix or not ingest_date or not run_id:
-            self._json(400, {"error": "path_prefix, ingest_date, and run_id are required"})
+        missing = _required_fields(job_id, body)
+        if missing:
+            self._json(400, {"error": missing})
             return
-        argv = build_spark_argv(
+        argv = build_job_argv(
             job_id,
-            hdfs_root=hdfs_root,
-            path_prefix=path_prefix,
-            ingest_date=ingest_date,
-            run_id=run_id,
+            body,
             spark_submit=os.environ.get("SPARK_SUBMIT", "/opt/spark/bin/spark-submit"),
             master=os.environ.get("SPARK_MASTER", "local[2]"),
         )

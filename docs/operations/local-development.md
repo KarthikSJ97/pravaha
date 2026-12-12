@@ -106,6 +106,7 @@ make lint    # requires golangci-lint
 - **Phase 5 slice 4** — `ReplayWorkflow` ([ADR 0019](../architecture/adr/0019-cadence-replay-workflow.md)).
 - **Phase 5 slice 5** — `SparkETLWorkflow` ([ADR 0020](../architecture/adr/0020-cadence-spark-etl-workflow.md)).
 - **Phase 5 slice 6** — `ReconcileWorkflow` ([ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md)).
+- **Phase 5 slice 7** — `CompactWorkflow` + `RetentionWorkflow` ([ADR 0022](../architecture/adr/0022-cadence-compact-retention.md)).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and

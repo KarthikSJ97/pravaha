@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-replay cadence-spark cadence-reconcile dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-replay cadence-spark cadence-reconcile cadence-compact cadence-retention dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory spark-osm-compact-apply spark-osm-retain
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -82,6 +82,31 @@ cadence-reconcile:
 	RUN_ID="$(or $(RUN_ID),cadence-spark-1)" \
 	bash $(DOCKER_DIR)/scripts/cadence-reconcile.sh
 
+# Usage: make cadence-compact [RUN_ID=cadence-compact-1] [PATH_PREFIX=pravaha] [LAYER=all]
+# Apply: make cadence-compact APPLY=true LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 RUN_ID=cadence-compact-b
+cadence-compact:
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	LAYER="$(or $(LAYER),all)" \
+	DATASET="$(DATASET)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	APPLY="$(or $(APPLY),false)" \
+	RUN_ID="$(or $(RUN_ID),cadence-compact-1)" \
+	bash $(DOCKER_DIR)/scripts/cadence-compact.sh
+
+# Usage: make cadence-retention LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 [APPLY=false]
+cadence-retention:
+	@test -n "$(LAYER)" || (echo "LAYER is required (silver|gold)" >&2; exit 2)
+	@test -n "$(DATASET)" || (echo "DATASET is required" >&2; exit 2)
+	@test -n "$(INGEST_DATE)" || (echo "INGEST_DATE is required (YYYY-MM-DD)" >&2; exit 2)
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	LAYER="$(LAYER)" \
+	DATASET="$(DATASET)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	APPLY="$(or $(APPLY),false)" \
+	MAX_FILES="$(or $(MAX_FILES),32)" \
+	RUN_ID="$(or $(RUN_ID),cadence-retain-1)" \
+	bash $(DOCKER_DIR)/scripts/cadence-retention.sh
+
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh
 
@@ -138,7 +163,7 @@ spark-etl-print-paths:
 		-batch-id "$(or $(BATCH_ID),examplebatch)"
 
 spark-etl-checkpoint-unit:
-	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory common.test_submit_server -v
+	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory common.test_compact_apply common.test_retain common.test_submit_server -v
 
 spark-bronze-dry-run:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" bash $(DOCKER_DIR)/scripts/spark-bronze-dry-run.sh
@@ -174,3 +199,30 @@ spark-osm-compact-inventory:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
 	LAYER="$(or $(LAYER),all)" \
 	bash $(DOCKER_DIR)/scripts/spark-osm-compact-inventory.sh
+
+# Usage: make spark-osm-compact-apply LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 RUN_ID=compact-1
+spark-osm-compact-apply:
+	@test -n "$(LAYER)" || (echo "LAYER is required (silver|gold)" >&2; exit 2)
+	@test -n "$(DATASET)" || (echo "DATASET is required" >&2; exit 2)
+	@test -n "$(INGEST_DATE)" || (echo "INGEST_DATE is required (YYYY-MM-DD)" >&2; exit 2)
+	@test -n "$(RUN_ID)" || (echo "RUN_ID is required" >&2; exit 2)
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	LAYER="$(LAYER)" \
+	DATASET="$(DATASET)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	RUN_ID="$(RUN_ID)" \
+	bash $(DOCKER_DIR)/scripts/spark-osm-compact-apply.sh
+
+# Usage: make spark-osm-retain LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 RUN_ID=retain-1 [APPLY=false]
+spark-osm-retain:
+	@test -n "$(LAYER)" || (echo "LAYER is required (silver|gold)" >&2; exit 2)
+	@test -n "$(DATASET)" || (echo "DATASET is required" >&2; exit 2)
+	@test -n "$(INGEST_DATE)" || (echo "INGEST_DATE is required (YYYY-MM-DD)" >&2; exit 2)
+	@test -n "$(RUN_ID)" || (echo "RUN_ID is required" >&2; exit 2)
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	LAYER="$(LAYER)" \
+	DATASET="$(DATASET)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	RUN_ID="$(RUN_ID)" \
+	APPLY="$(or $(APPLY),false)" \
+	bash $(DOCKER_DIR)/scripts/spark-osm-retain.sh

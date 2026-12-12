@@ -30,14 +30,15 @@ def main() -> None:
         default=DEFAULT_SMALL_FILE_BYTES,
         help="Files smaller than this count as small (default 1 MiB)",
     )
+    parser.add_argument("--run-id", default="", help="Optional Cadence/Spark run id (printed only)")
     parser.add_argument(
         "--apply",
         action="store_true",
-        help="Reserved: compaction rewrite is not implemented (ADR 0016)",
+        help="Not used here; compact rewrite is osm/compact_apply.py (ADR 0022)",
     )
     args = parser.parse_args()
     if args.apply:
-        print("compaction rewrite is not implemented; inventory only (ADR 0016)", file=sys.stderr)
+        print("use compact_apply.py for bounded rewrite (ADR 0022); inventory only", file=sys.stderr)
         sys.exit(2)
 
     prefix = lake_root(args.path_prefix)
@@ -46,6 +47,8 @@ def main() -> None:
         args.hdfs_root, prefix, layers=layers, small_threshold=args.small_file_bytes
     )
     print(f"path_prefix={prefix}")
+    if args.run_id:
+        print(f"run_id={args.run_id}")
     print(f"layers={','.join(layers)}")
     print(f"small_file_threshold_bytes={args.small_file_bytes}")
     print(f"partition_count={len(rows)}")

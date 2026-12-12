@@ -98,7 +98,10 @@ make spark-osm-compact-inventory
 make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
 ```
 
-`--apply` is reserved and exits 2. Bronze NDJSON is not compacted (sink checksums).
+Phase 4 inventory is still the default (`--apply` on the inventory script exits 2).
+Phase 5 bounded rewrite: `make spark-osm-compact-apply` / `make cadence-compact APPLY=true`.
+Original `part-NNNN.parquet` stays until `make spark-osm-retain APPLY=true` (or
+`make cadence-retention APPLY=true`). Bronze NDJSON is never compacted or deleted.
 
 Phase 4 sign-off: [phase-4-exit-criteria.md](phase-4-exit-criteria.md).
 Delivery: [phase-4-plan.md](phase-4-plan.md).
@@ -121,3 +124,11 @@ make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGES
 ```
 
 See [ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md).
+
+Compaction inventory and optional one-partition rewrite:
+
+```bash
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline RUN_ID=cadence-compact-a
+```
+
+See [ADR 0022](../architecture/adr/0022-cadence-compact-retention.md).

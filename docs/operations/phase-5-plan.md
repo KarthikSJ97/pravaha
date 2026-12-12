@@ -25,6 +25,26 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
 - Slice 1 is **infrastructure only** — no workers or workflow code.
 Slice 3 (snapshot) is independent of slice 4 (replay).
 
+## Slice 7 verification
+
+```bash
+go test -race -count=1 ./src/cadence-worker/internal/lifecycwf/...
+PYTHONPATH=processing/spark python3 -m unittest common.test_compact_apply common.test_retain common.test_submit_server -v
+make dev-up-spark
+make dev-up-cadence
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline RUN_ID=cadence-compact-a
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 APPLY=true RUN_ID=cadence-compact-b
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 APPLY=true RUN_ID=cadence-compact-c
+make cadence-retention PATH_PREFIX=pravaha/replay/run_id=scenario-baseline LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 RUN_ID=cadence-retain-a
+```
+
+Inventory-only compact completes with `file_count` in the activity summary. Apply writes
+`part-compacted-0001.parquet` (or `idempotent_skip=true` if it already exists). Retention
+default is dry-run (`apply=false`, `files_deleted=0`). Repeating `RUN_ID=cadence-compact-a`
+is rejected. Cadence Web: `pravaha/compact/cadence-compact-a`,
+`pravaha/retention/cadence-retain-a`.
+See [ADR 0022](../architecture/adr/0022-cadence-compact-retention.md).
+
 ## Slice 6 verification
 
 ```bash

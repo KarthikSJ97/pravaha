@@ -94,3 +94,23 @@ make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGES
 Result `passed=true` when counts reconcile and DQ `quality.passed` is true.
 Reusing the same `run_id` after success is rejected. `cadence-worker` mounts
 `hdfs-data` read-only.
+
+## Compaction and retention (slice 7)
+
+`CompactWorkflow` always inventories Silver/Gold (`compact_inventory.py`).
+Bounded compact (`APPLY=true`) rewrites **one** partition to
+`part-compacted-0001.parquet` without deleting originals. `RetentionWorkflow`
+dry-runs by default; `--apply` deletes at most `max_files` original
+`part-NNNN.parquet` files **only if** a compacted replacement exists. Bronze is
+never compacted or deleted.
+
+```bash
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline RUN_ID=cadence-compact-a
+make cadence-compact PATH_PREFIX=pravaha/replay/run_id=scenario-baseline \
+  LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 APPLY=true RUN_ID=cadence-compact-b
+make cadence-retention PATH_PREFIX=pravaha/replay/run_id=scenario-baseline \
+  LAYER=gold DATASET=event_counts INGEST_DATE=2026-12-12 RUN_ID=cadence-retain-a
+```
+
+Workflow ids: `pravaha/compact/<run_id>`, `pravaha/retention/<run_id>`.
+See [ADR 0022](../architecture/adr/0022-cadence-compact-retention.md).

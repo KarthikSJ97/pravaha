@@ -22,6 +22,9 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 6:** DQ/metrics report `*.dq.json` next to each `spark-etl-run` manifest (`common/dq_report.py`).
 
-**Slice 7:** small-file inventory stub (`compact_inventory.py`, ADR 0016); no compact rewrite.
+**Slice 7:** small-file inventory stub (`compact_inventory.py`, ADR 0016).
+
+**Phase 5 slice 7:** bounded compact apply (`compact_apply.py`) and retention
+(`retain_delete.py`); Cadence `CompactWorkflow` / `RetentionWorkflow` (ADR 0022).
 
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md), [phase-4-exit-criteria.md](../../docs/operations/phase-4-exit-criteria.md), and [spark-etl.md](../../docs/operations/spark-etl.md).
