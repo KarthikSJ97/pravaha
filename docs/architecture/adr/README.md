@@ -24,6 +24,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0017](0017-cadence-in-compose.md) | Cadence in development Compose | Accepted |
 | [0018](0018-cadence-go-worker.md) | Cadence Go worker process | Accepted |
 | [0019](0019-cadence-replay-workflow.md) | Cadence replay / backfill workflow | Accepted |
+| [0020](0020-cadence-spark-etl-workflow.md) | Cadence Spark ETL workflow | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

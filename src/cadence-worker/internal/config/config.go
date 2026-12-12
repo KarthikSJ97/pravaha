@@ -28,6 +28,9 @@ type Config struct {
 	ReplayReplicationFactor int
 	ReplayKafkaClientID     string
 	ReplayKafkaRequiredAcks string
+
+	SparkSubmitURL string
+	SparkHDFSRoot  string
 }
 
 func Load() (Config, error) {
@@ -81,6 +84,8 @@ func Load() (Config, error) {
 		ReplayReplicationFactor: optionalInt("REPLAY_TOPIC_REPLICATION_FACTOR", 1),
 		ReplayKafkaClientID:     optionalString("REPLAY_KAFKA_CLIENT_ID", "cadence-worker"),
 		ReplayKafkaRequiredAcks: optionalString("REPLAY_KAFKA_REQUIRED_ACKS", "1"),
+		SparkSubmitURL:          optionalString("SPARK_SUBMIT_URL", "http://spark-dev:18089"),
+		SparkHDFSRoot:           optionalString("SPARK_HDFS_ROOT", "/hdfs"),
 	}, nil
 }
 

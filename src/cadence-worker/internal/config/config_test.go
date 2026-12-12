@@ -28,6 +28,9 @@ func TestLoadTestEnv(t *testing.T) {
 	if d.Host != "localhost" || d.Port != 17933 {
 		t.Fatalf("dial %+v", d)
 	}
+	if cfg.SparkSubmitURL != "http://spark-dev:18089" {
+		t.Fatalf("spark submit url %q", cfg.SparkSubmitURL)
+	}
 }
 
 func TestWorkerConfigOKWhenEnabled(t *testing.T) {

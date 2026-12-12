@@ -25,6 +25,27 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
 - Slice 1 is **infrastructure only** — no workers or workflow code.
 Slice 3 (snapshot) is independent of slice 4 (replay).
 
+## Slice 5 verification
+
+```bash
+go test -race -count=1 ./src/cadence-worker/internal/sparkwf/...
+PYTHONPATH=processing/spark python3 -m unittest common.test_submit_server -v
+make sync-env
+make dev-up-spark
+make dev-up-cadence
+curl -s http://localhost:18089/healthz
+make cadence-spark PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+make cadence-spark PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-b
+```
+
+Needs bronze on the lake prefix (Phase 4 replay path). First workflow completes
+`SparkETLWorkflow` with `idempotent_skip=false` (or true if that partition was
+already checkpointed). Second run (new Cadence `run_id`) must show
+`idempotent_skip=true` on both jobs. Repeating `RUN_ID=cadence-spark-a` is
+rejected (workflow id reuse). Cadence Web: domain `pravaha`, workflow id
+`pravaha/spark-etl/cadence-spark-a`.
+See [ADR 0020](../architecture/adr/0020-cadence-spark-etl-workflow.md).
+
 ## Slice 4 verification
 
 ```bash

@@ -63,3 +63,20 @@ make cadence-replay RUN_ID=cadence-slice4-1
 A completed run_id cannot be started again (workflow id reuse: allow duplicate
 only if last run failed). Use a new id for another replay. Optional
 `make dev-up-replay` consumes those topics.
+
+## Spark ETL workflow (slice 5)
+
+`SparkETLWorkflow` starts the existing Bronze→Silver then Silver→Gold jobs
+(`spark-submit` via the `spark-dev` gateway). Spark still owns ETL and the
+ADR 0015 checkpoint; Cadence only starts and watches. Workflow id
+`pravaha/spark-etl/<run_id>`.
+
+```bash
+make dev-up-spark
+make cadence-spark PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+```
+
+A second Cadence start with a **new** `run_id` on the same prefix/date should
+complete with `idempotent_skip=true`. Reusing the same Cadence `run_id` after
+success is rejected. Host gateway: http://localhost:18089/healthz
+(`SPARK_SUBMIT_HOST_PORT`). In-cluster the worker uses `http://spark-dev:18089`.

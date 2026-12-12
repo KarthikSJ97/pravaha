@@ -105,6 +105,7 @@ services:
       PRAVAHA_CADENCE_HOST: cadence
       PRAVAHA_CADENCE_PORT: "7933"
       PRAVAHA_REQUIRE_KAFKA: "false"
+      PRAVAHA_SPARK_SUBMIT_URL: http://spark-dev:18089
     depends_on:
       cadence:
         condition: service_healthy

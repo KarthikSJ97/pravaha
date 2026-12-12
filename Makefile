@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-replay cadence-spark dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -66,6 +66,14 @@ cadence-ping:
 cadence-replay:
 	bash $(DOCKER_DIR)/scripts/cadence-replay.sh
 
+# Usage: make cadence-spark INGEST_DATE=2026-12-12 [RUN_ID=cadence-spark-1] [PATH_PREFIX=pravaha]
+cadence-spark:
+	@test -n "$(INGEST_DATE)" || (echo "INGEST_DATE is required (YYYY-MM-DD)" >&2; exit 2)
+	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" \
+	INGEST_DATE="$(INGEST_DATE)" \
+	RUN_ID="$(or $(RUN_ID),cadence-spark-1)" \
+	bash $(DOCKER_DIR)/scripts/cadence-spark.sh
+
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh
 
@@ -122,7 +130,7 @@ spark-etl-print-paths:
 		-batch-id "$(or $(BATCH_ID),examplebatch)"
 
 spark-etl-checkpoint-unit:
-	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory -v
+	PYTHONPATH=processing/spark python3 -m unittest common.test_checkpoint common.test_dq_report common.test_compact_inventory common.test_submit_server -v
 
 spark-bronze-dry-run:
 	PATH_PREFIX="$(or $(PATH_PREFIX),pravaha)" bash $(DOCKER_DIR)/scripts/spark-bronze-dry-run.sh

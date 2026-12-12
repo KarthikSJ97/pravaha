@@ -1,6 +1,8 @@
 # Dev Spark local-mode profile (Phase 4 slice 2). Shares hdfs-data with osm-hdfs-sink.
 #   docker compose -f compose.yaml -f compose.spark.yaml --profile spark up -d spark-dev
 #   make spark-bronze-dry-run
+# Submit gateway (Phase 5 slice 5 / ADR 0020) is Compose-only; make spark-osm-* still
+# uses `compose run --entrypoint spark-submit`.
 
 services:
   spark-dev:
@@ -8,14 +10,24 @@ services:
     image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
     networks: [pravaha]
     user: "0:0"
+    ports:
+      - "${SPARK_SUBMIT_HOST_PORT:-18089}:18089"
     volumes:
       - hdfs-data:/hdfs
       - ../../processing/spark:/opt/pravaha/processing/spark:ro
     working_dir: /opt/pravaha
-    command: ["tail", "-f", "/dev/null"]
+    environment:
+      SPARK_SUBMIT_BIND: "0.0.0.0:18089"
+      SPARK_SUBMIT: /opt/spark/bin/spark-submit
+      SPARK_MASTER: local[2]
+    command: ["python3", "/opt/pravaha/processing/spark/common/submit_server.py"]
     healthcheck:
-      test: ["CMD-SHELL", "test -x /opt/spark/bin/spark-submit"]
-      interval: 30s
+      test:
+        [
+          "CMD-SHELL",
+          "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:18089/healthz', timeout=3)\"",
+        ]
+      interval: 10s
       timeout: 5s
-      retries: 3
-      start_period: 5s
+      retries: 6
+      start_period: 10s

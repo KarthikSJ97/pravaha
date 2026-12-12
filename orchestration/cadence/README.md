@@ -15,5 +15,7 @@ with skeleton `PingWorkflow`.
 
 **Slice 4:** `ReplayWorkflow` in `src/cadence-worker/internal/replaywf` (ADR 0019).
 
+**Slice 5:** `SparkETLWorkflow` in `src/cadence-worker/internal/sparkwf` (ADR 0020).
+
 See [phase-5-plan.md](../../docs/operations/phase-5-plan.md) and
 [cadence.md](../../docs/operations/cadence.md).

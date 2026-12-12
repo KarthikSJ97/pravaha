@@ -61,6 +61,7 @@ Endpoints (host):
 | OSM HDFS sink | http://localhost:18084/readyz (`PRAVAHA_OSM_HDFS_SINK_HOST_PORT`) |
 | Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`; `make dev-up-cadence`) |
 | Cadence worker | http://localhost:18087/readyz (`PRAVAHA_CADENCE_WORKER_HOST_PORT`) |
+| Spark submit gateway | http://localhost:18089/healthz (`SPARK_SUBMIT_HOST_PORT`; `make dev-up-spark`) |
 
 ### Persistent data
 
@@ -102,6 +103,8 @@ make lint    # requires golangci-lint
 - **Phase 2 slice 1** — normalized topic + `osm-normalizer` consumer skeleton ([phase-2-plan.md](phase-2-plan.md)).
 - **Phase 5 slice 1** — Cadence Compose profile ([phase-5-plan.md](phase-5-plan.md), [cadence.md](cadence.md)).
 - **Phase 5 slice 2** — Go worker on task list `pravaha-lifecycle` ([ADR 0018](../architecture/adr/0018-cadence-go-worker.md)).
+- **Phase 5 slice 4** — `ReplayWorkflow` ([ADR 0019](../architecture/adr/0019-cadence-replay-workflow.md)).
+- **Phase 5 slice 5** — `SparkETLWorkflow` ([ADR 0020](../architecture/adr/0020-cadence-spark-etl-workflow.md)).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and

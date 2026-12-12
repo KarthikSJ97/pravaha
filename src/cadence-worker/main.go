@@ -10,6 +10,7 @@ import (
 	workerconfig "github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/cworker"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/sparkwf"
 	"github.com/KarthikSJ97/pravaha/src/internal/cadence"
 	"github.com/KarthikSJ97/pravaha/src/internal/health"
 	"github.com/KarthikSJ97/pravaha/src/internal/httpserver"
@@ -65,7 +66,11 @@ func main() {
 			KafkaClientID:     cfg.ReplayKafkaClientID,
 			KafkaRequiredAcks: cfg.ReplayKafkaRequiredAcks,
 		}
-		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities), replayActs)
+		sparkActs := &sparkwf.Activities{
+			SubmitURL: cfg.SparkSubmitURL,
+			HDFSRoot:  cfg.SparkHDFSRoot,
+		}
+		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities), replayActs, sparkActs)
 		if err != nil {
 			_ = conn.Close()
 			log.Error("cadence worker create failed", "error", err)

@@ -102,3 +102,13 @@ make spark-osm-compact-inventory PATH_PREFIX=pravaha/replay/run_id=scenario-base
 
 Phase 4 sign-off: [phase-4-exit-criteria.md](phase-4-exit-criteria.md).
 Delivery: [phase-4-plan.md](phase-4-plan.md).
+
+## Cadence start (Phase 5 slice 5)
+
+Cadence submits the same `spark-submit` jobs; it does not replace Spark.
+
+```bash
+make cadence-spark PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+```
+
+See [cadence.md](cadence.md) and [ADR 0020](../architecture/adr/0020-cadence-spark-etl-workflow.md).
