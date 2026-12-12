@@ -37,12 +37,12 @@ type Manifest struct {
 
 // InputSpec references committed Bronze (or Silver) inputs — manifests and/or batch IDs.
 type InputSpec struct {
-	Layer                   string   `json:"layer"`
-	Source                  string   `json:"source"`
-	EnvelopeSchemaVersion   int      `json:"envelope_schema_version,omitempty"`
-	BatchIDs                []string `json:"batch_ids,omitempty"`
-	BronzeManifestPaths     []string `json:"bronze_manifest_paths,omitempty"`
-	HDFSPathPrefix          string   `json:"hdfs_path_prefix,omitempty"`
+	Layer                 string   `json:"layer"`
+	Source                string   `json:"source"`
+	EnvelopeSchemaVersion int      `json:"envelope_schema_version,omitempty"`
+	BatchIDs              []string `json:"batch_ids,omitempty"`
+	BronzeManifestPaths   []string `json:"bronze_manifest_paths,omitempty"`
+	HDFSPathPrefix        string   `json:"hdfs_path_prefix,omitempty"`
 }
 
 // OutputSpec is the target Silver or Gold location for this run.
@@ -104,4 +104,20 @@ func WriteFile(path string, m Manifest) error {
 		return err
 	}
 	return os.Rename(tmp, path)
+}
+
+// LoadFile reads and validates a spark-etl-run v1 manifest.
+func LoadFile(path string) (Manifest, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Manifest{}, err
+	}
+	var m Manifest
+	if err := json.Unmarshal(data, &m); err != nil {
+		return Manifest{}, fmt.Errorf("decode spark-etl-run: %w", err)
+	}
+	if err := m.Validate(); err != nil {
+		return Manifest{}, err
+	}
+	return m, nil
 }

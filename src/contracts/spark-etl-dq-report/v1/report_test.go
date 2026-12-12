@@ -62,4 +62,11 @@ func TestWriteFileRoundTrip(t *testing.T) {
 	if len(raw) == 0 {
 		t.Fatal("empty report")
 	}
+	got, err := LoadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Quality.Passed || got.Counts.InputRecords != 18 {
+		t.Fatalf("%+v", got)
+	}
 }

@@ -101,3 +101,19 @@ func WriteFile(path string, r Report) error {
 	}
 	return os.Rename(tmp, path)
 }
+
+// LoadFile reads and validates a spark-etl dq-report v1 document.
+func LoadFile(path string) (Report, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return Report{}, err
+	}
+	var r Report
+	if err := json.Unmarshal(data, &r); err != nil {
+		return Report{}, fmt.Errorf("decode spark-etl dq-report: %w", err)
+	}
+	if err := r.Validate(); err != nil {
+		return Report{}, err
+	}
+	return r, nil
+}

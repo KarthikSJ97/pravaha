@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/ping"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/reconcilwf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/sparkwf"
 	"go.uber.org/cadence/.gen/go/cadence/workflowserviceclient"
@@ -21,7 +22,7 @@ func Options(maxConcurrentActivities int) worker.Options {
 }
 
 // New builds a Cadence worker for domain/task list and registers workflows.
-func New(service workflowserviceclient.Interface, domain, taskList string, opts worker.Options, replayActs *replaywf.Activities, sparkActs *sparkwf.Activities) (worker.Worker, error) {
+func New(service workflowserviceclient.Interface, domain, taskList string, opts worker.Options, replayActs *replaywf.Activities, sparkActs *sparkwf.Activities, reconcileActs *reconcilwf.Activities) (worker.Worker, error) {
 	if service == nil {
 		return nil, fmt.Errorf("cadence service client is nil")
 	}
@@ -35,5 +36,6 @@ func New(service workflowserviceclient.Interface, domain, taskList string, opts 
 	ping.Register(w)
 	replaywf.Register(w, replayActs)
 	sparkwf.Register(w, sparkActs)
+	reconcilwf.Register(w, reconcileActs)
 	return w, nil
 }

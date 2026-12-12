@@ -80,3 +80,17 @@ A second Cadence start with a **new** `run_id` on the same prefix/date should
 complete with `idempotent_skip=true`. Reusing the same Cadence `run_id` after
 success is rejected. Host gateway: http://localhost:18089/healthz
 (`SPARK_SUBMIT_HOST_PORT`). In-cluster the worker uses `http://spark-dev:18089`.
+
+## Validation / reconciliation (slice 6)
+
+`ReconcileWorkflow` reads Spark DQ reports, Spark ETL manifests, and (for
+bronze→silver) sink batch manifests. It does not run Spark. Workflow id
+`pravaha/reconcile/<run_id>`.
+
+```bash
+make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+```
+
+Result `passed=true` when counts reconcile and DQ `quality.passed` is true.
+Reusing the same `run_id` after success is rejected. `cadence-worker` mounts
+`hdfs-data` read-only.

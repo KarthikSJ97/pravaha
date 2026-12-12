@@ -9,6 +9,7 @@ import (
 
 	workerconfig "github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/cworker"
+	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/reconcilwf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/replaywf"
 	"github.com/KarthikSJ97/pravaha/src/cadence-worker/internal/sparkwf"
 	"github.com/KarthikSJ97/pravaha/src/internal/cadence"
@@ -70,7 +71,8 @@ func main() {
 			SubmitURL: cfg.SparkSubmitURL,
 			HDFSRoot:  cfg.SparkHDFSRoot,
 		}
-		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities), replayActs, sparkActs)
+		reconcileActs := &reconcilwf.Activities{HDFSRoot: cfg.SparkHDFSRoot}
+		w, err = cworker.New(conn.Service, cfg.Domain, cfg.TaskList, cworker.Options(cfg.MaxConcurrentActivities), replayActs, sparkActs, reconcileActs)
 		if err != nil {
 			_ = conn.Close()
 			log.Error("cadence worker create failed", "error", err)

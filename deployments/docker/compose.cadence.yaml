@@ -97,6 +97,7 @@ services:
     env_file: .env
     volumes:
       - ../../benchmarks/datasets:/datasets:ro
+      - hdfs-data:/hdfs:ro
     ports:
       - "${PRAVAHA_CADENCE_WORKER_HOST_PORT:-18087}:8080"
     environment:

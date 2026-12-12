@@ -112,3 +112,12 @@ make cadence-spark PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DA
 ```
 
 See [cadence.md](cadence.md) and [ADR 0020](../architecture/adr/0020-cadence-spark-etl-workflow.md).
+
+Cadence can also **reconcile** those artifacts (DQ + sink/ETL manifests) without
+re-running Spark:
+
+```bash
+make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+```
+
+See [ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md).

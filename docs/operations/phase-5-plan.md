@@ -25,6 +25,22 @@ Goal: orchestrate long-running data lifecycle jobs with Cadence
 - Slice 1 is **infrastructure only** — no workers or workflow code.
 Slice 3 (snapshot) is independent of slice 4 (replay).
 
+## Slice 6 verification
+
+```bash
+go test -race -count=1 ./src/cadence-worker/internal/reconcilwf/...
+make dev-up-cadence
+make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+make cadence-reconcile PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=cadence-spark-a
+```
+
+Needs Spark DQ + ETL manifests from slice 5 (or `make spark-osm-*`) and sink
+batch manifests for the Bronze `batch_ids`. First run completes
+`ReconcileWorkflow` with `passed=true`. Second start rejected (same workflow
+id). Cadence Web: domain `pravaha`, workflow id
+`pravaha/reconcile/cadence-spark-a`.
+See [ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md).
+
 ## Slice 5 verification
 
 ```bash

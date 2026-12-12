@@ -33,7 +33,8 @@ optionally verifies TCP connectivity to configured brokers.
 
 - Optional `compose.cadence.yaml` + `make dev-up-cadence` — Postgres, Cadence server,
   Cadence Web, domain `pravaha` (ADR 0017), and `cadence-worker` (ADR 0018).
-  Not on the default `dev-up` path.
+  Not on the default `dev-up` path. Slice 6 mounts `hdfs-data` read-only on the
+  worker for `ReconcileWorkflow` (ADR 0021).
 
 **Not included yet:** WebHDFS sink mode, snapshot Cadence workflow, Hive, Presto
 (later phases per `PROJECT_CONTEXT.md`).
