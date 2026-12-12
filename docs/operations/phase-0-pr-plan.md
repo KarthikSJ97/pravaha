@@ -26,3 +26,9 @@ The platform skeleton is stateless. It does not advance ingestion checkpoints.
   lifetime—only startup ordering.
 
 No Kafka offsets or source cursors are written in Phase 0.
+
+## After Phase 0
+
+Mark Phase 0 **Complete** and set Phase 1 to **Next** in the project status table
+at the repository [`README.md`](../../README.md) (update that table at the end of
+every phase).

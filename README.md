@@ -5,7 +5,26 @@
 Distributed event ingestion and data processing platform. The canonical
 specification is [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md).
 
-## Repository layout (Phase 0)
+## Project status
+
+Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
+(**README is the living progress indicator**).
+
+| Phase | Focus | Status |
+|------:|-------|--------|
+| 0 | Repository and engineering foundation | **Complete** |
+| 1 | OSM ingestion foundation | **Next** |
+| 2 | Normalization and durable HDFS landing | Planned |
+| 3 | Genuine-data replay and throughput benchmarks | Planned |
+| 4 | Distributed processing with Spark | Planned |
+| 5 | Cadence orchestration | Planned |
+| 6 | Query layer | Planned |
+| 7 | GitHub source onboarding | Planned |
+| 8 | Optional AI query interface | Out of scope (initial delivery) |
+
+**Current work:** Phase 1 — OSM snapshot/replication → Kafka.
+
+## Repository layout
 
 ```text
 pravaha/
@@ -18,13 +37,7 @@ pravaha/
   PROJECT_CONTEXT.md
 ```
 
-## Phase 0 (current)
-
-Engineering foundation: monorepo layout, ADRs, Go platform skeleton (health,
-readiness, metrics, structured logging), event envelope v1 proposal, Docker
-Compose dev + distributed-test Kafka profiles, and CI.
-
-Quick start:
+## Quick start (Phase 0 stack)
 
 ```bash
 make test
@@ -32,7 +45,7 @@ make dev-up
 curl -s http://localhost:18080/readyz
 ```
 
-Run the service on the host without Docker:
+Run the platform service on the host without Docker:
 
 ```bash
 go run ./src
