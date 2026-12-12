@@ -105,3 +105,20 @@ curl -s http://localhost:18085/metrics | grep -E 'ingestion_mode="replay"'
 In Prometheus (http://localhost:9090), confirm `pravaha_osm_normalizer_events_published_total`
 has both `ingestion_mode="live"` and `ingestion_mode="replay"` series when live and replay
 workers have processed data. See [benchmarking.md](benchmarking.md) for PromQL examples.
+
+## Slice 5 verification
+
+```bash
+go test -race -count=1 ./src/contracts/benchmark-report/v1/... ./src/internal/promtext/...
+BENCHMARK_SKIP_RUN=true make benchmark-replay-dry-run
+```
+
+With the dev stack and replay workers up (after a successful `make replay-chain-smoke`):
+
+```bash
+make benchmark-replay-dry-run RUN_ID=dev-smoke-1
+ls -la benchmarks/runs/dev-smoke-1.manifest.json benchmarks/reports/
+```
+
+Expect `reconciliation.pipeline_complete: true` in the report when runner, normalizer-replay,
+and hdfs-sink-replay have counters greater than zero. Template: `benchmarks/templates/replay-benchmark-report.v1.example.json`.

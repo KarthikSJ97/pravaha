@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "run_id": "dev-smoke-1",
+  "mode": "replay",
+  "created_at": "2026-12-12T10:26:30.096386Z",
+  "dataset_ref": "benchmarks/datasets/osm/dev-smoke-1/manifest.json",
+  "raw_topic": "pravaha.replay.dev-smoke-1.osm.raw.replication",
+  "normalized_topic": "pravaha.replay.dev-smoke-1.osm.normalized.events",
+  "hdfs_root_prefix": "pravaha/replay/run_id=dev-smoke-1"
+}

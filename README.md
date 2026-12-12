@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 3 slice 5 — benchmark scripts and report template (`docs/operations/phase-3-plan.md`).
+**Current work:** Phase 3 slice 6 — benchmark scenarios and exit criteria (`docs/operations/phase-3-plan.md`).
 
 ## Repository layout
 

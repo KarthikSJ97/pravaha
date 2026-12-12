@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -72,3 +72,13 @@ replay-smoke:
 
 replay-chain-smoke:
 	bash $(DOCKER_DIR)/scripts/replay-chain-smoke.sh
+
+# Usage: make benchmark-replay-dry-run [RUN_ID=dev-smoke-1] [BENCHMARK_SKIP_RUN=true]
+benchmark-replay-dry-run:
+	bash benchmarks/scripts/replay-dry-run.sh
+
+# Collect report only (stack must be up): make benchmark-replay-report RUN_ID=dev-smoke-1 REPORT_OUT=benchmarks/reports/foo.json
+benchmark-replay-report:
+	@test -n "$(RUN_ID)" || (echo "RUN_ID is required" >&2; exit 2)
+	@test -n "$(REPORT_OUT)" || (echo "REPORT_OUT is required" >&2; exit 2)
+	$(GO) run ./src/tools/benchmark-replay-report -run-id "$(RUN_ID)" -report-out "$(REPORT_OUT)"

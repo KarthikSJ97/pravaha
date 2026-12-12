@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12T10:26:30.467331Z",
+  "run": {
+    "run_id": "dev-smoke-1",
+    "mode": "replay",
+    "run_manifest_path": "benchmarks/runs/dev-smoke-1.manifest.json",
+    "raw_topic": "pravaha.replay.dev-smoke-1.osm.raw.replication",
+    "normalized_topic": "pravaha.replay.dev-smoke-1.osm.normalized.events",
+    "hdfs_root_prefix": "pravaha/replay/run_id=dev-smoke-1"
+  },
+  "dataset": {
+    "ref": "benchmarks/datasets/osm/dev-smoke-1/manifest.json",
+    "unit_count": 1
+  },
+  "metrics": {
+    "runner_messages_published": 1,
+    "runner_publish_errors": 0,
+    "normalizer_raw_messages": 1,
+    "normalizer_events_published": 3,
+    "normalizer_parse_errors": 0,
+    "normalizer_quarantine": 0,
+    "hdfs_batches_committed": 1,
+    "hdfs_records_committed": 1,
+    "hdfs_land_errors": 0,
+    "hdfs_quarantine": 0
+  },
+  "reconciliation": {
+    "dataset_units": 1,
+    "runner_published": 1,
+    "hdfs_records_committed": 1,
+    "pipeline_complete": true,
+    "notes": "Replay topic may include units from earlier runs; compare dataset_units to runner delta, not normalizer raw_messages total."
+  },
+  "environment": {
+    "normalizer_metrics_url": "http://127.0.0.1:18093/metrics",
+    "runner_metrics_url": "http://127.0.0.1:18085/metrics",
+    "sink_metrics_url": "http://127.0.0.1:18086/metrics"
+  }
+}

@@ -85,4 +85,16 @@ sum by (replay_run_id) (rate(pravaha_replay_runner_messages_published_total[5m])
 
 In Grafana (http://localhost:13000), use the same expressions on the Prometheus datasource.
 
-Slice 5+ adds benchmark report artifacts under `benchmarks/`.
+## Benchmark reports (slice 5)
+
+`make benchmark-replay-dry-run` runs the replay chain (unless `BENCHMARK_SKIP_RUN=true`), writes
+`benchmarks/runs/<run_id>.manifest.json`, and collects replay-scoped metrics into
+`benchmarks/reports/<run_id>-<timestamp>.json`.
+
+Report-only:
+
+```bash
+make benchmark-replay-report RUN_ID=dev-smoke-1 REPORT_OUT=benchmarks/reports/dev-smoke-1.json
+```
+
+Slice 6 adds baseline / burst / recovery scenarios and Phase 3 exit criteria.
