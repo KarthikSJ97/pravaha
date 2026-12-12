@@ -31,7 +31,9 @@ Live ingestion uses `pravaha.osm.*` topics and production checkpoint/HDFS paths
 
 - Operators choose an explicit `run_id` per benchmark; collisions overwrite only that
   namespace.
-- Services need replay-mode configuration in later slices; slice 1 is naming + contracts only.
+- **Slice 3:** `PRAVAHA_INGESTION_MODE` + `PRAVAHA_REPLAY_RUN_ID` via `src/internal/replay/profile.go`;
+  normalizer and HDFS sink override topics, groups, checkpoints, quarantine paths, and HDFS prefix.
+  Dev replay workers: compose profile `replay` in `deployments/docker/compose.yaml` (`make dev-up-replay`).
 
 ## Revisit when
 

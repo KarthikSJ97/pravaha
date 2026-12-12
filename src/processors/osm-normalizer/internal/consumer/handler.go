@@ -71,6 +71,10 @@ func (h *Handler) Process(ctx context.Context, msg kafka.Message) error {
 		if err != nil {
 			return h.quarantineRaw(msg, seq, "envelope_build_failed", err)
 		}
+		if h.cfg.ReplayRunID != "" {
+			id := h.cfg.ReplayRunID
+			env.ReplayRunID = &id
+		}
 		if err := h.pub.Publish(ctx, env); err != nil {
 			h.met.IncCounter(h.cfg.MetricPublishErrorsTotal)
 			return err

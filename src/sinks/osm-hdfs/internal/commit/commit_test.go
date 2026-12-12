@@ -40,7 +40,7 @@ func TestFinalizeLinksOffsetsToPaths(t *testing.T) {
 	if _, err := os.Stat(dataAbs); err != nil {
 		t.Fatal(err)
 	}
-	manifestAbs := filepath.Join(root, filepath.FromSlash(manifest.RelativePath(res.Manifest.BatchID)))
+	manifestAbs := filepath.Join(root, filepath.FromSlash(manifest.RelativePath("", res.Manifest.BatchID)))
 	onDisk, err := manifest.ReadFile(manifestAbs)
 	if err != nil {
 		t.Fatal(err)
@@ -77,7 +77,7 @@ func TestFinalizeRecoversAfterDataWithoutManifest(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	manifestAbs := filepath.Join(root, filepath.FromSlash(manifest.RelativePath(res1.Manifest.BatchID)))
+	manifestAbs := filepath.Join(root, filepath.FromSlash(manifest.RelativePath("", res1.Manifest.BatchID)))
 	if err := os.Remove(manifestAbs); err != nil {
 		t.Fatal(err)
 	}

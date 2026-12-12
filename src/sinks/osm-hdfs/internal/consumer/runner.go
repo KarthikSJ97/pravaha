@@ -55,6 +55,7 @@ func (r *Runner) Run(ctx context.Context) {
 	}
 	finalizer := commit.Finalizer{
 		Topic:          r.cfg.NormalizedTopic,
+		PathPrefix:     r.cfg.HDFSPathPrefix,
 		Lander:         lander,
 		Checkpoint:     store,
 		CheckpointPath: r.cfg.CheckpointPath,
@@ -79,9 +80,12 @@ func (r *Runner) Run(ctx context.Context) {
 	}()
 
 	r.log.Info("hdfs sink consumer started",
+		"ingestion_mode", r.cfg.IngestionMode,
+		"replay_run_id", r.cfg.ReplayRunID,
 		"topic", r.cfg.NormalizedTopic,
 		"group", r.cfg.ConsumerGroup,
 		"hdfs_root", lander.Root(),
+		"hdfs_path_prefix", r.cfg.HDFSPathPrefix,
 		"checkpoint_path", r.cfg.CheckpointPath,
 		"batch_max_records", r.cfg.BatchMaxRecords,
 		"batch_max_bytes", r.cfg.BatchMaxBytes,

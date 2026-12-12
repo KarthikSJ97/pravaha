@@ -142,6 +142,65 @@ services:
       retries: 6
       start_period: 5s
 
+  # Phase 3 replay pipeline — start with: make dev-up-replay (compose profile `replay`)
+  osm-normalizer-replay:
+    profiles: [replay]
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.osm-normalizer
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - osm-checkpoint:/var/lib/pravaha
+    ports:
+      - "${PRAVAHA_OSM_NORMALIZER_REPLAY_HOST_PORT:-18093}:8080"
+    environment:
+      PRAVAHA_INGESTION_MODE: replay
+      PRAVAHA_REPLAY_RUN_ID: ${PRAVAHA_REPLAY_RUN_ID}
+      PRAVAHA_SERVICE_NAME: osm-normalizer-replay
+      PRAVAHA_HTTP_ADDR: :8080
+      PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED: ${PRAVAHA_OSM_NORMALIZER_REPLAY_WORKER_ENABLED:-true}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  osm-hdfs-sink-replay:
+    profiles: [replay]
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.osm-hdfs-sink
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - hdfs-data:/hdfs
+    ports:
+      - "${PRAVAHA_OSM_HDFS_SINK_REPLAY_HOST_PORT:-18086}:8080"
+    environment:
+      PRAVAHA_INGESTION_MODE: replay
+      PRAVAHA_REPLAY_RUN_ID: ${PRAVAHA_REPLAY_RUN_ID}
+      PRAVAHA_SERVICE_NAME: osm-hdfs-sink-replay
+      PRAVAHA_HTTP_ADDR: :8080
+      PRAVAHA_OSM_HDFS_SINK_WORKER_ENABLED: ${PRAVAHA_OSM_HDFS_SINK_REPLAY_WORKER_ENABLED:-true}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
   replay-runner:
     build:
       context: ../..
@@ -155,6 +214,8 @@ services:
     environment:
       PRAVAHA_SERVICE_NAME: ${PRAVAHA_REPLAY_RUNNER_SERVICE_NAME}
       PRAVAHA_HTTP_ADDR: ${PRAVAHA_REPLAY_RUNNER_HTTP_ADDR}
+      # Shell export or .env overrides env_file for one-shot smoke (make replay-smoke).
+      PRAVAHA_REPLAY_RUNNER_WORKER_ENABLED: ${PRAVAHA_REPLAY_RUNNER_WORKER_ENABLED:-false}
     depends_on:
       kafka:
         condition: service_healthy

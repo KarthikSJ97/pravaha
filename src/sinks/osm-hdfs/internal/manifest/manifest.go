@@ -35,16 +35,25 @@ func BatchID(topic string, r offsets.Range) string {
 	return hex.EncodeToString(sum[:8])
 }
 
-func DataPath(ingestDate, batchID string) string {
-	return fmt.Sprintf("pravaha/normalized/osm/ingest_date=%s/batch-%s.ndjson",
-		ingestDate, batchID)
+func lakeRoot(pathPrefix string) string {
+	if strings.TrimSpace(pathPrefix) == "" {
+		return "pravaha"
+	}
+	return strings.Trim(strings.TrimSpace(pathPrefix), "/")
 }
 
-func RelativePath(batchID string) string {
-	return fmt.Sprintf("pravaha/metadata/manifests/normalized/osm/%s.manifest.json", batchID)
+func DataPath(pathPrefix, ingestDate, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/normalized/osm/ingest_date=%s/batch-%s.ndjson",
+		root, ingestDate, batchID)
 }
 
-func New(topic string, r offsets.Range, ingestDate string, envelopeSchemaVersion int, recordCount int, data []byte, committedAt time.Time) (Batch, error) {
+func RelativePath(pathPrefix, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/normalized/osm/%s.manifest.json", root, batchID)
+}
+
+func New(topic string, r offsets.Range, ingestDate string, envelopeSchemaVersion int, recordCount int, data []byte, committedAt time.Time, pathPrefix string) (Batch, error) {
 	if recordCount < 1 || len(data) == 0 {
 		return Batch{}, fmt.Errorf("empty batch payload")
 	}
@@ -57,7 +66,7 @@ func New(topic string, r offsets.Range, ingestDate string, envelopeSchemaVersion
 		CommittedAt:           committedAt.UTC(),
 		EnvelopeSchemaVersion: envelopeSchemaVersion,
 		RecordCount:           recordCount,
-		DataPath:              DataPath(ingestDate, id),
+		DataPath:              DataPath(pathPrefix, ingestDate, id),
 		DataBytes:             len(data),
 		DataSHA256Hex:         hex.EncodeToString(sum[:]),
 		OffsetRanges:          []offsets.Range{r},

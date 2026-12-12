@@ -10,6 +10,7 @@ import (
 func SetTestEnv(t *testing.T) {
 	t.Helper()
 	config.SetTestEnv(t)
+	t.Setenv("PRAVAHA_INGESTION_MODE", "live")
 	t.Setenv("PRAVAHA_OSM_HDFS_SINK_NORMALIZED_TOPIC", kafkatopics.OSMNormalizedEvents)
 	t.Setenv("PRAVAHA_OSM_HDFS_SINK_CONSUMER_GROUP", "pravaha-osm-hdfs-sink-test")
 	t.Setenv("PRAVAHA_OSM_HDFS_SINK_WORKER_ENABLED", "false")

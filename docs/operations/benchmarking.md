@@ -30,4 +30,24 @@ and publishes units to `pravaha.replay.<run_id>.osm.raw.replication` at
 
 Default dev dataset: `benchmarks/datasets/osm/dev-smoke-1/`.
 
-Later slices add replay-mode env for normalizer/sink and benchmark reports.
+## Replay profile (slice 3)
+
+| Env | Live (default) | Replay workers |
+|-----|----------------|----------------|
+| `PRAVAHA_INGESTION_MODE` | `live` | `replay` (compose profile `replay`) |
+| `PRAVAHA_REPLAY_RUN_ID` | optional | required; matches dataset + runner |
+| Kafka topics | `pravaha.osm.*` | `pravaha.replay.<run_id>.osm.*` |
+| Consumer groups | `pravaha-osm-*` | `…-replay-<run_id>` |
+| HDFS prefix | `pravaha/normalized/…` | `pravaha/replay/run_id=<run_id>/…` |
+
+Start replay normalizer + HDFS sink alongside the dev stack:
+
+```bash
+make dev-up-replay
+```
+
+Hosts: normalizer replay **18093**, sink replay **18086** (override via `.env`).
+
+Normalized events include `replay_run_id` in the envelope when the normalizer runs in replay mode.
+
+Slice 5+ adds benchmark report artifacts; slice 4 adds ingestion-mode metric labels.

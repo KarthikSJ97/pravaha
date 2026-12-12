@@ -30,7 +30,11 @@ type Config struct {
 	MetricConsumeErrorsTotal      string
 	MetricCheckpointSkipTotal     string
 	MetricCheckpointErrorsTotal string
-	MetricQuarantineTotal       string
+	MetricQuarantineTotal string
+
+	IngestionMode  string
+	ReplayRunID    string
+	HDFSPathPrefix string
 }
 
 func Load() (Config, error) {
@@ -104,7 +108,7 @@ func Load() (Config, error) {
 		return Config{}, err
 	}
 
-	return Config{
+	cfg := Config{
 		Common:                   common,
 		NormalizedTopic:          topic,
 		ConsumerGroup:            group,
@@ -124,7 +128,11 @@ func Load() (Config, error) {
 		MetricCheckpointSkipTotal:   metricCkptSkip,
 		MetricCheckpointErrorsTotal: metricCkptErr,
 		MetricQuarantineTotal:       metricQuarantine,
-	}, nil
+	}
+	if err := applyIngestionProfile(&cfg); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
 }
 
 func (c Config) WorkerConfigOK() error {

@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"strings"
 	"time"
 
 	runnerconfig "github.com/KarthikSJ97/pravaha/src/replay-runner/internal/config"
 	dataset "github.com/KarthikSJ97/pravaha/src/contracts/replay-dataset/v1"
+	"github.com/KarthikSJ97/pravaha/src/internal/kafkaadmin"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -62,42 +62,5 @@ func (k *Kafka) Close() error {
 }
 
 func EnsureTopic(brokers []string, topic string, partitions, replicationFactor int) error {
-	if len(brokers) == 0 {
-		return fmt.Errorf("brokers required")
-	}
-	conn, err := kafka.Dial("tcp", brokers[0])
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-	controller, err := conn.Controller()
-	if err != nil {
-		return err
-	}
-	addr := strings.TrimSpace(controller.Host)
-	if addr == "" {
-		addr = brokers[0]
-	}
-	ctrlConn, err := kafka.Dial("tcp", fmt.Sprintf("%s:%d", addr, controller.Port))
-	if err != nil {
-		return err
-	}
-	defer ctrlConn.Close()
-	err = ctrlConn.CreateTopics(kafka.TopicConfig{
-		Topic:             topic,
-		NumPartitions:     partitions,
-		ReplicationFactor: replicationFactor,
-	})
-	if err != nil && !topicExistsErr(err) {
-		return err
-	}
-	return nil
-}
-
-func topicExistsErr(err error) bool {
-	if err == nil {
-		return false
-	}
-	msg := strings.ToLower(err.Error())
-	return strings.Contains(msg, "already exists") || strings.Contains(msg, "topic_exists")
+	return kafkaadmin.EnsureTopic(brokers, topic, partitions, replicationFactor)
 }

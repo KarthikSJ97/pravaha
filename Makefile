@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -41,6 +41,9 @@ dev-up:
 dev-up-hdfs:
 	bash $(DOCKER_DIR)/scripts/up-hdfs.sh
 
+dev-up-replay:
+	bash $(DOCKER_DIR)/scripts/up-replay.sh
+
 dev-down:
 	bash $(DOCKER_DIR)/scripts/down.sh
 
@@ -66,3 +69,6 @@ replay-print-topics:
 
 replay-smoke:
 	bash $(DOCKER_DIR)/scripts/replay-smoke.sh
+
+replay-chain-smoke:
+	bash $(DOCKER_DIR)/scripts/replay-chain-smoke.sh

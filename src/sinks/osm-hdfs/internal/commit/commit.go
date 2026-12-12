@@ -16,10 +16,11 @@ import (
 
 // Finalizer lands NDJSON and manifest for one contiguous single-partition batch.
 type Finalizer struct {
-	Topic           string
-	Lander          *land.Filesystem
-	Checkpoint      *sinkcheckpoint.Store
-	CheckpointPath  string
+	Topic          string
+	PathPrefix     string
+	Lander         *land.Filesystem
+	Checkpoint     *sinkcheckpoint.Store
+	CheckpointPath string
 }
 
 type Result struct {
@@ -46,12 +47,12 @@ func (f *Finalizer) Finalize(msgs []kafka.Message, data []byte, recordCount int)
 	ingestDate := manifest.IngestDate(times, time.Now().UTC())
 
 	when := time.Now().UTC()
-	m, err := manifest.New(f.Topic, rng, ingestDate, envelope.SchemaVersion, recordCount, data, when)
+	m, err := manifest.New(f.Topic, rng, ingestDate, envelope.SchemaVersion, recordCount, data, when, f.PathPrefix)
 	if err != nil {
 		return Result{}, err
 	}
 
-	manifestAbs := filepath.Join(f.Lander.Root(), filepath.FromSlash(manifest.RelativePath(m.BatchID)))
+	manifestAbs := filepath.Join(f.Lander.Root(), filepath.FromSlash(manifest.RelativePath(f.PathPrefix, m.BatchID)))
 	dataAbs := filepath.Join(f.Lander.Root(), filepath.FromSlash(m.DataPath))
 
 	if existing, err := manifest.ReadFile(manifestAbs); err == nil {

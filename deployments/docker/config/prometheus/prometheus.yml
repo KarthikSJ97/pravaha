@@ -23,3 +23,11 @@ scrape_configs:
     static_configs:
       - targets: ["replay-runner:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-osm-normalizer-replay
+    static_configs:
+      - targets: ["osm-normalizer-replay:8080"]
+    metrics_path: /metrics
+  - job_name: pravaha-osm-hdfs-sink-replay
+    static_configs:
+      - targets: ["osm-hdfs-sink-replay:8080"]
+    metrics_path: /metrics

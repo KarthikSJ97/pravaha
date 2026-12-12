@@ -59,3 +59,35 @@ docker compose -f deployments/docker/compose.yaml exec kafka \
 Or `make replay-smoke` (sets worker enabled for the container recreate).
 
 Dataset sample: `benchmarks/datasets/osm/dev-smoke-1/`.
+
+## Slice 3 verification
+
+```bash
+make sync-env
+go test -race -count=1 ./src/processors/osm-normalizer/internal/config/... \
+  ./src/sinks/osm-hdfs/internal/config/... ./src/internal/replay/...
+```
+
+Replay workers use `PRAVAHA_INGESTION_MODE=replay` (compose profile `replay`, not on live services).
+Set `PRAVAHA_REPLAY_RUN_ID=dev-smoke-1` and matching dataset path in `.env`.
+
+```bash
+make dev-up-replay
+make replay-chain-smoke
+```
+
+Or step by step: `make replay-smoke` after `dev-up-replay` (do not paste markdown comment lines into zsh).
+
+Confirm isolation:
+
+```bash
+make replay-print-topics RUN_ID=dev-smoke-1
+docker compose -f deployments/docker/compose.yaml exec kafka \
+  /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list | grep replay
+curl -s http://localhost:18093/metrics | grep pravaha_osm_normalizer_events_published
+curl -s http://localhost:18086/metrics | grep pravaha_osm_hdfs_sink_batches_committed
+docker compose -f deployments/docker/compose.yaml exec osm-hdfs-sink-replay \
+  ls -la /hdfs/pravaha/replay/run_id=dev-smoke-1/ 2>/dev/null || true
+```
+
+Live `osm-normalizer` / `osm-hdfs-sink` must keep consuming `pravaha.osm.*` with unchanged checkpoint paths under `/var/lib/pravaha` and `/hdfs/pravaha/` (no `replay/` segment).

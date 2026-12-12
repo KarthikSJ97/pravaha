@@ -14,11 +14,6 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/replay-runner/internal/publish"
 )
 
-type unitPublisher interface {
-	PublishUnit(ctx context.Context, unit dataset.Unit, payload []byte) error
-	Close() error
-}
-
 type Runner struct {
 	cfg runnerconfig.Config
 	log *slog.Logger
