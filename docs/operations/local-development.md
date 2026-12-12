@@ -1,4 +1,4 @@
-# Local development (Phase 0)
+# Local development
 
 ## Prerequisites
 
@@ -39,7 +39,7 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up      # build + start kafka, platform, prometheus, grafana
+make dev-up      # kafka, topic init, kafbat-ui, platform, prometheus, grafana
 make dev-status
 make dev-down
 ```
@@ -52,6 +52,7 @@ Endpoints (host):
 | Prometheus | http://localhost:9090 |
 | Grafana    | http://localhost:13000 (admin / see `.env`) |
 | Kafka      | `localhost:9092` |
+| Kafbat UI  | http://localhost:18081 (override with `KAFKA_UI_HOST_PORT`) |
 
 ### Persistent data
 
@@ -76,8 +77,9 @@ make lint    # requires golangci-lint
 
 ## Phase map
 
-Phase 0 stops at the platform skeleton and infrastructure prep. OSM connectors
-begin in Phase 1; do not expect ingestion topics or checkpoints yet.
+- **Phase 0** — platform skeleton, observability, CI (complete).
+- **Phase 1 slice 1** — raw OSM Kafka topics + Kafbat UI (see [phase-1-plan.md](phase-1-plan.md)).
+- **Phase 1 slice 2+** — OSM connector, checkpoints, produce path (not started until slice 2).
 
-See [deployment.md](deployment.md) for the distributed-test profile and
-[phase-0-pr-plan.md](phase-0-pr-plan.md) for the recommended PR breakdown.
+See [deployment.md](deployment.md) for the distributed-test profile,
+[phase-0-pr-plan.md](phase-0-pr-plan.md), and [phase-1-plan.md](phase-1-plan.md).

@@ -8,6 +8,9 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0001](0001-repository-layout.md) | Monorepo layout and module boundaries | Accepted |
 | [0002](0002-docker-compose-topology.md) | Docker Compose dev and distributed-test profiles | Accepted |
 | [0003](0003-event-serialization.md) | Event serialization and schema compatibility (initial) | Accepted |
+| [0004](0004-kafka-topic-naming.md) | Kafka topic naming and partitioning (OSM raw) | Accepted |
+| [0005](0005-dev-kafka-ui.md) | Development Kafka UI (Kafbat) | Accepted |
+| [0006](0006-osm-bootstrap-alignment.md) | OSM snapshot/replication alignment (initial) | Accepted |
 
-Additional ADRs from `PROJECT_CONTEXT.md` §17 are added when their implementing
-phase begins (Kafka topic layout, checkpoint stores, HDFS commit protocol, etc.).
+Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
+protocol, etc.) land in their implementing slices.

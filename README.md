@@ -13,7 +13,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | Phase | Focus | Status |
 |------:|-------|--------|
 | 0 | Repository and engineering foundation | **Complete** |
-| 1 | OSM ingestion foundation | **Next** |
+| 1 | OSM ingestion foundation | **In progress** |
 | 2 | Normalization and durable HDFS landing | Planned |
 | 3 | Genuine-data replay and throughput benchmarks | Planned |
 | 4 | Distributed processing with Spark | Planned |
@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 1 — OSM snapshot/replication → Kafka.
+**Current work:** Phase 1 — slice 1 (raw topics + Kafbat UI) done in tree; slice 2+ connector next.
 
 ## Repository layout
 
@@ -56,6 +56,7 @@ Documentation:
 - [Architecture overview](docs/architecture/overview.md)
 - [Local development](docs/operations/local-development.md)
 - [Phase 0 PR plan](docs/operations/phase-0-pr-plan.md)
+- [Phase 1 plan](docs/operations/phase-1-plan.md)
 
 ## License
 
