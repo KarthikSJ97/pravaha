@@ -21,7 +21,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | **Done** — [ADR 0030](../architecture/adr/0030-github-hdfs-landing.md); `make build-github-hdfs-sink` |
 | **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | **Done** — [ADR 0031](../architecture/adr/0031-github-replay-benchmark.md); `make benchmark-github-replay-dry-run` |
 | **9** | Grafana/dashboards: **source** label on ingest metrics; concurrent OSM+GitHub dev smoke | **Done** — [ADR 0032](../architecture/adr/0032-ingestion-source-metrics.md); `make dev-smoke-dual-source` |
-| **10** | Phase 7 exit + README **Complete** | [phase-7-exit-criteria.md](phase-7-exit-criteria.md) |
+| **10** | Phase 7 exit + README **Complete** | **Done** — [phase-7-exit-criteria.md](phase-7-exit-criteria.md) |
 
 ## Scope notes
 
@@ -151,9 +151,18 @@ make dev-smoke-dual-source
 Grafana: http://localhost:13000 → folder **Pravaha** → **Pravaha ingestion by source**.
 See [observability-ingestion.md](observability-ingestion.md).
 
+## Slice 10 verification
+
+```bash
+make test
+make dev-smoke-dual-source
+```
+
+Confirm [phase-7-exit-criteria.md](phase-7-exit-criteria.md) sign-off; README Phase 7 row is **Complete**.
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 10** — Phase 7 exit criteria + README **Complete**.
+Phase 7 delivery complete. Optional: [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) Phase 8 (AI query interface).
