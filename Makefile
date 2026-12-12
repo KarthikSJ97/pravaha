@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence dev-up-query query-show-catalogs query-register-gold-event-counts query-gold-event-counts query-register-silver-normalized-events query-silver-partitions query-silver-normalized-events cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-snapshot cadence-replay cadence-spark cadence-reconcile cadence-compact cadence-retention cadence-resume-probe dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory spark-osm-compact-apply spark-osm-retain
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence dev-up-query query-show-catalogs query-register-gold-event-counts query-gold-event-counts query-register-silver-normalized-events query-silver-partitions query-silver-normalized-events query-examples query-explain-examples cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-snapshot cadence-replay cadence-spark cadence-reconcile cadence-compact cadence-retention cadence-resume-probe dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory spark-osm-compact-apply spark-osm-retain
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -81,6 +81,16 @@ query-silver-partitions:
 query-silver-normalized-events:
 	INGEST_DATE="$(INGEST_DATE)" \
 	bash $(DOCKER_DIR)/scripts/query-silver-normalized-events.sh
+
+# Usage: make query-examples [INGEST_DATE=2026-12-12]
+query-examples:
+	INGEST_DATE="$(or $(INGEST_DATE),2026-12-12)" \
+	bash $(DOCKER_DIR)/scripts/query-examples.sh
+
+# Usage: make query-explain-examples [INGEST_DATE=2026-12-12]
+query-explain-examples:
+	INGEST_DATE="$(or $(INGEST_DATE),2026-12-12)" \
+	bash $(DOCKER_DIR)/scripts/query-explain-examples.sh
 
 cadence-domain-describe:
 	bash $(DOCKER_DIR)/scripts/cadence-domain-describe.sh

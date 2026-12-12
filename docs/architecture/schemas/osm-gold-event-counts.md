@@ -44,6 +44,7 @@ Null `entity_type` / `operation` on Silver are coalesced to `_unknown`.
 ## Sample query
 
 File: [`processing/spark/osm/queries/event_counts.sql`](../../../processing/spark/osm/queries/event_counts.sql)
+(Trino: `deployments/docker/queries/trino/01_gold_counts_by_type.sql`, [query-examples.md](../../operations/query-examples.md))
 
 ```sql
 SELECT ingest_date, entity_type, operation, SUM(event_count) AS event_count

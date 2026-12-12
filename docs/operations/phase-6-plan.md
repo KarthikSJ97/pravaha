@@ -64,3 +64,15 @@ make query-silver-normalized-events INGEST_DATE=2026-12-12
 
 Expect `query-silver-partitions` to list `2026-12-12` and the sample `SELECT`
 to return envelope rows for that partition only.
+
+## Slice 4 verification
+
+With Gold and Silver registered (slices 2–3):
+
+```bash
+make query-examples INGEST_DATE=2026-12-12
+make query-explain-examples INGEST_DATE=2026-12-12
+```
+
+All four SQL files under `deployments/docker/queries/trino/` should complete;
+`EXPLAIN` output should show partitioned Parquet scans. See [query-examples.md](query-examples.md).

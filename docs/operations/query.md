@@ -73,3 +73,8 @@ make query-silver-normalized-events INGEST_DATE=2026-12-12
 ```
 
 Schema: [osm-silver-normalized-events.md](../architecture/schemas/osm-silver-normalized-events.md).
+
+## Example SQL + `EXPLAIN` (slice 4)
+
+`make query-examples` and `make query-explain-examples` run the files in
+`deployments/docker/queries/trino/`. See [query-examples.md](query-examples.md).
