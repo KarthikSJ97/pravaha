@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 1 — slice 1 (raw topics + Kafbat UI) done in tree; slice 2+ connector next.
+**Current work:** Phase 1 — slice 3 next (replication reader); OSM connector skeleton in `src/connectors/osm`.
 
 ## Repository layout
 
@@ -30,6 +30,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 pravaha/
   src/                    # Go application and shared Go contracts
     main.go               # platform skeleton entrypoint
+    connectors/osm/       # OSM connector (Phase 1)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
   docs/
@@ -53,6 +54,7 @@ go run ./src
 
 Documentation:
 
+- [Configuration](docs/operations/configuration.md)
 - [Architecture overview](docs/architecture/overview.md)
 - [Local development](docs/operations/local-development.md)
 - [Phase 0 PR plan](docs/operations/phase-0-pr-plan.md)

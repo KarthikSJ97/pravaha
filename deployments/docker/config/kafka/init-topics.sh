@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Create Phase 1 raw topics (ADR 0004). Idempotent via --if-not-exists.
+# Create Phase 1 raw topics (ADR 0004). Values from PRAVAHA_* / KAFKA_BOOTSTRAP in .env.
 set -euo pipefail
 
-BOOTSTRAP="${KAFKA_BOOTSTRAP:-kafka:9092}"
-PARTITIONS="${PRAVAHA_OSM_RAW_PARTITIONS:-6}"
-RF="${PRAVAHA_KAFKA_REPLICATION_FACTOR:-1}"
+BOOTSTRAP="${KAFKA_BOOTSTRAP:?KAFKA_BOOTSTRAP is required}"
+PARTITIONS="${PRAVAHA_OSM_RAW_PARTITIONS:?PRAVAHA_OSM_RAW_PARTITIONS is required}"
+RF="${PRAVAHA_KAFKA_REPLICATION_FACTOR:?PRAVAHA_KAFKA_REPLICATION_FACTOR is required}"
+TOPIC_REPLICATION="${PRAVAHA_OSM_RAW_TOPIC:?PRAVAHA_OSM_RAW_TOPIC is required}"
+TOPIC_SNAPSHOT="${PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC:?PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC is required}"
 
 create() {
   local topic=$1
@@ -16,8 +18,7 @@ create() {
   echo "topic ready: $topic (partitions=$PARTITIONS rf=$RF)"
 }
 
-# Must stay in sync with src/internal/kafkatopics/topics.go
-create "pravaha.osm.raw.replication"
-create "pravaha.osm.raw.snapshot"
+create "$TOPIC_REPLICATION"
+create "$TOPIC_SNAPSHOT"
 
 echo "kafka topic init complete"

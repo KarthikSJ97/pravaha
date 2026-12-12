@@ -7,3 +7,7 @@ scrape_configs:
     static_configs:
       - targets: ["platform:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-osm-connector
+    static_configs:
+      - targets: ["osm-connector:8080"]
+    metrics_path: /metrics

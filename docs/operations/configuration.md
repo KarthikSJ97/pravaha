@@ -1,0 +1,73 @@
+# Configuration
+
+Runtime settings use environment variables with the prefix **`PRAVAHA_`**.
+For Docker Compose dev, keep **`deployments/docker/.env`** in sync with
+[`.env.example`](../../deployments/docker/.env.example) (never commit `.env`).
+
+```bash
+make sync-env   # merge new keys from .env.example; keeps your local secrets
+```
+
+**Maintainers / agents:** whenever `.env.example` gains or changes keys, run
+`make sync-env` and commit **only** `.env.example`. Tell the developer if any
+**secret** still needs a local value (see `PRESERVE_SECRETS` in
+`scripts/sync-env.sh`).
+
+Compose passes `.env` to Pravaha services via `env_file` and maps per-service
+`PRAVAHA_SERVICE_NAME` / `PRAVAHA_HTTP_ADDR` from service-specific keys in that file.
+
+## Required variables (Go services)
+
+| Variable | Used by | Description |
+|----------|---------|-------------|
+| `PRAVAHA_SERVICE_NAME` | platform, osm | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME` or `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME` |
+| `PRAVAHA_HTTP_ADDR` | platform, osm | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
+| `PRAVAHA_SHUTDOWN_TIMEOUT` | all | Graceful shutdown window (e.g. `15s`) |
+| `PRAVAHA_LOG_LEVEL` | all | `debug`, `info`, `warn`, `error` |
+| `PRAVAHA_LOG_FORMAT` | all | `json` or `text` |
+| `PRAVAHA_REQUIRE_KAFKA` | all | If `true`, `/readyz` checks Kafka brokers |
+| `PRAVAHA_KAFKA_BROKERS` | all | Comma-separated list; required when `REQUIRE_KAFKA=true` |
+
+### OSM connector only
+
+| Variable | Description |
+|----------|-------------|
+| `PRAVAHA_OSM_RAW_TOPIC` | Kafka raw replication topic |
+| `PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC` | Raw snapshot topic (topic init + future snapshot path) |
+| `PRAVAHA_OSM_POLL_INTERVAL` | Worker poll interval (e.g. `60s`) |
+| `PRAVAHA_OSM_WORKER_ENABLED` | `true` / `false` |
+| `PRAVAHA_OSM_REPLICATION_BASE_URL` | Planet replication base URL; required if worker enabled |
+| `PRAVAHA_METRIC_OSM_WORKER_ENABLED` | Prometheus gauge name for worker enabled state |
+
+## Compose / infrastructure (.env)
+
+| Variable | Description |
+|----------|-------------|
+| `KAFKA_BOOTSTRAP` | Broker address for init script and Kafbat UI |
+| `PRAVAHA_OSM_RAW_PARTITIONS` | Partition count for OSM raw topics |
+| `PRAVAHA_KAFKA_REPLICATION_FACTOR` | Topic RF in dev (1 for single broker) |
+| `KAFKA_UI_CLUSTER_NAME` | Label in Kafbat UI |
+| `GRAFANA_ADMIN_PASSWORD` | Grafana admin password |
+| `*_HOST_PORT` | Host port mappings (see `.env.example`) |
+
+## Metrics
+
+- **`service` label** on HTTP metrics comes from `PRAVAHA_SERVICE_NAME` (not hard-coded).
+- **Gauge names** for connector state come from `PRAVAHA_METRIC_OSM_WORKER_ENABLED`.
+- **HTTP metric names** (`pravaha_http_requests_total`) are stable instrumentation identifiers (not deployment config).
+
+## Local `go run` without Compose
+
+Export variables from `.env` or use:
+
+```bash
+set -a && source deployments/docker/.env && set +a
+export PRAVAHA_SERVICE_NAME=platform PRAVAHA_HTTP_ADDR=:8080
+go run ./src
+```
+
+For the OSM connector, set `PRAVAHA_SERVICE_NAME` from `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME` and all OSM variables from `.env`.
+
+## Tests
+
+Unit tests call `config.SetTestEnv` / `osmconfig.SetTestEnv`; they do not rely on `.env` on disk.

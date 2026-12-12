@@ -13,13 +13,22 @@ type Registry struct {
 	mu      sync.Mutex
 	// key: method|path|status -> count
 	httpCounts map[string]uint64
+	gauges     map[string]float64
 }
 
 func New(service string) *Registry {
 	return &Registry{
 		service:    service,
 		httpCounts: make(map[string]uint64),
+		gauges:     make(map[string]float64),
 	}
+}
+
+// SetGauge records a gauge with bounded labels (name must be a fixed metric name).
+func (r *Registry) SetGauge(name string, value float64) {
+	r.mu.Lock()
+	r.gauges[name] = value
+	r.mu.Unlock()
 }
 
 func (r *Registry) IncHTTP(method, path, status string) {
@@ -34,6 +43,9 @@ func (r *Registry) Handler() http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		r.mu.Lock()
 		defer r.mu.Unlock()
+		for name, val := range r.gauges {
+			_, _ = fmt.Fprintf(w, "%s{service=%q} %g\n", name, r.service, val)
+		}
 		for key, count := range r.httpCounts {
 			parts := strings.SplitN(key, "|", 3)
 			if len(parts) != 3 {

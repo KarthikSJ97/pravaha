@@ -1,0 +1,54 @@
+package connector
+
+import (
+	"context"
+	"log/slog"
+	"time"
+
+	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+)
+
+// Runner hosts the future replication worker. Slice 2: idle loop only (no fetch/publish).
+type Runner struct {
+	cfg  osmconfig.Config
+	log  *slog.Logger
+	met  *metrics.Registry
+}
+
+func New(cfg osmconfig.Config, log *slog.Logger, met *metrics.Registry) *Runner {
+	return &Runner{cfg: cfg, log: log, met: met}
+}
+
+// Run blocks until ctx is cancelled. Does not produce to Kafka in slice 2.
+func (r *Runner) Run(ctx context.Context) {
+	r.met.SetGauge(r.cfg.WorkerEnabledMetric, boolToGauge(r.cfg.WorkerEnabled))
+	if !r.cfg.WorkerEnabled {
+		r.log.Info("osm worker disabled; publish path not started")
+		<-ctx.Done()
+		return
+	}
+
+	r.log.Info("osm worker enabled; idle until replication reader (slice 3)",
+		"poll_interval", r.cfg.PollInterval.String(),
+		"raw_topic", r.cfg.RawTopic,
+	)
+
+	ticker := time.NewTicker(r.cfg.PollInterval)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			r.log.Debug("osm worker tick (no-op)")
+		}
+	}
+}
+
+func boolToGauge(v bool) float64 {
+	if v {
+		return 1
+	}
+	return 0
+}

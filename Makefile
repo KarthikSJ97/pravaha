@@ -1,10 +1,15 @@
-.PHONY: build test vet lint docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes
+.PHONY: build build-osm build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes
 
 GO ?= go
 DOCKER_DIR := deployments/docker
 
 build:
 	$(GO) build -o bin/platform ./src
+
+build-osm:
+	$(GO) build -o bin/osm-connector ./src/connectors/osm
+
+build-all: build build-osm
 
 test:
 	$(GO) test ./src/...
@@ -14,6 +19,9 @@ vet:
 
 lint:
 	golangci-lint run ./src/...
+
+sync-env:
+	bash $(DOCKER_DIR)/scripts/sync-env.sh
 
 docker-build:
 	docker compose -f $(DOCKER_DIR)/compose.yaml build platform

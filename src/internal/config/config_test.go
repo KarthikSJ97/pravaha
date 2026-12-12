@@ -6,10 +6,7 @@ import (
 )
 
 func TestLoadDefaults(t *testing.T) {
-	t.Setenv("PRAVAHA_HTTP_ADDR", "")
-	t.Setenv("PRAVAHA_SERVICE_NAME", "")
-	t.Setenv("PRAVAHA_KAFKA_BROKERS", "")
-	t.Setenv("PRAVAHA_REQUIRE_KAFKA", "")
+	SetTestEnv(t)
 
 	cfg, err := Load()
 	if err != nil {
@@ -27,7 +24,10 @@ func TestLoadDefaults(t *testing.T) {
 }
 
 func TestLoadKafkaBrokers(t *testing.T) {
+	SetTestEnv(t)
 	t.Setenv("PRAVAHA_KAFKA_BROKERS", "kafka:9092, kafka:9093 ")
+	t.Setenv("PRAVAHA_REQUIRE_KAFKA", "true")
+
 	cfg, err := Load()
 	if err != nil {
 		t.Fatal(err)
@@ -38,7 +38,16 @@ func TestLoadKafkaBrokers(t *testing.T) {
 }
 
 func TestLoadInvalidLogFormat(t *testing.T) {
+	SetTestEnv(t)
 	t.Setenv("PRAVAHA_LOG_FORMAT", "yaml")
+	_, err := Load()
+	if err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+func TestLoadMissingRequired(t *testing.T) {
+	t.Setenv("PRAVAHA_SERVICE_NAME", "")
 	_, err := Load()
 	if err == nil {
 		t.Fatal("expected error")

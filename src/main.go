@@ -3,16 +3,14 @@ package main
 import (
 	"context"
 	"fmt"
-	"log/slog"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
-	"time"
 
 	"github.com/KarthikSJ97/pravaha/src/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/internal/health"
 	"github.com/KarthikSJ97/pravaha/src/internal/httpserver"
+	"github.com/KarthikSJ97/pravaha/src/internal/kafkaready"
 	"github.com/KarthikSJ97/pravaha/src/internal/logging"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 )
@@ -28,7 +26,7 @@ func main() {
 	log.Info("starting", "http_addr", cfg.HTTPAddr)
 
 	healthHandler := health.NewHandler()
-	registerReadinessChecks(healthHandler, cfg, log)
+	kafkaready.Register(healthHandler, cfg.KafkaBrokers, cfg.RequireKafka, log)
 
 	m := metrics.New(cfg.ServiceName)
 	srv := httpserver.New(cfg.HTTPAddr, log, healthHandler, m)
@@ -58,29 +56,4 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("stopped")
-}
-
-func registerReadinessChecks(h *health.Handler, cfg config.Config, log *slog.Logger) {
-	if len(cfg.KafkaBrokers) == 0 {
-		if cfg.RequireKafka {
-			h.Register("kafka", func(context.Context) error {
-				return fmt.Errorf("PRAVAHA_KAFKA_BROKERS is not configured")
-			})
-		}
-		return
-	}
-
-	for _, broker := range cfg.KafkaBrokers {
-		name := "kafka:" + sanitizeLabel(broker)
-		hostPort := broker
-		if !strings.Contains(hostPort, ":") {
-			hostPort += ":9092"
-		}
-		h.Register(name, health.TCPReachable(hostPort, 2*time.Second))
-	}
-	log.Info("readiness checks registered", "kafka_brokers", len(cfg.KafkaBrokers))
-}
-
-func sanitizeLabel(s string) string {
-	return strings.NewReplacer(":", "_", "/", "_").Replace(s)
 }

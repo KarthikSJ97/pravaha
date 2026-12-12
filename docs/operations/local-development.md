@@ -12,10 +12,10 @@ Kafka + observability stack.
 
 ## Configuration conventions
 
-- Environment variables use the prefix `PRAVAHA_` (see `src/internal/config`).
-- Secrets stay out of git: copy `deployments/docker/.env.example` to
-  `deployments/docker/.env` (gitignored) for local overrides such as Grafana
-  password.
+- **Required:** `deployments/docker/.env` must exist. First time: `cp .env.example .env`
+  then `make sync-env`. After example changes: `make sync-env` again (keeps your
+  Grafana password and other secrets).
+- Full reference: [configuration.md](configuration.md).
 - Never commit `.env`, credentials, or machine-specific paths.
 
 ## Run the platform service on the host
@@ -39,7 +39,7 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up      # kafka, topic init, kafbat-ui, platform, prometheus, grafana
+make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, prometheus, grafana
 make dev-status
 make dev-down
 ```
@@ -53,6 +53,7 @@ Endpoints (host):
 | Grafana    | http://localhost:13000 (admin / see `.env`) |
 | Kafka      | `localhost:9092` |
 | Kafbat UI  | http://localhost:18081 (override with `KAFKA_UI_HOST_PORT`) |
+| OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
 
 ### Persistent data
 
@@ -79,7 +80,8 @@ make lint    # requires golangci-lint
 
 - **Phase 0** — platform skeleton, observability, CI (complete).
 - **Phase 1 slice 1** — raw OSM Kafka topics + Kafbat UI (see [phase-1-plan.md](phase-1-plan.md)).
-- **Phase 1 slice 2+** — OSM connector, checkpoints, produce path (not started until slice 2).
+- **Phase 1 slice 2** — OSM connector skeleton (`src/connectors/osm`); worker off by default.
+- **Phase 1 slice 3+** — replication fetch, checkpoints, Kafka produce.
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), and [phase-1-plan.md](phase-1-plan.md).

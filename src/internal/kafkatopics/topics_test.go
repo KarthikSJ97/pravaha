@@ -19,21 +19,21 @@ func TestTopicNamesStable(t *testing.T) {
 	}
 }
 
-func TestInitScriptReferencesSameTopics(t *testing.T) {
+func TestEnvExampleDefinesTopics(t *testing.T) {
 	_, file, _, ok := runtime.Caller(0)
 	if !ok {
 		t.Fatal("caller")
 	}
 	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(file), "../../.."))
-	scriptPath := filepath.Join(repoRoot, "deployments/docker/config/kafka/init-topics.sh")
-	data, err := os.ReadFile(scriptPath)
+	envPath := filepath.Join(repoRoot, "deployments/docker/.env.example")
+	data, err := os.ReadFile(envPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	body := string(data)
-	for _, topic := range All() {
-		if !strings.Contains(body, topic) {
-			t.Fatalf("init-topics.sh missing %q", topic)
+	for _, key := range []string{"PRAVAHA_OSM_RAW_TOPIC=", "PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC="} {
+		if !strings.Contains(body, key) {
+			t.Fatalf(".env.example missing %q", key)
 		}
 	}
 }
