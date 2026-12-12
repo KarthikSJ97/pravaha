@@ -7,5 +7,6 @@ docker compose \
   -f compose.hdfs.yaml \
   -f compose.spark.yaml \
   -f compose.cadence.yaml \
-  --profile hdfs --profile spark --profile cadence \
+  -f compose.query.yaml \
+  --profile hdfs --profile spark --profile cadence --profile query \
   ps

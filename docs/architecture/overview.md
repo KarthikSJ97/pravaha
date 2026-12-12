@@ -31,6 +31,7 @@ Sources (OSM, GitHub, …)
 | HDFS sinks | Batch commit protocol, offset commit after durable landing | Per-event OLTP updates |
 | Spark | Bounded batch ETL, dedup within batch rules | Per-event workflow |
 | Cadence | Multi-step jobs (snapshot, backfill, compaction) | High-volume event transport |
+| Trino + Hive Metastore | SQL over curated Gold/Silver | Ingestion or Spark ETL |
 
 ## Checkpoints (distinct)
 

@@ -38,3 +38,8 @@ See [spark-etl.md](../operations/spark-etl.md).
 
 Cadence starts and watches multi-step jobs (snapshot, replay, Spark ETL,
 compaction). Kafka remains the per-event path. Dev stack: [cadence.md](../operations/cadence.md).
+
+## Query (Phase 6+)
+
+Trino reads curated Silver/Gold through Hive Metastore. It is not on the
+ingestion path. Dev stack: [query.md](../operations/query.md).

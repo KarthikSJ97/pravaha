@@ -31,6 +31,7 @@ go.work.sum
 .env
 deployments/docker/.env
 deployments/docker/.env.bak
+deployments/docker/config/trino/auth/
 
 # Editor/IDE
 # .idea/

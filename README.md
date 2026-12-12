@@ -77,6 +77,8 @@ Documentation:
 - [Phase 5 plan](docs/operations/phase-5-plan.md)
 - [Phase 5 exit criteria](docs/operations/phase-5-exit-criteria.md)
 - [Cadence](docs/operations/cadence.md)
+- [Phase 6 plan](docs/operations/phase-6-plan.md)
+- [Query layer](docs/operations/query.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

@@ -11,7 +11,7 @@ make sync-env   # merge new keys from .env.example; keeps your local secrets
 **Maintainers / agents:** whenever `.env.example` gains or changes keys, run
 `make sync-env` and commit **only** `.env.example`. Tell the developer if any
 **secret** still needs a local value (see `PRESERVE_SECRETS` in
-`scripts/sync-env.sh`).
+`scripts/sync-env.sh`: `GRAFANA_ADMIN_PASSWORD`, `TRINO_PASSWORD`).
 
 Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 `PRAVAHA_SERVICE_NAME` / `PRAVAHA_HTTP_ADDR` from service-specific keys in that file.
@@ -113,6 +113,11 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_SPARK_SUBMIT_URL` | Spark submit gateway (host `http://localhost:18089`; Compose worker uses `http://spark-dev:18089`) |
 | `SPARK_SUBMIT_HOST_PORT` | Host map for the spark-dev submit gateway (`18089` in-cluster) |
 | `SPARK_HISTORY_HOST_PORT` | Spark History Server UI (default `18090`) |
+| `TRINO_HOST_PORT` | Trino HTTPS / UI (default `18091` → container `8443`) |
+| `HIVE_METASTORE_HOST_PORT` | Hive Metastore Thrift (default `18092`) |
+| `HIVE_POSTGRES_HOST_PORT` | Dedicated Hive Metastore Postgres (default `15433`) |
+| `HIVE_METASTORE_POSTGRES_USER` / `HIVE_METASTORE_POSTGRES_PASSWORD` / `HIVE_METASTORE_POSTGRES_DB` | Hive Metastore database (local-dev only; not Cadence Postgres) |
+| `TRINO_USER` / `TRINO_PASSWORD` | Trino UI and CLI login (file auth + self-signed HTTPS in Compose) |
 
 ## Metrics
 

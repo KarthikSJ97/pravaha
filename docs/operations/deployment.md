@@ -37,9 +37,14 @@ optionally verifies TCP connectivity to configured brokers.
   Not on the default `dev-up` path. Slice 6 mounts `hdfs-data` read-only on the
   worker for `ReconcileWorkflow` (ADR 0021).
 
-**Not included yet:** WebHDFS sink mode, Hive, Presto (later phases per
-`PROJECT_CONTEXT.md`). Snapshot Cadence workflow is ADR 0023 (`make cadence-snapshot`);
-it does not download the PBF.
+**Includes (Phase 6 slice 1):**
+
+- Optional `compose.query.yaml` + `make dev-up-query` — Hive Metastore (Postgres)
+  and Trino (`hive` catalog, ADR 0024). Not on default `dev-up`. Trino UI
+  https://localhost:18091/ui/ (`TRINO_USER` / `TRINO_PASSWORD`; self-signed). Tables are slice 2+.
+
+**Not included yet:** WebHDFS sink mode (later). Snapshot Cadence workflow is
+ADR 0023 (`make cadence-snapshot`); it does not download the PBF.
 
 ## Distributed-test profile (`compose.distributed.yaml`)
 

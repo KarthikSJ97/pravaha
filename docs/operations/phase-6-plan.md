@@ -1,0 +1,38 @@
+# Phase 6 delivery plan
+
+Goal: make curated lake data queryable with SQL (`PROJECT_CONTEXT.md` Phase 6).
+The query engine reads **Gold/Silver**; it is **not** on the ingestion path.
+Spark still owns ETL. Cadence still owns lifecycle jobs.
+
+Presto-compatible engine: **Trino** (documented in [ADR 0024](../architecture/adr/0024-trino-hive-metastore.md)). Do not use the names interchangeably.
+
+## Slices
+
+| Slice | Scope | Done when |
+|-------|--------|-----------|
+| **1** | ADR 0024, optional Compose profile `query` (Postgres + Hive Metastore + Trino) | Trino UI up; `SHOW CATALOGS` includes `hive` |
+| **2** | Gold `osm_event_counts` external Hive table over existing Parquet | `SELECT` on replay (or live) Gold returns rows |
+| **3** | Silver `osm_normalized_events` table + partition discovery | Query one `ingest_date` partition |
+| **4** | Query examples + `EXPLAIN` for queries the current Gold/Silver can answer | SQL files + documented plans |
+| **5** | Freshness / lineage from Spark ETL manifests and checkpoints | Documented (and a SQL-visible hook if cheap) |
+| **6** | Phase 6 exit, README **Complete** | [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) Phase 6 checklist |
+
+## Scope notes
+
+- **Kafka** remains the event path. **Spark** still writes Silver/Gold.
+- Dev lake is the `hdfs-data` volume (`file` / Trino `local://`), not the optional Hadoop namenode profile (that profile still does **not** share `hdfs-data`).
+- First Gold dataset is `event_counts` ([osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md)). Tag/region/snapshot-version Gold is **not** required for Phase 6 exit.
+- HiveServer2 is out of scope; Trino talks Thrift to the metastore.
+- Profile is **opt-in** (`make dev-up-query`), same as Spark/Cadence.
+
+## Slice 1 verification
+
+```bash
+make sync-env
+make dev-up-query
+curl -skI https://localhost:18091/ui/ | head -n 1
+make query-show-catalogs
+```
+
+Expect HTTP 200 from Trino UI and catalogs including `hive`.
+See [ADR 0024](../architecture/adr/0024-trino-hive-metastore.md) and [query.md](query.md).

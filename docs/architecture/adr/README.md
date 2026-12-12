@@ -28,6 +28,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0021](0021-cadence-reconcile-workflow.md) | Cadence validation / reconciliation workflow | Accepted |
 | [0022](0022-cadence-compact-retention.md) | Cadence compaction and retention workflows | Accepted |
 | [0023](0023-cadence-snapshot-workflow.md) | Cadence snapshot / bootstrap workflow | Accepted |
+| [0024](0024-trino-hive-metastore.md) | Trino and Hive Metastore in development Compose | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

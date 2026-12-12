@@ -1,0 +1,82 @@
+# Optional query stack (Phase 6 slice 1). Shares network pravaha-dev and hdfs-data.
+#   make dev-up-query
+# Trino is the Presto-compatible engine; Hive Metastore is the catalog (ADR 0024).
+# Not on the ingestion path. Not started by make dev-up.
+
+services:
+  hive-postgres:
+    profiles: [query]
+    image: postgres:15.10-alpine
+    networks: [pravaha]
+    environment:
+      POSTGRES_USER: ${HIVE_METASTORE_POSTGRES_USER:-hive}
+      POSTGRES_PASSWORD: ${HIVE_METASTORE_POSTGRES_PASSWORD:-hive}
+      POSTGRES_DB: ${HIVE_METASTORE_POSTGRES_DB:-metastore_db}
+    ports:
+      - "${HIVE_POSTGRES_HOST_PORT:-15433}:5432"
+    volumes:
+      - hive-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${HIVE_METASTORE_POSTGRES_USER:-hive} -d ${HIVE_METASTORE_POSTGRES_DB:-metastore_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  hive-metastore:
+    profiles: [query]
+    build:
+      context: .
+      dockerfile: Dockerfile.hive-metastore
+    networks: [pravaha]
+    environment:
+      SERVICE_NAME: metastore
+      DB_DRIVER: postgres
+      SERVICE_OPTS: >-
+        -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
+        -Djavax.jdo.option.ConnectionURL=jdbc:postgresql://hive-postgres:5432/${HIVE_METASTORE_POSTGRES_DB:-metastore_db}
+        -Djavax.jdo.option.ConnectionUserName=${HIVE_METASTORE_POSTGRES_USER:-hive}
+        -Djavax.jdo.option.ConnectionPassword=${HIVE_METASTORE_POSTGRES_PASSWORD:-hive}
+    ports:
+      - "${HIVE_METASTORE_HOST_PORT:-18092}:9083"
+    volumes:
+      - hive-warehouse:/opt/hive/data/warehouse
+    depends_on:
+      hive-postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9083'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+
+  trino:
+    profiles: [query]
+    image: trinodb/trino:484
+    networks: [pravaha]
+    ports:
+      - "${TRINO_HOST_PORT:-18091}:8443"
+    environment:
+      TRINO_USER: ${TRINO_USER:-trino}
+      TRINO_PASSWORD: ${TRINO_PASSWORD:-change-me}
+    volumes:
+      - ./config/trino/catalog/hive.properties:/etc/trino/catalog/hive.properties:ro
+      - ./config/trino/config.properties:/etc/trino/config.properties:ro
+      - ./config/trino/password-authenticator.properties:/etc/trino/password-authenticator.properties:ro
+      - ./config/trino/auth/password.db:/etc/trino/password.db:ro
+      - ./config/trino/auth/tls.pem:/etc/trino/tls.pem:ro
+      - hdfs-data:/hdfs:ro
+    depends_on:
+      hive-metastore:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fk", "https://127.0.0.1:8443/v1/info"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 40s
+
+volumes:
+  hive-postgres-data:
+  hive-warehouse:

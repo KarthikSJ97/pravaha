@@ -43,6 +43,7 @@ make dev-up         # kafka, topics, kafbat-ui, platform, osm-connector, osm-nor
 make dev-up-hdfs    # optional Hadoop 3 namenode/datanode profile (ADR 0010)
 make dev-up-spark   # optional Spark local-mode profile (ADR 0014)
 make dev-up-cadence # optional Cadence + Postgres + Web + worker (ADR 0017/0018)
+make dev-up-query   # optional Hive Metastore + Trino (ADR 0024)
 make dev-status
 make dev-down
 ```
@@ -63,13 +64,15 @@ Endpoints (host):
 | Cadence worker | http://localhost:18087/readyz (`PRAVAHA_CADENCE_WORKER_HOST_PORT`) |
 | Spark submit gateway | http://localhost:18089/healthz (`SPARK_SUBMIT_HOST_PORT`; `make dev-up-spark`) |
 | Spark History Server | http://localhost:18090 (`SPARK_HISTORY_HOST_PORT`; completed `spark-submit` jobs) |
+| Trino UI | https://localhost:18091/ui/ (`TRINO_HOST_PORT`; `make dev-up-query`; user `TRINO_USER` / `TRINO_PASSWORD`; self-signed — use https://, not http://) |
 
 ### Persistent data
 
 Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, Prometheus,
 and (when the Cadence profile is used) Cadence Postgres
 use named volumes (`kafka-data`, `osm-checkpoint`, `hdfs-data`, `prometheus-data`,
-`grafana-data`, `cadence-postgres-data`, `spark-events`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
+`grafana-data`, `cadence-postgres-data`, `spark-events`, `hive-postgres-data`,
+`hive-warehouse`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
 UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
 `PRAVAHA_HDFS_DEV_ROOT` (default `/hdfs`). If you see `permission denied` on
 `*.checkpoint.json.tmp`, rebuild both images and recreate services, or run once as root:
@@ -109,6 +112,7 @@ make lint    # requires golangci-lint
 - **Phase 5 slice 6** — `ReconcileWorkflow` ([ADR 0021](../architecture/adr/0021-cadence-reconcile-workflow.md)).
 - **Phase 5 slice 7** — `CompactWorkflow` + `RetentionWorkflow` ([ADR 0022](../architecture/adr/0022-cadence-compact-retention.md)).
 - **Phase 5 slice 3 / 8** — `SnapshotWorkflow` + resume/retry tests ([ADR 0023](../architecture/adr/0023-cadence-snapshot-workflow.md), [phase-5-exit-criteria.md](phase-5-exit-criteria.md)). Phase 5 **Complete**.
+- **Phase 6 slice 1** — Hive Metastore + Trino Compose profile ([phase-6-plan.md](phase-6-plan.md), [query.md](query.md)).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
 [phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and

@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-snapshot cadence-replay cadence-spark cadence-reconcile cadence-compact cadence-retention cadence-resume-probe dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory spark-osm-compact-apply spark-osm-retain
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-cadence-worker build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-up-spark dev-up-cadence dev-up-query query-show-catalogs cadence-domain-describe cadence-tasklist-describe cadence-ping cadence-snapshot cadence-replay cadence-spark cadence-reconcile cadence-compact cadence-retention cadence-resume-probe dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths spark-bronze-dry-run spark-osm-bronze-to-silver spark-etl-checkpoint-unit spark-osm-silver-to-gold spark-osm-gold-query spark-osm-compact-inventory spark-osm-compact-apply spark-osm-retain
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -52,6 +52,12 @@ dev-up-spark:
 
 dev-up-cadence:
 	bash $(DOCKER_DIR)/scripts/up-cadence.sh
+
+dev-up-query:
+	bash $(DOCKER_DIR)/scripts/up-query.sh
+
+query-show-catalogs:
+	bash $(DOCKER_DIR)/scripts/query-show-catalogs.sh
 
 cadence-domain-describe:
 	bash $(DOCKER_DIR)/scripts/cadence-domain-describe.sh
