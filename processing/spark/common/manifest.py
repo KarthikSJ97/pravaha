@@ -40,6 +40,7 @@ class Manifest:
     hdfs_path_prefix: str
     output_dataset: str
     output_data_path: str
+    output_layer: str = "silver"
     output_manifest_path: str = ""
     counts: Counts = field(default_factory=Counts)
     finished_at: datetime | None = None
@@ -62,7 +63,7 @@ class Manifest:
                 "hdfs_path_prefix": self.hdfs_path_prefix,
             },
             "output": {
-                "layer": "silver",
+                "layer": self.output_layer,
                 "dataset": self.output_dataset,
                 "data_path": self.output_data_path,
             },

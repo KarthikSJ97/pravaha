@@ -62,4 +62,20 @@ make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-basel
 make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=slice4-b
 ```
 
+## OSM silver→gold (slice 5)
+
+First query-oriented Gold dataset: `event_counts` (entity_type × operation per ingest_date).
+Schema: [osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md).
+
+```bash
+make spark-osm-silver-to-gold INGEST_DATE=2026-12-12 RUN_ID=dev-gold-1
+make spark-osm-gold-query INGEST_DATE=2026-12-12
+make spark-osm-silver-to-gold PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-gold-1
+make spark-osm-gold-query PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12
+```
+
+Job: `processing/spark/osm/silver_to_gold.py`.  
+Sample SQL: `processing/spark/osm/queries/event_counts.sql`.  
+Query glob: `/hdfs/<prefix>/gold/osm/event_counts/ingest_date=*/part-*.parquet`.
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).

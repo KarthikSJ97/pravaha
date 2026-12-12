@@ -22,6 +22,14 @@ func TestReplayPrefix(t *testing.T) {
 	}
 }
 
+func TestGoldOSMDataPath(t *testing.T) {
+	got := GoldOSMDataPath("", "event_counts", "2026-12-12", "0001")
+	want := "pravaha/gold/osm/event_counts/ingest_date=2026-12-12/part-0001.parquet"
+	if got != want {
+		t.Fatal(got)
+	}
+}
+
 func TestSparkETLCheckpointPath(t *testing.T) {
 	got := SparkETLCheckpointPath("", "osm-bronze-to-silver")
 	want := "pravaha/metadata/checkpoints/spark-etl/osm-bronze-to-silver.checkpoint.json"

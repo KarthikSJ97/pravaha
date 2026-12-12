@@ -69,3 +69,16 @@ make spark-osm-bronze-to-silver PATH_PREFIX=pravaha/replay/run_id=scenario-basel
 The second run must print `idempotent_skip=true` and `silver_write=skipped`. Silver
 `part-*.parquet` mtime must not change. Checkpoint:
 `<prefix>/metadata/checkpoints/spark-etl/osm-bronze-to-silver.checkpoint.json`.
+
+## Slice 5 verification
+
+Silver `normalized_events` must already exist for the ingest date (slice 3/4).
+
+```bash
+make spark-osm-silver-to-gold PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-gold-1
+make spark-osm-silver-to-gold PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12 RUN_ID=replay-gold-2
+make spark-osm-gold-query PATH_PREFIX=pravaha/replay/run_id=scenario-baseline INGEST_DATE=2026-12-12
+```
+
+Second job run prints `idempotent_skip=true`. Query prints `gold_query_rows` greater than zero.
+Schema: [osm-gold-event-counts.md](../architecture/schemas/osm-gold-event-counts.md).

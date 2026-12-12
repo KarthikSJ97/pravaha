@@ -16,4 +16,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 4:** processing checkpoint (`common/checkpoint.py`, ADR 0015); re-run skips committed Silver.
 
+**Slice 5:** `silver_to_gold.py` Gold `event_counts`; `make spark-osm-silver-to-gold` and `make spark-osm-gold-query`.
+
 See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

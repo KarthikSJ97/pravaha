@@ -34,6 +34,30 @@ def spark_etl_checkpoint_rel(path_prefix: str, job_id: str) -> str:
     return f"{root}/metadata/checkpoints/spark-etl/{job_id}.checkpoint.json"
 
 
+def gold_osm_data_rel(path_prefix: str, dataset: str, ingest_date: str, part_id: str) -> str:
+    root = lake_root(path_prefix)
+    return f"{root}/gold/osm/{dataset}/ingest_date={ingest_date}/part-{part_id}.parquet"
+
+
+def gold_osm_partition_rel(path_prefix: str, dataset: str, ingest_date: str) -> str:
+    root = lake_root(path_prefix)
+    return f"{root}/gold/osm/{dataset}/ingest_date={ingest_date}"
+
+
+def gold_osm_glob(hdfs_root: str, path_prefix: str, dataset: str, ingest_date: str = "") -> str:
+    root = hdfs_root.rstrip("/")
+    prefix = lake_root(path_prefix)
+    date_part = ingest_date.strip() if ingest_date.strip() else "*"
+    return f"{root}/{prefix}/gold/osm/{dataset}/ingest_date={date_part}/part-*.parquet"
+
+
+def silver_osm_glob(hdfs_root: str, path_prefix: str, dataset: str, ingest_date: str) -> str:
+    root = hdfs_root.rstrip("/")
+    prefix = lake_root(path_prefix)
+    date_part = ingest_date.strip() if ingest_date.strip() else "*"
+    return f"{root}/{prefix}/silver/osm/{dataset}/ingest_date={date_part}/part-*.parquet"
+
+
 def bronze_osm_batch_rel(path_prefix: str, ingest_date: str, batch_id: str) -> str:
     root = lake_root(path_prefix)
     return f"{root}/normalized/osm/ingest_date={ingest_date}/batch-{batch_id}.ndjson"

@@ -50,6 +50,13 @@ func GoldOSMDatasetRoot(pathPrefix, dataset string) string {
 	return fmt.Sprintf("%s/gold/osm/%s", root, dataset)
 }
 
+// GoldOSMDataPath is a deterministic Gold partition file (ingest_date hive partition).
+func GoldOSMDataPath(pathPrefix, dataset, ingestDate, partID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/gold/osm/%s/ingest_date=%s/part-%s.parquet",
+		root, dataset, ingestDate, partID)
+}
+
 // SparkETLRunManifestPath is the canonical Spark job run record (contract v1).
 func SparkETLRunManifestPath(pathPrefix, jobID, runID string) string {
 	root := lakeRoot(pathPrefix)
