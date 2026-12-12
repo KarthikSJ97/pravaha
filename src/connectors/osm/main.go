@@ -26,7 +26,7 @@ func main() {
 	}
 
 	log := logging.New(cfg.LogLevel, cfg.LogFormat).With("service", cfg.ServiceName)
-	m := metrics.New(cfg.ServiceName)
+	m := metrics.NewWithPipeline(cfg.ServiceName, metrics.SourceOSM, "live", "")
 
 	if cfg.SnapshotJobMode != "" {
 		log.Info("running one-shot job", "mode", cfg.SnapshotJobMode)

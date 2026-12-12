@@ -25,7 +25,7 @@ func main() {
 	}
 
 	log := logging.New(cfg.LogLevel, cfg.LogFormat).With("service", cfg.ServiceName)
-	m := metrics.New(cfg.ServiceName)
+	m := metrics.NewWithPipeline(cfg.ServiceName, metrics.SourceGitHub, "live", "")
 
 	log.Info("starting",
 		"http_addr", cfg.HTTPAddr,

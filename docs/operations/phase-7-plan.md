@@ -20,7 +20,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **6** | Parse GH Archive JSON → envelope v1 (`source=github`); **parser checkpoint**; dedup identity | **Done** — [ADR 0029](../architecture/adr/0029-github-parser-checkpoint.md); unit tests |
 | **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | **Done** — [ADR 0030](../architecture/adr/0030-github-hdfs-landing.md); `make build-github-hdfs-sink` |
 | **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | **Done** — [ADR 0031](../architecture/adr/0031-github-replay-benchmark.md); `make benchmark-github-replay-dry-run` |
-| **9** | Grafana/dashboards: **source** label on ingest metrics; concurrent OSM+GitHub dev smoke | Dashboards or PromQL doc; both connectors healthy |
+| **9** | Grafana/dashboards: **source** label on ingest metrics; concurrent OSM+GitHub dev smoke | **Done** — [ADR 0032](../architecture/adr/0032-ingestion-source-metrics.md); `make dev-smoke-dual-source` |
 | **10** | Phase 7 exit + README **Complete** | [phase-7-exit-criteria.md](phase-7-exit-criteria.md) |
 
 ## Scope notes
@@ -140,9 +140,20 @@ make benchmark-replay-compare RUN_ID=dev-smoke-1
 Expect `pravaha.replay.dev-smoke-1.github.*` topics, replay labels on GitHub worker metrics
 (ports **18097** / **18098**), and `benchmarks/reports/compare-dev-smoke-1.json` with both sources.
 
+## Slice 9 verification
+
+```bash
+make sync-env
+go test ./src/internal/metrics/...
+make dev-smoke-dual-source
+```
+
+Grafana: http://localhost:13000 → folder **Pravaha** → **Pravaha ingestion by source**.
+See [observability-ingestion.md](observability-ingestion.md).
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 9** — Grafana source labels + concurrent OSM+GitHub dev smoke.
+Next: **slice 10** — Phase 7 exit criteria + README **Complete**.

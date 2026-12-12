@@ -7,9 +7,16 @@ import (
 	"sync"
 )
 
+const (
+	// SourceOSM and SourceGitHub are bounded Prometheus source label values (Phase 7).
+	SourceOSM    = "osm"
+	SourceGitHub = "github"
+)
+
 // Registry exposes Prometheus text exposition format with bounded-cardinality labels.
 type Registry struct {
 	service        string
+	dataSource     string
 	ingestionMode  string
 	replayRunID    string
 	mu             sync.Mutex
@@ -23,14 +30,20 @@ func New(service string) *Registry {
 	return NewWithIngestion(service, "live", "")
 }
 
-// NewWithIngestion attaches static pipeline labels for Prometheus (Phase 3 slice 4).
+// NewWithIngestion attaches ingestion_mode labels without a source dimension (replay-runner).
 // replayRunID is omitted from exposition when empty.
 func NewWithIngestion(service, ingestionMode, replayRunID string) *Registry {
+	return NewWithPipeline(service, "", ingestionMode, replayRunID)
+}
+
+// NewWithPipeline attaches service, optional source, ingestion_mode, and replay_run_id labels.
+func NewWithPipeline(service, source, ingestionMode, replayRunID string) *Registry {
 	if ingestionMode == "" {
 		ingestionMode = "live"
 	}
 	return &Registry{
 		service:       service,
+		dataSource:    strings.TrimSpace(source),
 		ingestionMode: ingestionMode,
 		replayRunID:   strings.TrimSpace(replayRunID),
 		httpCounts:    make(map[string]uint64),
@@ -40,7 +53,11 @@ func NewWithIngestion(service, ingestionMode, replayRunID string) *Registry {
 }
 
 func (r *Registry) labelSet() string {
-	b := fmt.Sprintf(`service=%q,ingestion_mode=%q`, r.service, r.ingestionMode)
+	b := fmt.Sprintf(`service=%q`, r.service)
+	if r.dataSource != "" {
+		b += fmt.Sprintf(`,source=%q`, r.dataSource)
+	}
+	b += fmt.Sprintf(`,ingestion_mode=%q`, r.ingestionMode)
 	if r.replayRunID != "" {
 		b += fmt.Sprintf(`,replay_run_id=%q`, r.replayRunID)
 	}

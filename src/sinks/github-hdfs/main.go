@@ -41,7 +41,7 @@ func main() {
 		return cfg.WorkerConfigOK()
 	})
 
-	m := metrics.NewWithIngestion(cfg.ServiceName, cfg.IngestionMode, cfg.ReplayRunID)
+	m := metrics.NewWithPipeline(cfg.ServiceName, metrics.SourceGitHub, cfg.IngestionMode, cfg.ReplayRunID)
 	if cfg.WorkerEnabled {
 		m.InitCounter(cfg.Normalized.Metrics.QuarantineTotal)
 		m.InitCounter(cfg.Raw.Metrics.QuarantineTotal)

@@ -68,6 +68,8 @@ Endpoints (host):
 | Spark submit gateway | http://localhost:18089/healthz (`SPARK_SUBMIT_HOST_PORT`; `make dev-up-spark`) |
 | Spark History Server | http://localhost:18090 (`SPARK_HISTORY_HOST_PORT`; completed `spark-submit` jobs) |
 | Trino UI | https://localhost:18091/ui/ (`TRINO_HOST_PORT`; `make dev-up-query`; user `TRINO_USER` / `TRINO_PASSWORD`; self-signed — use https://, not http://) |
+| Grafana | http://localhost:13000 (`GRAFANA_HOST_PORT`; admin + `GRAFANA_ADMIN_PASSWORD`; dashboard **Pravaha ingestion by source**) |
+| Dual-source smoke | `make dev-smoke-dual-source` (OSM + GitHub `/readyz` and `source=` metrics) |
 
 ### Persistent data
 

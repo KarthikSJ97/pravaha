@@ -1,0 +1,93 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum by (source) (rate({__name__=~\"pravaha_(osm|github)_normalizer_events_published_total\", ingestion_mode=\"live\"}[5m]))",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Normalized events / sec (live, by source)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum by (source) (rate(pravaha_osm_hdfs_sink_records_committed_total{ingestion_mode=\"live\"}[5m]) or rate(pravaha_github_hdfs_sink_normalized_records_committed_total{ingestion_mode=\"live\"}[5m]) or rate(pravaha_github_hdfs_sink_raw_records_committed_total{ingestion_mode=\"live\"}[5m]))",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ],
+      "title": "HDFS records committed / sec (live)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "max": 1, "min": 0 },
+        "overrides": []
+      },
+      "gridPos": { "h": 6, "w": 24, "x": 0, "y": 8 },
+      "id": 3,
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        {
+          "expr": "max by (source, service) ({__name__=~\"pravaha_.*_worker_enabled\", source=~\"osm|github\", ingestion_mode=\"live\"})",
+          "legendFormat": "{{source}} {{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Ingest workers enabled (live)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": { "unit": "ops" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 14 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "expr": "sum by (source, ingestion_mode) (rate({__name__=~\"pravaha_(osm|github)_normalizer_events_published_total\"}[5m]))",
+          "legendFormat": "{{source}} {{ingestion_mode}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Normalized events / sec (live vs replay)",
+      "type": "timeseries"
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["pravaha", "ingestion", "phase-7"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timezone": "browser",
+  "title": "Pravaha ingestion by source",
+  "uid": "pravaha-ingestion-source",
+  "version": 1
+}

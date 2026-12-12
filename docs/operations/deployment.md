@@ -12,7 +12,7 @@ active phase.
 
 - `platform` — Go skeleton with health, readiness, Prometheus metrics
 - `kafka` — single KRaft broker with persistent volume
-- `prometheus`, `grafana` — scrape and visualize platform metrics
+- `prometheus`, `grafana` — scrape metrics; Grafana loads Prometheus + **Pravaha ingestion by source** from `config/grafana/`
 
 **Health:** Kafka and platform expose Compose health checks. Platform readiness
 optionally verifies TCP connectivity to configured brokers.

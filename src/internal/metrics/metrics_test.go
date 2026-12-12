@@ -46,3 +46,15 @@ func TestReplayLabels(t *testing.T) {
 		t.Fatalf("body: %s", body)
 	}
 }
+
+func TestSourceLabelOnPipeline(t *testing.T) {
+	reg := NewWithPipeline("github-normalizer", SourceGitHub, "live", "")
+	reg.SetGauge("pravaha_github_normalizer_worker_enabled", 1)
+
+	rec := httptest.NewRecorder()
+	reg.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	body := rec.Body.String()
+	if !strings.Contains(body, `source="github"`) || !strings.Contains(body, `ingestion_mode="live"`) {
+		t.Fatalf("body: %s", body)
+	}
+}

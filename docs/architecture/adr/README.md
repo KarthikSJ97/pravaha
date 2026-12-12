@@ -36,6 +36,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0029](0029-github-parser-checkpoint.md) | GitHub parser checkpoint and envelope v1 | Accepted |
 | [0030](0030-github-hdfs-landing.md) | GitHub HDFS dev landing | Accepted |
 | [0031](0031-github-replay-benchmark.md) | GitHub replay / benchmark isolation | Accepted |
+| [0032](0032-ingestion-source-metrics.md) | Ingestion `source` Prometheus label | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

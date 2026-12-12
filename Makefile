@@ -50,6 +50,9 @@ docker-build:
 dev-up:
 	bash $(DOCKER_DIR)/scripts/up.sh
 
+dev-smoke-dual-source:
+	bash $(DOCKER_DIR)/scripts/dev-smoke-dual-source.sh
+
 dev-up-hdfs:
 	bash $(DOCKER_DIR)/scripts/up-hdfs.sh
 

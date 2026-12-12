@@ -63,6 +63,7 @@ make benchmark-replay-compare RUN_ID=dev-smoke-1
 
 Pipeline counters/gauges expose static labels:
 
+- `source` — `osm` or `github` on ingest workers (Phase 7; see [observability-ingestion.md](observability-ingestion.md))
 - `ingestion_mode` — `live` or `replay`
 - `replay_run_id` — set for replay workers and `replay-runner` (omitted for live)
 
