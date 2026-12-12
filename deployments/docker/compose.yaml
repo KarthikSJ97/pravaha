@@ -123,6 +123,8 @@ services:
       dockerfile: deployments/docker/Dockerfile.github-normalizer
     networks: [pravaha]
     env_file: .env
+    volumes:
+      - osm-checkpoint:/var/lib/pravaha
     ports:
       - "${PRAVAHA_GITHUB_NORMALIZER_HOST_PORT:-18095}:8080"
     environment:

@@ -40,6 +40,9 @@ func main() {
 
 	m := metrics.New(cfg.ServiceName)
 	m.SetGauge(cfg.WorkerEnabledMetric, gauge(cfg.WorkerEnabled))
+	if cfg.WorkerEnabled {
+		m.InitCounter(cfg.MetricQuarantineTotal)
+	}
 	srv := httpserver.New(cfg.HTTPAddr, log, healthHandler, m)
 
 	workerCtx, stopWorker := context.WithCancel(context.Background())

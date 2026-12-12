@@ -16,8 +16,7 @@ a dedicated normalizer service with its own consumer group (ADR 0008).
 - **Processor:** `src/processors/github-normalizer` HTTP service + optional Kafka consumer.
 - **Consumer group:** `pravaha-github-normalizer` (env `PRAVAHA_GITHUB_NORMALIZER_CONSUMER_GROUP`).
 - **Input topic:** `PRAVAHA_GITHUB_NORMALIZER_RAW_TOPIC` → `pravaha.github.raw.events`.
-- **Slice 5 behavior:** consume raw messages, increment `pravaha_github_normalizer_raw_messages_total`,
-  commit offsets; **no** envelope parse or normalized publish (slice 6).
+- **Slice 5 behavior:** consume raw messages, increment metrics, commit offsets (superseded by slice 6 full parse/publish).
 - **Raw event contract:** `src/contracts/github-event/v1` documents required GH Archive fields
   for parsing; see `docs/architecture/schemas/github-archive-events.md`.
 - **Dev Compose:** `github-normalizer` on host port `18095`; worker off by default.

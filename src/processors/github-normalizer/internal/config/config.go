@@ -2,6 +2,8 @@ package config
 
 import (
 	"errors"
+	"strconv"
+	"strings"
 
 	"github.com/KarthikSJ97/pravaha/src/internal/config"
 )
@@ -17,6 +19,19 @@ type Config struct {
 
 	WorkerEnabledMetric    string
 	MetricRawMessagesTotal string
+
+	KafkaClientID              string
+	KafkaRequiredAcks          string
+	MetricEventsPublishedTotal string
+	MetricPublishErrorsTotal   string
+	MetricParseErrorsTotal     string
+
+	CheckpointPath              string
+	QuarantinePath              string
+	QuarantineMaxPayloadBytes   int
+	MetricCheckpointSkipTotal   string
+	MetricCheckpointErrorsTotal string
+	MetricQuarantineTotal       string
 }
 
 // Load reads GitHub normalizer settings from the environment.
@@ -49,15 +64,65 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	metricEvents, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_EVENTS_PUBLISHED_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricPubErr, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_PUBLISH_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricParseErr, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_PARSE_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaClientID, err := config.RequireEnv("GITHUB_NORMALIZER_KAFKA_CLIENT_ID")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaAcks, err := config.RequireEnv("GITHUB_NORMALIZER_KAFKA_REQUIRED_ACKS")
+	if err != nil {
+		return Config{}, err
+	}
+	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
+		return Config{}, err
+	}
+	metricCkptSkip, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_CHECKPOINT_SKIP_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricCkptErr, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_CHECKPOINT_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricQuarantine, err := config.RequireEnv("METRIC_GITHUB_NORMALIZER_QUARANTINE_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	maxQuarantinePayload, err := requireInt("QUARANTINE_MAX_PAYLOAD_BYTES")
+	if err != nil {
+		return Config{}, err
+	}
 
 	return Config{
-		Common:                 common,
-		RawInputTopic:          rawIn,
-		NormalizedOutTopic:     normOut,
-		ConsumerGroup:          group,
-		WorkerEnabled:          workerEnabled,
-		WorkerEnabledMetric:    metricWorker,
-		MetricRawMessagesTotal: metricRaw,
+		Common:                      common,
+		RawInputTopic:               rawIn,
+		NormalizedOutTopic:          normOut,
+		ConsumerGroup:               group,
+		WorkerEnabled:               workerEnabled,
+		WorkerEnabledMetric:         metricWorker,
+		MetricRawMessagesTotal:      metricRaw,
+		MetricEventsPublishedTotal:  metricEvents,
+		MetricPublishErrorsTotal:    metricPubErr,
+		MetricParseErrorsTotal:      metricParseErr,
+		KafkaClientID:               kafkaClientID,
+		KafkaRequiredAcks:           kafkaAcks,
+		CheckpointPath:              strings.TrimSpace(config.EnvOptional("GITHUB_NORMALIZER_CHECKPOINT_PATH")),
+		QuarantinePath:              strings.TrimSpace(config.EnvOptional("GITHUB_NORMALIZER_QUARANTINE_PATH")),
+		QuarantineMaxPayloadBytes:   maxQuarantinePayload,
+		MetricCheckpointSkipTotal:   metricCkptSkip,
+		MetricCheckpointErrorsTotal: metricCkptErr,
+		MetricQuarantineTotal:       metricQuarantine,
 	}, nil
 }
 
@@ -78,5 +143,23 @@ func (c Config) WorkerConfigOK() error {
 	if c.NormalizedOutTopic == "" {
 		return errors.New("GITHUB_NORMALIZED_TOPIC is required when worker enabled")
 	}
+	if c.CheckpointPath == "" {
+		return errors.New("GITHUB_NORMALIZER_CHECKPOINT_PATH is required when GITHUB_NORMALIZER_WORKER_ENABLED=true")
+	}
+	if c.QuarantinePath == "" {
+		return errors.New("GITHUB_NORMALIZER_QUARANTINE_PATH is required when GITHUB_NORMALIZER_WORKER_ENABLED=true")
+	}
 	return nil
+}
+
+func requireInt(key string) (int, error) {
+	v, err := config.RequireEnv(key)
+	if err != nil {
+		return 0, err
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil {
+		return 0, err
+	}
+	return n, nil
 }

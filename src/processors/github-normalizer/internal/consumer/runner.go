@@ -5,11 +5,14 @@ import (
 	"log/slog"
 
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+	"github.com/KarthikSJ97/pravaha/src/internal/quarantine"
 	githubnorm "github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/parsercheckpoint"
+	"github.com/KarthikSJ97/pravaha/src/processors/github-normalizer/internal/publish"
 	"github.com/segmentio/kafka-go"
 )
 
-// Runner hosts the raw-topic consumer (normalized publish slice 6+).
+// Runner hosts the raw-topic consumer and normalized publisher.
 type Runner struct {
 	cfg githubnorm.Config
 	log *slog.Logger
@@ -30,7 +33,39 @@ func (r *Runner) Run(ctx context.Context) {
 		return
 	}
 
-	handler := NewHandler(r.cfg, r.log, r.met)
+	acks, err := githubnorm.ParseKafkaRequiredAcks(r.cfg.KafkaRequiredAcks)
+	if err != nil {
+		r.log.Error("kafka acks config invalid", "error", err)
+		<-ctx.Done()
+		return
+	}
+	pub, err := publish.NewKafkaPublisher(r.cfg, acks)
+	if err != nil {
+		r.log.Error("normalized publisher failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	defer func() {
+		if err := pub.Close(); err != nil {
+			r.log.Error("publisher close failed", "error", err)
+		}
+	}()
+
+	store, err := parsercheckpoint.OpenFile(r.cfg.CheckpointPath)
+	if err != nil {
+		r.log.Error("parser checkpoint store failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	qWriter, err := quarantine.NewWriter(r.cfg.QuarantinePath, r.cfg.QuarantineMaxPayloadBytes)
+	if err != nil {
+		r.log.Error("quarantine writer failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+
+	handler := NewHandler(r.cfg, r.log, r.met, pub, store, qWriter)
+
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:     r.cfg.KafkaBrokers,
 		GroupID:     r.cfg.ConsumerGroup,

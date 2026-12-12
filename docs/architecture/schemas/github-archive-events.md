@@ -17,7 +17,7 @@ on `pravaha.github.raw.events` is one JSON object (UTF-8) with the shape below.
 Optional fields such as `public` and `org` are passed through in the envelope `payload` JSON
 without requiring OSM-style `entity_type` / `operation` fields.
 
-## Envelope mapping (slice 6+)
+## Envelope mapping (implemented slice 6)
 
 - `source=github`
 - `source_event_id` ← `id`
