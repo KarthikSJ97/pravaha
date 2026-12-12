@@ -30,6 +30,12 @@ make dev-up-spark
 make spark-bronze-dry-run
 ```
 
+Spark History Server (completed `spark-submit` jobs): **http://localhost:18090**
+(`SPARK_HISTORY_HOST_PORT`). Cadence Web (http://localhost:18088) shows workflow
+start/watch; History shows Spark stages after the driver exits. Skip-path runs
+that never start a SparkSession do not appear. Inventory/retention `python3`
+jobs are not Spark apps.
+
 Replay bronze:
 
 ```bash

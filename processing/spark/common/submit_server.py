@@ -47,6 +47,10 @@ def extract_summary(stdout: str, limit: int = 32) -> list[str]:
     return out
 
 
+def spark_submit_head(spark_submit: str, master: str, name: str) -> list[str]:
+    return [spark_submit, "--master", master, "--name", name]
+
+
 def build_spark_argv(
     job_id: str,
     *,
@@ -60,10 +64,8 @@ def build_spark_argv(
     script = JOB_SCRIPTS.get(job_id)
     if not script:
         raise ValueError(f"unknown job_id {job_id!r}")
-    return [
-        spark_submit,
-        "--master",
-        master,
+    name = job_id if not run_id else f"{job_id}-{run_id}"
+    return spark_submit_head(spark_submit, master, name) + [
         script,
         "--hdfs-root",
         hdfs_root,
@@ -117,10 +119,8 @@ def build_job_argv(
             argv += ["--run-id", run_id]
         return argv
     if job_id == "osm-compact-apply":
-        return [
-            spark_submit,
-            "--master",
-            master,
+        name = job_id if not run_id else f"{job_id}-{run_id}"
+        return spark_submit_head(spark_submit, master, name) + [
             script,
             "--hdfs-root",
             hdfs_root,

@@ -36,7 +36,8 @@ class ArgvTest(unittest.TestCase):
         )
         self.assertEqual(argv[0], "/opt/spark/bin/spark-submit")
         self.assertIn("/opt/pravaha/processing/spark/osm/bronze_to_silver.py", argv)
-        self.assertIn("osm-bronze-to-silver", argv)
+        self.assertIn("--name", argv)
+        self.assertIn("osm-bronze-to-silver-r1", argv)
 
     def test_inventory(self):
         argv = submit_server.build_job_argv(

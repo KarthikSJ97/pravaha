@@ -48,7 +48,7 @@ dev-up-replay:
 	bash $(DOCKER_DIR)/scripts/up-replay.sh
 
 dev-up-spark:
-	bash $(DOCKER_DIR)/scripts/up-spark.sh spark-dev
+	bash $(DOCKER_DIR)/scripts/up-spark.sh
 
 dev-up-cadence:
 	bash $(DOCKER_DIR)/scripts/up-cadence.sh

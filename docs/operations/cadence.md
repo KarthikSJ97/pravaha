@@ -105,6 +105,7 @@ A second Cadence start with a **new** `run_id` on the same prefix/date should
 complete with `idempotent_skip=true`. Reusing the same Cadence `run_id` after
 success is rejected. Host gateway: http://localhost:18089/healthz
 (`SPARK_SUBMIT_HOST_PORT`). In-cluster the worker uses `http://spark-dev:18089`.
+Spark History Server (job stages after the driver exits): http://localhost:18090.
 
 ## Validation / reconciliation (slice 6)
 

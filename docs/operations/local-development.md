@@ -62,13 +62,14 @@ Endpoints (host):
 | Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`; `make dev-up-cadence`) |
 | Cadence worker | http://localhost:18087/readyz (`PRAVAHA_CADENCE_WORKER_HOST_PORT`) |
 | Spark submit gateway | http://localhost:18089/healthz (`SPARK_SUBMIT_HOST_PORT`; `make dev-up-spark`) |
+| Spark History Server | http://localhost:18090 (`SPARK_HISTORY_HOST_PORT`; completed `spark-submit` jobs) |
 
 ### Persistent data
 
 Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, Prometheus,
 and (when the Cadence profile is used) Cadence Postgres
 use named volumes (`kafka-data`, `osm-checkpoint`, `hdfs-data`, `prometheus-data`,
-`grafana-data`, `cadence-postgres-data`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
+`grafana-data`, `cadence-postgres-data`, `spark-events`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
 UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
 `PRAVAHA_HDFS_DEV_ROOT` (default `/hdfs`). If you see `permission denied` on
 `*.checkpoint.json.tmp`, rebuild both images and recreate services, or run once as root:

@@ -28,6 +28,7 @@ optionally verifies TCP connectivity to configured brokers.
 - Optional `compose.spark.yaml` + `make dev-up-spark` — Spark local-mode on `hdfs-data`
   (Phase 5 slice 5: `spark-dev` also serves the Compose-only submit gateway on
   `18089` for `SparkETLWorkflow`; `make spark-osm-*` still uses `compose run`).
+  Spark History Server is http://localhost:18090 (`spark-history`).
 
 **Includes (Phase 5 slice 1):**
 

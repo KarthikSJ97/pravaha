@@ -112,6 +112,7 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_METRIC_CADENCE_WORKER_ENABLED` | Gauge name for worker enabled |
 | `PRAVAHA_SPARK_SUBMIT_URL` | Spark submit gateway (host `http://localhost:18089`; Compose worker uses `http://spark-dev:18089`) |
 | `SPARK_SUBMIT_HOST_PORT` | Host map for the spark-dev submit gateway (`18089` in-cluster) |
+| `SPARK_HISTORY_HOST_PORT` | Spark History Server UI (default `18090`) |
 
 ## Metrics
 

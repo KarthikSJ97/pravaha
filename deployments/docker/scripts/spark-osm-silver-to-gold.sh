@@ -9,12 +9,13 @@ INGEST_DATE="${INGEST_DATE:?INGEST_DATE is required (YYYY-MM-DD)}"
 JOB_ID="${JOB_ID:-osm-silver-to-gold}"
 RUN_ID="${RUN_ID:?RUN_ID is required}"
 COMPOSE=(docker compose -f compose.yaml -f compose.spark.yaml --profile spark)
-"${COMPOSE[@]}" up -d spark-dev
+"${COMPOSE[@]}" up -d spark-dev spark-history
 
 "${COMPOSE[@]}" run --rm --no-deps \
   --entrypoint /opt/spark/bin/spark-submit \
   spark-dev \
   --master "local[2]" \
+  --name "${JOB_ID}-${RUN_ID}" \
   "/opt/pravaha/processing/spark/osm/silver_to_gold.py" \
   --hdfs-root "${HDFS_ROOT}" \
   --path-prefix "${PATH_PREFIX}" \

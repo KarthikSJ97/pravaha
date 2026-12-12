@@ -18,7 +18,7 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 
 **Slice 5:** `silver_to_gold.py` Gold `event_counts`; `make spark-osm-silver-to-gold` and `make spark-osm-gold-query`.
 
-**Phase 5 slice 5:** Compose submit gateway `common/submit_server.py` on `spark-dev:18089` for Cadence `SparkETLWorkflow` (ADR 0020).
+**Phase 5 slice 5:** Compose submit gateway `common/submit_server.py` on `spark-dev:18089` for Cadence `SparkETLWorkflow` (ADR 0020). Spark History Server: http://localhost:18090.
 
 **Slice 6:** DQ/metrics report `*.dq.json` next to each `spark-etl-run` manifest (`common/dq_report.py`).
 
