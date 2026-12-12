@@ -18,6 +18,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0011](0011-hdfs-commit-manifest.md) | HDFS batch commit manifest and sink checkpoint | Accepted |
 | [0012](0012-osm-quarantine-phase2.md) | OSM quarantine (normalizer + HDFS sink) | Accepted |
 | [0013](0013-replay-namespace-isolation.md) | Replay namespace isolation (Phase 3) | Accepted |
+| [0014](0014-bronze-silver-gold-layout.md) | Bronze / Silver / Gold HDFS layout (Phase 4) | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

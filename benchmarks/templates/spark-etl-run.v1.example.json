@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "job_id": "osm-bronze-to-silver",
+  "run_id": "run-20261212T120000Z",
+  "transformation_version": "v0",
+  "status": "committed",
+  "started_at": "2026-12-12T12:00:00Z",
+  "finished_at": "2026-12-12T12:05:00Z",
+  "input": {
+    "layer": "bronze",
+    "source": "osm",
+    "envelope_schema_version": 1,
+    "batch_ids": ["0123456789abcdef"],
+    "bronze_manifest_paths": [
+      "pravaha/metadata/manifests/normalized/osm/0123456789abcdef.manifest.json"
+    ]
+  },
+  "output": {
+    "layer": "silver",
+    "dataset": "normalized_events",
+    "data_path": "pravaha/silver/osm/normalized_events/ingest_date=2026-12-12/part-0001.parquet",
+    "manifest_path": "pravaha/metadata/manifests/silver/osm/normalized_events/run-20261212T120000Z.manifest.json"
+  },
+  "counts": {
+    "input_records": 1000,
+    "accepted": 998,
+    "rejected": 0,
+    "quarantined": 2
+  }
+}

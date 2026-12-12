@@ -16,13 +16,13 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 1 | OSM ingestion foundation | **Complete** |
 | 2 | Normalization and durable HDFS landing | **Complete** |
 | 3 | Genuine-data replay and throughput benchmarks | **Complete** |
-| 4 | Distributed processing with Spark | Planned |
+| 4 | Distributed processing with Spark | **In progress** |
 | 5 | Cadence orchestration | Planned |
 | 6 | Query layer | Planned |
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 4 — distributed processing with Spark (`PROJECT_CONTEXT.md`).
+**Current work:** Phase 4 slice 2 — dev Spark profile and Bronze read (`docs/operations/phase-4-plan.md`).
 
 ## Repository layout
 
@@ -34,6 +34,7 @@ pravaha/
     processors/osm-normalizer/  # OSM raw → normalized (Phase 2)
     sinks/osm-hdfs/             # normalized → HDFS dev landing (Phase 2)
     replay-runner/              # genuine-data replay to isolated topics (Phase 3)
+  processing/spark/             # Spark ETL jobs (Phase 4+)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
   docs/
@@ -68,6 +69,8 @@ Documentation:
 - [Phase 3 plan](docs/operations/phase-3-plan.md)
 - [Benchmarking](docs/operations/benchmarking.md)
 - [Phase 3 exit criteria](docs/operations/phase-3-exit-criteria.md)
+- [Phase 4 plan](docs/operations/phase-4-plan.md)
+- [Spark ETL](docs/operations/spark-etl.md)
 - [OSM Karnataka bootstrap](docs/operations/osm-karnataka-bootstrap.md)
 
 ## License

@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios spark-etl-print-paths
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -91,3 +91,10 @@ benchmark-scenarios:
 	$(MAKE) benchmark-scenario SCENARIO=baseline
 	$(MAKE) benchmark-scenario SCENARIO=burst
 	$(MAKE) benchmark-scenario SCENARIO=recovery
+
+spark-etl-print-paths:
+	$(GO) run ./src/tools/spark-etl-print-paths \
+		-path-prefix "$(or $(PATH_PREFIX),)" \
+		-job-id "$(or $(JOB_ID),osm-bronze-to-silver)" \
+		-run-id "$(or $(RUN_ID),example-run)" \
+		-batch-id "$(or $(BATCH_ID),examplebatch)"

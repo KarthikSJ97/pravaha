@@ -25,3 +25,11 @@ High-level flows from `PROJECT_CONTEXT.md` §6, abbreviated for navigation.
 
 Replay uses isolated topics, checkpoints, and HDFS namespaces via `replay_run_id`.
 Accelerated replay throughput is reported separately from live source rates.
+
+## Spark ETL (Phase 4+)
+
+1. Select bounded **Bronze** batches via sink commit manifests (ADR 0011).
+2. Run Spark job; write **Silver** / **Gold** with deterministic paths (ADR 0014).
+3. Record `spark-etl-run` manifest; commit processing checkpoint only after output finalize.
+
+See [spark-etl.md](../operations/spark-etl.md).

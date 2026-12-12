@@ -1,0 +1,57 @@
+package lakepaths
+
+import (
+	"fmt"
+	"strings"
+)
+
+const (
+	LayerBronze = "bronze"
+	LayerSilver = "silver"
+	LayerGold   = "gold"
+)
+
+func lakeRoot(pathPrefix string) string {
+	if strings.TrimSpace(pathPrefix) == "" {
+		return "pravaha"
+	}
+	return strings.Trim(strings.TrimSpace(pathPrefix), "/")
+}
+
+// BronzeNormalizedOSMDataPath is the Phase 2 sink data path (ADR 0014 bronze alias).
+func BronzeNormalizedOSMDataPath(pathPrefix, ingestDate, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/normalized/osm/ingest_date=%s/batch-%s.ndjson",
+		root, ingestDate, batchID)
+}
+
+// BronzeNormalizedOSMManifestPath is the Phase 2 sink manifest path.
+func BronzeNormalizedOSMManifestPath(pathPrefix, batchID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/normalized/osm/%s.manifest.json", root, batchID)
+}
+
+// SilverOSMDataPath is a deterministic Silver partition file (format decided in Spark slice).
+func SilverOSMDataPath(pathPrefix, dataset, ingestDate, partID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/silver/osm/%s/ingest_date=%s/part-%s.parquet",
+		root, dataset, ingestDate, partID)
+}
+
+// SilverOSMRunManifestPath stores per-ETL-run metadata under metadata/manifests.
+func SilverOSMRunManifestPath(pathPrefix, dataset, runID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/silver/osm/%s/%s.manifest.json", root, dataset, runID)
+}
+
+// GoldOSMDatasetRoot is the root directory for a Gold dataset (partitions in later slices).
+func GoldOSMDatasetRoot(pathPrefix, dataset string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/gold/osm/%s", root, dataset)
+}
+
+// SparkETLRunManifestPath is the canonical Spark job run record (contract v1).
+func SparkETLRunManifestPath(pathPrefix, jobID, runID string) string {
+	root := lakeRoot(pathPrefix)
+	return fmt.Sprintf("%s/metadata/manifests/spark-etl/%s/%s.manifest.json", root, jobID, runID)
+}

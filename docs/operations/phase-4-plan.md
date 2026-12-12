@@ -1,0 +1,33 @@
+# Phase 4 delivery plan
+
+Goal: distributed Spark ETL on **committed Bronze** inputs with Silver/Gold outputs,
+manifests, and reconciliation (`PROJECT_CONTEXT.md` Phase 4).
+
+## Slices
+
+| Slice | Scope | Done when |
+|-------|--------|-----------|
+| **1** | ADR 0014, lake path helpers, `spark-etl-run` manifest v1, `processing/spark/` skeleton | `go test ./src/internal/lakepaths/... ./src/contracts/spark-etl-run/v1/...` |
+| **2** | Dev Spark runtime profile (Compose), read Bronze NDJSON locally | Documented job dry-run on dev volume |
+| **3** | OSM bronze→silver job (schema validate, quarantine, deterministic paths) | Silver files + ETL manifest; counts reconcile |
+| **4** | Curated processing checkpoint + idempotent retry | Re-run does not double-publish committed Silver |
+| **5** | OSM silver→gold (first query-oriented dataset) | Gold schema doc + sample query path |
+| **6** | Spark metrics / data-quality report hook | Report artifact alongside ETL manifest |
+| **7** | Compaction / small-file notes + optional job stub | ADR or doc; not required for minimal exit |
+| **8** | Phase 4 exit criteria + README **Complete** | [PROJECT_CONTEXT.md](../../PROJECT_CONTEXT.md) Phase 4 checklist |
+
+## Scope notes
+
+- **Bronze** aliases Phase 2 `pravaha/normalized/osm/…` landing (ingestion-owned).
+- **Spark** does not replace Go normalizer or hdfs-sink in Phase 4.
+- Ingestion replay namespaces (ADR 0013) may mirror Silver/Gold under the same prefix for benchmarks.
+
+## Slice 1 verification
+
+```bash
+go test -race -count=1 ./src/internal/lakepaths/... ./src/contracts/spark-etl-run/v1/...
+make spark-etl-print-paths
+make spark-etl-print-paths PATH_PREFIX=pravaha/replay/run_id=dev-smoke-1
+```
+
+Read [ADR 0014](../architecture/adr/0014-bronze-silver-gold-layout.md).
