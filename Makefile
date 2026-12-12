@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-up-replay dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke replay-chain-smoke benchmark-replay-dry-run benchmark-replay-report benchmark-scenario benchmark-scenarios
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -82,3 +82,12 @@ benchmark-replay-report:
 	@test -n "$(RUN_ID)" || (echo "RUN_ID is required" >&2; exit 2)
 	@test -n "$(REPORT_OUT)" || (echo "REPORT_OUT is required" >&2; exit 2)
 	$(GO) run ./src/tools/benchmark-replay-report -run-id "$(RUN_ID)" -report-out "$(REPORT_OUT)"
+
+benchmark-scenario:
+	@test -n "$(SCENARIO)" || (echo "SCENARIO is required (baseline|burst|recovery)" >&2; exit 2)
+	bash benchmarks/scripts/run-scenario.sh "$(SCENARIO)"
+
+benchmark-scenarios:
+	$(MAKE) benchmark-scenario SCENARIO=baseline
+	$(MAKE) benchmark-scenario SCENARIO=burst
+	$(MAKE) benchmark-scenario SCENARIO=recovery

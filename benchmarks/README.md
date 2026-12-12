@@ -26,4 +26,7 @@ BENCHMARK_SKIP_RUN=true make benchmark-replay-dry-run
 
 Contract: `src/contracts/benchmark-report/v1`. Collector: `src/tools/benchmark-replay-report`.
 
-See [docs/operations/benchmarking.md](../docs/operations/benchmarking.md).
+Scenario profiles (slice 6): `scenarios/` — `make benchmark-scenario SCENARIO=baseline`.
+
+See [docs/operations/benchmarking.md](../docs/operations/benchmarking.md) and
+[phase-3-exit-criteria.md](../docs/operations/phase-3-exit-criteria.md).

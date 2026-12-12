@@ -17,7 +17,24 @@ type Report struct {
 	Dataset        DatasetSummary   `json:"dataset"`
 	Metrics        MetricsSnapshot  `json:"metrics"`
 	Reconciliation Reconciliation   `json:"reconciliation"`
+	Scenario       string           `json:"scenario,omitempty"`
+	ReplayTuning   *ReplayTuning    `json:"replay_tuning,omitempty"`
+	Recovery       *RecoveryOutcome `json:"recovery,omitempty"`
 	Environment    map[string]string `json:"environment,omitempty"`
+}
+
+// ReplayTuning records runner pacing for the benchmark.
+type ReplayTuning struct {
+	MessagesPerSecond float64 `json:"messages_per_second"`
+	SpeedMultiplier   float64 `json:"speed_multiplier"`
+}
+
+// RecoveryOutcome documents backlog drain checks (recovery scenario).
+type RecoveryOutcome struct {
+	PausedService    string `json:"paused_service"`
+	PublishWhilePaused bool `json:"publish_while_paused"`
+	BacklogDrained   bool   `json:"backlog_drained"`
+	Notes            string `json:"notes,omitempty"`
 }
 
 type RunRef struct {

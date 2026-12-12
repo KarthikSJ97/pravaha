@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "recovery",
+  "title": "Recovery after backlog",
+  "description": "Pause normalizer-replay, publish raw units to Kafka, resume and drain to HDFS.",
+  "run_id": "scenario-recovery",
+  "dataset_ref": "benchmarks/datasets/osm/dev-smoke-1/manifest.json",
+  "dataset_manifest_container": "/datasets/osm/dev-smoke-1/manifest.json",
+  "replay_messages_per_second": 20,
+  "replay_speed_multiplier": 2,
+  "wait_seconds_after_publish": 10,
+  "recovery": {
+    "pause_container": "osm-normalizer-replay",
+    "pause_seconds": 10,
+    "publish_while_paused": true,
+    "drain_wait_seconds": 25
+  }
+}

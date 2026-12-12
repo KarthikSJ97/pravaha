@@ -97,4 +97,17 @@ Report-only:
 make benchmark-replay-report RUN_ID=dev-smoke-1 REPORT_OUT=benchmarks/reports/dev-smoke-1.json
 ```
 
-Slice 6 adds baseline / burst / recovery scenarios and Phase 3 exit criteria.
+## Scenarios (slice 6)
+
+| Scenario | Command | Isolated `run_id` |
+|----------|---------|-------------------|
+| Baseline | `make benchmark-scenario SCENARIO=baseline` | `scenario-baseline` |
+| Burst | `make benchmark-scenario SCENARIO=burst` | `scenario-burst` |
+| Recovery | `make benchmark-scenario SCENARIO=recovery` | `scenario-recovery` |
+
+Definitions: `benchmarks/scenarios/`. All three: `make benchmark-scenarios`.
+
+`osm-hdfs-sink-replay` uses `PRAVAHA_OSM_HDFS_SINK_REPLAY_BATCH_MAX_RECORDS=1` so single-unit
+datasets commit without filling a 1000-record batch (live sink unchanged).
+
+Exit checklist: [phase-3-exit-criteria.md](phase-3-exit-criteria.md).

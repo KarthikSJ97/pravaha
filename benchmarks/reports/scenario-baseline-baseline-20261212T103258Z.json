@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-12T10:33:55.740262Z",
+  "run": {
+    "run_id": "scenario-baseline",
+    "mode": "replay",
+    "run_manifest_path": "benchmarks/runs/scenario-baseline.manifest.json",
+    "raw_topic": "pravaha.replay.scenario-baseline.osm.raw.replication",
+    "normalized_topic": "pravaha.replay.scenario-baseline.osm.normalized.events",
+    "hdfs_root_prefix": "pravaha/replay/run_id=scenario-baseline"
+  },
+  "dataset": {
+    "ref": "benchmarks/datasets/osm/dev-smoke-1/manifest.json",
+    "unit_count": 1
+  },
+  "metrics": {
+    "runner_messages_published": 1,
+    "runner_publish_errors": 0,
+    "normalizer_raw_messages": 3,
+    "normalizer_events_published": 9,
+    "normalizer_parse_errors": 0,
+    "normalizer_quarantine": 0,
+    "hdfs_batches_committed": 0,
+    "hdfs_records_committed": 0,
+    "hdfs_land_errors": 0,
+    "hdfs_quarantine": 0
+  },
+  "reconciliation": {
+    "dataset_units": 1,
+    "runner_published": 1,
+    "hdfs_records_committed": 0,
+    "pipeline_complete": false,
+    "notes": "Replay topic may include units from earlier runs; compare dataset_units to runner delta, not normalizer raw_messages total."
+  },
+  "scenario": "baseline",
+  "replay_tuning": {
+    "messages_per_second": 10,
+    "speed_multiplier": 1
+  },
+  "environment": {
+    "normalizer_metrics_url": "http://127.0.0.1:18093/metrics",
+    "runner_metrics_url": "http://127.0.0.1:18085/metrics",
+    "sink_metrics_url": "http://127.0.0.1:18086/metrics",
+    "host": "Darwin 25.6.0 arm64",
+    "scenario_profile": "baseline"
+  }
+}

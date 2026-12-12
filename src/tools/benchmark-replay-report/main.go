@@ -26,6 +26,11 @@ func main() {
 	runnerURL := flag.String("runner-metrics", "http://127.0.0.1:18085/metrics", "replay-runner /metrics URL")
 	normalizerURL := flag.String("normalizer-metrics", "http://127.0.0.1:18093/metrics", "osm-normalizer-replay /metrics URL")
 	sinkURL := flag.String("sink-metrics", "http://127.0.0.1:18086/metrics", "osm-hdfs-sink-replay /metrics URL")
+	scenarioID := flag.String("scenario", "", "scenario profile id (baseline, burst, recovery)")
+	replayMPS := flag.Float64("replay-mps", 0, "replay messages per second (report metadata)")
+	replayMult := flag.Float64("replay-speed-multiplier", 0, "replay speed multiplier (report metadata)")
+	recoveryPaused := flag.String("recovery-paused-service", "", "recovery scenario: paused service name")
+	recoveryPublishPaused := flag.Bool("recovery-publish-while-paused", false, "recovery scenario: published while paused")
 	flag.Parse()
 
 	if *runID == "" || *reportOut == "" {
@@ -91,6 +96,21 @@ func main() {
 			"normalizer_metrics_url": *normalizerURL,
 			"sink_metrics_url":       *sinkURL,
 		},
+		Scenario: *scenarioID,
+	}
+	if *replayMPS > 0 && *replayMult > 0 {
+		rep.ReplayTuning = &report.ReplayTuning{
+			MessagesPerSecond: *replayMPS,
+			SpeedMultiplier:   *replayMult,
+		}
+	}
+	if *recoveryPaused != "" {
+		rep.Recovery = &report.RecoveryOutcome{
+			PausedService:      *recoveryPaused,
+			PublishWhilePaused: *recoveryPublishPaused,
+			BacklogDrained:     rep.Reconciliation.PipelineComplete,
+			Notes:              "backlog_drained mirrors reconciliation.pipeline_complete at report time.",
+		}
 	}
 
 	if err := report.WriteFile(*reportOut, rep); err != nil {

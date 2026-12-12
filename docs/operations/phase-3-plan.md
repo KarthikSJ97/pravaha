@@ -122,3 +122,22 @@ ls -la benchmarks/runs/dev-smoke-1.manifest.json benchmarks/reports/
 
 Expect `reconciliation.pipeline_complete: true` in the report when runner, normalizer-replay,
 and hdfs-sink-replay have counters greater than zero. Template: `benchmarks/templates/replay-benchmark-report.v1.example.json`.
+
+## Slice 6 verification
+
+```bash
+go test -race -count=1 ./src/contracts/benchmark-scenario/v1/...
+make benchmark-scenario SCENARIO=baseline
+```
+
+Optional full profile sign-off:
+
+```bash
+make benchmark-scenarios
+```
+
+Check each report under `benchmarks/reports/scenario-*` for `scenario`, `replay_tuning`,
+and `reconciliation.pipeline_complete`. Recovery reports should include `recovery.backlog_drained`.
+
+Phase 3 exit checklist: [phase-3-exit-criteria.md](phase-3-exit-criteria.md). When signed off,
+set README Phase 3 to **Complete**.

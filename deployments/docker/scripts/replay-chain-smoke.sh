@@ -13,8 +13,7 @@ bash scripts/replay-smoke.sh
 
 NORM_PORT="${PRAVAHA_OSM_NORMALIZER_REPLAY_HOST_PORT:-18093}"
 SINK_PORT="${PRAVAHA_OSM_HDFS_SINK_REPLAY_HOST_PORT:-18086}"
-echo "Waiting for replay pipeline..."
-sleep 10
+bash ../../benchmarks/scripts/wait-replay-pipeline.sh "${RUN_ID}" "${BENCHMARK_PIPELINE_TIMEOUT:-120}" || true
 
 echo "--- replay-runner ---"
 curl -sf "http://localhost:${PRAVAHA_REPLAY_RUNNER_HOST_PORT:-18085}/metrics" \
