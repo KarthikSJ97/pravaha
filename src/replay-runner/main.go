@@ -13,6 +13,7 @@ import (
 	"github.com/KarthikSJ97/pravaha/src/internal/kafkaready"
 	"github.com/KarthikSJ97/pravaha/src/internal/logging"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+	"github.com/KarthikSJ97/pravaha/src/internal/replay"
 	runnerconfig "github.com/KarthikSJ97/pravaha/src/replay-runner/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/replay-runner/internal/runner"
 )
@@ -38,7 +39,7 @@ func main() {
 		return cfg.WorkerConfigOK()
 	})
 
-	m := metrics.New(cfg.ServiceName)
+	m := metrics.NewWithIngestion(cfg.ServiceName, replay.ModeReplay, cfg.RunID)
 	m.SetGauge(cfg.WorkerEnabledMetric, gauge(cfg.WorkerEnabled))
 	if cfg.WorkerEnabled {
 		m.InitCounter(cfg.MetricMessagesPublished)

@@ -50,4 +50,39 @@ Hosts: normalizer replay **18093**, sink replay **18086** (override via `.env`).
 
 Normalized events include `replay_run_id` in the envelope when the normalizer runs in replay mode.
 
-Slice 5+ adds benchmark report artifacts; slice 4 adds ingestion-mode metric labels.
+## Metrics and Prometheus (slice 4)
+
+Pipeline counters/gauges expose static labels:
+
+- `ingestion_mode` — `live` or `replay`
+- `replay_run_id` — set for replay workers and `replay-runner` (omitted for live)
+
+Example after `make replay-chain-smoke`:
+
+```bash
+curl -s http://localhost:18093/metrics | grep ingestion_mode
+curl -s http://localhost:18083/metrics | grep ingestion_mode
+```
+
+PromQL (rate over replay only):
+
+```promql
+sum(rate(pravaha_osm_normalizer_events_published_total{ingestion_mode="replay"}[5m]))
+```
+
+Compare live vs replay throughput:
+
+```promql
+sum by (ingestion_mode) (rate(pravaha_osm_normalizer_events_published_total[5m]))
+sum by (ingestion_mode) (rate(pravaha_osm_hdfs_sink_records_committed_total[5m]))
+```
+
+Replay runner publish rate (always `ingestion_mode="replay"`):
+
+```promql
+sum by (replay_run_id) (rate(pravaha_replay_runner_messages_published_total[5m]))
+```
+
+In Grafana (http://localhost:13000), use the same expressions on the Prometheus datasource.
+
+Slice 5+ adds benchmark report artifacts under `benchmarks/`.

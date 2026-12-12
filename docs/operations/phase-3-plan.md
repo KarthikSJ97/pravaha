@@ -91,3 +91,17 @@ docker compose -f deployments/docker/compose.yaml exec osm-hdfs-sink-replay \
 ```
 
 Live `osm-normalizer` / `osm-hdfs-sink` must keep consuming `pravaha.osm.*` with unchanged checkpoint paths under `/var/lib/pravaha` and `/hdfs/pravaha/` (no `replay/` segment).
+
+## Slice 4 verification
+
+```bash
+go test -race -count=1 ./src/internal/metrics/...
+make dev-up-replay
+curl -s http://localhost:18083/metrics | grep -E 'ingestion_mode="live"'
+curl -s http://localhost:18093/metrics | grep -E 'ingestion_mode="replay",replay_run_id='
+curl -s http://localhost:18085/metrics | grep -E 'ingestion_mode="replay"'
+```
+
+In Prometheus (http://localhost:9090), confirm `pravaha_osm_normalizer_events_published_total`
+has both `ingestion_mode="live"` and `ingestion_mode="replay"` series when live and replay
+workers have processed data. See [benchmarking.md](benchmarking.md) for PromQL examples.
