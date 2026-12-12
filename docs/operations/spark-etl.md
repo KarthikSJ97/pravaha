@@ -20,4 +20,22 @@ Spark job runs use `src/contracts/spark-etl-run/v1` and paths from `src/internal
 make spark-etl-print-paths
 ```
 
+## Spark dev profile (slice 2)
+
+Compose profile `spark` mounts the same `hdfs-data` volume as `osm-hdfs-sink` and runs
+PySpark in local mode:
+
+```bash
+make dev-up-spark
+make spark-bronze-dry-run
+```
+
+Replay bronze:
+
+```bash
+make spark-bronze-dry-run PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+```
+
+Job script: `processing/spark/osm/bronze_read_dry_run.py`.
+
 Delivery: [phase-4-plan.md](phase-4-plan.md).

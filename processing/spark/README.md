@@ -10,4 +10,6 @@ Distributed ETL jobs: **Bronze → Silver → Gold** per [ADR 0014](../../docs/a
 **Inputs:** committed Bronze batches from `osm-hdfs-sink` (NDJSON + sink manifest).  
 **Outputs:** Silver/Gold under `pravaha/silver/…` and `pravaha/gold/…` with Spark ETL run manifests (`src/contracts/spark-etl-run/v1`).
 
-Local dev Spark (Compose profile) lands in Phase 4 slice 2. See [phase-4-plan.md](../../docs/operations/phase-4-plan.md).
+**Slice 2:** `compose.spark.yaml` profile `spark`, `bronze_read_dry_run.py`, `make spark-bronze-dry-run`.
+
+See [phase-4-plan.md](../../docs/operations/phase-4-plan.md) and [spark-etl.md](../../docs/operations/spark-etl.md).

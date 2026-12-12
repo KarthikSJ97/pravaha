@@ -1,0 +1,21 @@
+# Dev Spark local-mode profile (Phase 4 slice 2). Shares hdfs-data with osm-hdfs-sink.
+#   docker compose -f compose.yaml -f compose.spark.yaml --profile spark up -d spark-dev
+#   make spark-bronze-dry-run
+
+services:
+  spark-dev:
+    profiles: [spark]
+    image: apache/spark:3.5.3-scala2.12-java17-python3-ubuntu
+    networks: [pravaha]
+    user: "0:0"
+    volumes:
+      - hdfs-data:/hdfs:ro
+      - ../../processing/spark:/opt/pravaha/processing/spark:ro
+    working_dir: /opt/pravaha
+    command: ["tail", "-f", "/dev/null"]
+    healthcheck:
+      test: ["CMD-SHELL", "test -x /opt/spark/bin/spark-submit"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

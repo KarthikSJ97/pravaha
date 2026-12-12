@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 4 slice 2 — dev Spark profile and Bronze read (`docs/operations/phase-4-plan.md`).
+**Current work:** Phase 4 slice 3 — bronze→silver Spark job (`docs/operations/phase-4-plan.md`).
 
 ## Repository layout
 

@@ -6,3 +6,5 @@ Planned jobs (Phase 4):
 2. **silver-to-gold** — aggregations and query-oriented datasets (later slices).
 
 Job run metadata: `src/contracts/spark-etl-run/v1`.
+
+**Slice 2 dry-run:** `bronze_read_dry_run.py` — `make spark-bronze-dry-run`.

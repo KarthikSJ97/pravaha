@@ -31,3 +31,15 @@ make spark-etl-print-paths PATH_PREFIX=pravaha/replay/run_id=dev-smoke-1
 ```
 
 Read [ADR 0014](../architecture/adr/0014-bronze-silver-gold-layout.md).
+
+## Slice 2 verification
+
+Bronze data must exist on the `hdfs-data` volume (e.g. after `make replay-chain-smoke` or live sink).
+
+```bash
+make dev-up-spark
+make spark-bronze-dry-run
+make spark-bronze-dry-run PATH_PREFIX=pravaha/replay/run_id=scenario-baseline
+```
+
+Expect `bronze_record_count` greater than zero. See [spark-etl.md](spark-etl.md).
