@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "dataset_id": "unit-test",
+  "units": [
+    {
+      "sequence": 1,
+      "relative_path": "unit.osc.xml",
+      "payload_format": "osm.osc"
+    }
+  ]
+}

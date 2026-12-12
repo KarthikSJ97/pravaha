@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osmChange version="0.6" generator="test">
+  <create>
+    <node id="1" version="1" lat="0" lon="0"/>
+  </create>
+</osmChange>

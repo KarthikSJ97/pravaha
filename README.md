@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 3 slice 1 — replay namespace + benchmark manifest (`docs/operations/phase-3-plan.md`).
+**Current work:** Phase 3 slice 3 — replay profile env overrides (`docs/operations/phase-3-plan.md`).
 
 ## Repository layout
 
@@ -33,6 +33,7 @@ pravaha/
     connectors/osm/       # OSM connector (Phase 1)
     processors/osm-normalizer/  # OSM raw → normalized (Phase 2)
     sinks/osm-hdfs/             # normalized → HDFS dev landing (Phase 2)
+    replay-runner/              # genuine-data replay to isolated topics (Phase 3)
     internal/             # service libraries (config, health, metrics, …)
     contracts/            # event envelope and future schemas
   docs/

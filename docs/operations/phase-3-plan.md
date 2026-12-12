@@ -36,3 +36,26 @@ make replay-print-topics RUN_ID=dev-smoke-1
 ```
 
 See [ADR 0013](../architecture/adr/0013-replay-namespace-isolation.md).
+
+## Slice 2 verification
+
+```bash
+make sync-env
+make test
+go test -race -count=1 ./src/replay-runner/... ./src/contracts/replay-dataset/v1/...
+make build-replay-runner
+```
+
+Smoke publish to isolated topic (worker on briefly):
+
+```bash
+# in .env: PRAVAHA_REPLAY_RUNNER_WORKER_ENABLED=true, matching REPLAY_RUN_ID + dataset path
+docker compose -f deployments/docker/compose.yaml up -d --build replay-runner
+curl -s http://localhost:18085/metrics | grep pravaha_replay_runner_messages
+docker compose -f deployments/docker/compose.yaml exec kafka \
+  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep pravaha.replay
+```
+
+Or `make replay-smoke` (sets worker enabled for the container recreate).
+
+Dataset sample: `benchmarks/datasets/osm/dev-smoke-1/`.

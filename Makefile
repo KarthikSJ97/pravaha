@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics
+.PHONY: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner build-all test vet lint sync-env docker-build dev-up dev-up-hdfs dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align replay-print-topics replay-smoke
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -15,7 +15,10 @@ build-osm-normalizer:
 build-osm-hdfs-sink:
 	$(GO) build -o bin/osm-hdfs-sink ./src/sinks/osm-hdfs
 
-build-all: build build-osm build-osm-normalizer build-osm-hdfs-sink
+build-replay-runner:
+	$(GO) build -o bin/replay-runner ./src/replay-runner
+
+build-all: build build-osm build-osm-normalizer build-osm-hdfs-sink build-replay-runner
 
 test:
 	$(GO) test ./src/...
@@ -60,3 +63,6 @@ osm-bootstrap-align:
 replay-print-topics:
 	@test -n "$(RUN_ID)" || (echo "RUN_ID is required, e.g. make replay-print-topics RUN_ID=dev-smoke-1" >&2; exit 2)
 	$(GO) run ./src/tools/replay-print-topics -run-id "$(RUN_ID)" -mode "$(or $(MODE),replay)"
+
+replay-smoke:
+	bash $(DOCKER_DIR)/scripts/replay-smoke.sh

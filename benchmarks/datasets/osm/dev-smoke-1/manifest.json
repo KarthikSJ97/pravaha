@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "dataset_id": "dev-smoke-1",
+  "units": [
+    {
+      "sequence": 99001,
+      "relative_path": "units/seq-99001.osc.xml",
+      "payload_format": "osm.osc"
+    }
+  ]
+}

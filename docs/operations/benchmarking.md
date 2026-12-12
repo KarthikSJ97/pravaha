@@ -22,4 +22,12 @@ make replay-print-topics RUN_ID=dev-smoke-1
 - [phase-3-plan.md](phase-3-plan.md) — delivery slices
 - [ADR 0013](../architecture/adr/0013-replay-namespace-isolation.md) — naming rules
 
-Replay runner, scripts, and dashboards land in later Phase 3 slices.
+## Replay runner (slice 2)
+
+`replay-runner` reads a [replay dataset manifest](../../src/contracts/replay-dataset/v1/manifest.go)
+and publishes units to `pravaha.replay.<run_id>.osm.raw.replication` at
+`PRAVAHA_REPLAY_MESSAGES_PER_SECOND` × `PRAVAHA_REPLAY_SPEED_MULTIPLIER`.
+
+Default dev dataset: `benchmarks/datasets/osm/dev-smoke-1/`.
+
+Later slices add replay-mode env for normalizer/sink and benchmark reports.

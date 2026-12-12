@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osmChange version="0.6" generator="test">
+  <create>
+    <node id="100" version="1" lat="12.97" lon="77.59">
+      <tag k="amenity" v="cafe"/>
+    </node>
+  </create>
+  <modify>
+    <way id="200" version="3">
+      <nd ref="100"/>
+    </way>
+  </modify>
+  <delete>
+    <relation id="300" version="2"/>
+  </delete>
+</osmChange>
