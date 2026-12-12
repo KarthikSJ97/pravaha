@@ -5,11 +5,12 @@ import (
 	"log/slog"
 
 	normconfig "github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/publish"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	"github.com/segmentio/kafka-go"
 )
 
-// Runner hosts the raw-topic consumer (parse/publish in Phase 2 slice 2+).
+// Runner hosts the raw-topic consumer and normalized publisher.
 type Runner struct {
 	cfg normconfig.Config
 	log *slog.Logger
@@ -28,6 +29,26 @@ func (r *Runner) Run(ctx context.Context) {
 		<-ctx.Done()
 		return
 	}
+
+	acks, err := normconfig.ParseKafkaRequiredAcks(r.cfg.KafkaRequiredAcks)
+	if err != nil {
+		r.log.Error("kafka acks config invalid", "error", err)
+		<-ctx.Done()
+		return
+	}
+	pub, err := publish.NewKafkaPublisher(r.cfg, acks)
+	if err != nil {
+		r.log.Error("normalized publisher failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	defer func() {
+		if err := pub.Close(); err != nil {
+			r.log.Error("publisher close failed", "error", err)
+		}
+	}()
+
+	handler := NewHandler(r.cfg, r.log, r.met, pub)
 
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:     r.cfg.KafkaBrokers,
@@ -61,21 +82,15 @@ func (r *Runner) Run(ctx context.Context) {
 			r.log.Error("fetch message failed", "error", err)
 			continue
 		}
-		r.onRawMessage(msg)
+		if err := handler.Process(ctx, msg); err != nil {
+			r.log.Error("process raw message failed", "error", err,
+				"partition", msg.Partition, "offset", msg.Offset)
+			continue
+		}
 		if err := reader.CommitMessages(ctx, msg); err != nil {
 			r.log.Error("commit failed", "error", err, "partition", msg.Partition, "offset", msg.Offset)
 		}
 	}
-}
-
-func (r *Runner) onRawMessage(msg kafka.Message) {
-	r.met.IncCounter(r.cfg.MetricRawMessagesTotal)
-	r.log.Debug("raw replication unit received",
-		"topic", msg.Topic,
-		"partition", msg.Partition,
-		"offset", msg.Offset,
-		"bytes", len(msg.Value),
-	)
 }
 
 func boolToGauge(v bool) float64 {

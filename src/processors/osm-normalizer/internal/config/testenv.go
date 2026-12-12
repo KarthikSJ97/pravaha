@@ -17,4 +17,9 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED", "false")
 	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_WORKER_ENABLED", "pravaha_osm_normalizer_worker_enabled")
 	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_RAW_MESSAGES_TOTAL", "pravaha_osm_normalizer_raw_messages_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_EVENTS_PUBLISHED_TOTAL", "pravaha_osm_normalizer_events_published_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_PUBLISH_ERRORS_TOTAL", "pravaha_osm_normalizer_publish_errors_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_PARSE_ERRORS_TOTAL", "pravaha_osm_normalizer_parse_errors_total")
+	t.Setenv("PRAVAHA_OSM_NORMALIZER_KAFKA_CLIENT_ID", "osm-normalizer")
+	t.Setenv("PRAVAHA_OSM_NORMALIZER_KAFKA_REQUIRED_ACKS", "1")
 }

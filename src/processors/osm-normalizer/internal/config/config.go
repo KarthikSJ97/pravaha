@@ -17,6 +17,12 @@ type Config struct {
 
 	WorkerEnabledMetric   string
 	MetricRawMessagesTotal string
+
+	KafkaClientID              string
+	KafkaRequiredAcks          string
+	MetricEventsPublishedTotal string
+	MetricPublishErrorsTotal   string
+	MetricParseErrorsTotal     string
 }
 
 func Load() (Config, error) {
@@ -48,6 +54,29 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	metricEvents, err := config.RequireEnv("METRIC_OSM_NORMALIZER_EVENTS_PUBLISHED_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricPubErr, err := config.RequireEnv("METRIC_OSM_NORMALIZER_PUBLISH_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricParseErr, err := config.RequireEnv("METRIC_OSM_NORMALIZER_PARSE_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaClientID, err := config.RequireEnv("OSM_NORMALIZER_KAFKA_CLIENT_ID")
+	if err != nil {
+		return Config{}, err
+	}
+	kafkaAcks, err := config.RequireEnv("OSM_NORMALIZER_KAFKA_REQUIRED_ACKS")
+	if err != nil {
+		return Config{}, err
+	}
+	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
+		return Config{}, err
+	}
 	return Config{
 		Common:                 common,
 		RawInputTopic:          rawIn,
@@ -55,7 +84,12 @@ func Load() (Config, error) {
 		ConsumerGroup:          group,
 		WorkerEnabled:          workerEnabled,
 		WorkerEnabledMetric:    metricWorker,
-		MetricRawMessagesTotal: metricRaw,
+		MetricRawMessagesTotal:       metricRaw,
+		MetricEventsPublishedTotal:   metricEvents,
+		MetricPublishErrorsTotal:     metricPubErr,
+		MetricParseErrorsTotal:       metricParseErr,
+		KafkaClientID:                kafkaClientID,
+		KafkaRequiredAcks:            kafkaAcks,
 	}, nil
 }
 

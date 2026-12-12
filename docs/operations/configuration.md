@@ -64,7 +64,8 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_OSM_NORMALIZER_RAW_TOPIC` | Consume from raw replication topic |
 | `PRAVAHA_OSM_NORMALIZER_CONSUMER_GROUP` | Kafka consumer group id |
 | `PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED` | `true` / `false` — raw consume loop (parse in slice 2+) |
-| `PRAVAHA_METRIC_OSM_NORMALIZER_*` | Worker gauge and raw message counter |
+| `PRAVAHA_METRIC_OSM_NORMALIZER_*` | Worker gauge, raw/processed counters, parse/publish errors |
+| `PRAVAHA_OSM_NORMALIZER_KAFKA_*` | Producer client id and required acks for normalized topic |
 
 ## Compose / infrastructure (.env)
 

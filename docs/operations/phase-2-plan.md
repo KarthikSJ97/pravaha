@@ -37,4 +37,19 @@ curl -s http://localhost:18083/metrics | grep pravaha_osm_normalizer
 
 With `PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED=true` in `.env`, recreate
 `osm-normalizer`; `pravaha_osm_normalizer_raw_messages_total` increases when the raw
-topic receives data (no normalized publish until slice 2).
+topic receives data.
+
+## Slice 2 verification
+
+```bash
+go test -race -count=1 ./src/processors/osm-normalizer/internal/osc/... ./src/processors/osm-normalizer/internal/consumer/...
+```
+
+With connector + normalizer workers enabled and replication flowing:
+
+```bash
+curl -s http://localhost:18083/metrics | grep events_published
+# Kafbat → pravaha.osm.normalized.events (JSON envelope per primitive change)
+```
+
+Identity format: `osm:<replication_sequence>:<type>:<id>:v<version>:<action>`.
