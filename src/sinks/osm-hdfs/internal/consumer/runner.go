@@ -2,13 +2,15 @@ package consumer
 
 import (
 	"context"
+	"errors"
 	"log/slog"
-	"time"
 
+	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	sinkconfig "github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/batch"
+	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/commit"
 	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/land"
-	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
+	"github.com/KarthikSJ97/pravaha/src/sinks/osm-hdfs/internal/sinkcheckpoint"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -36,6 +38,18 @@ func (r *Runner) Run(ctx context.Context) {
 		<-ctx.Done()
 		return
 	}
+	store, err := sinkcheckpoint.OpenFile(r.cfg.CheckpointPath)
+	if err != nil {
+		r.log.Error("sink checkpoint store failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+	finalizer := commit.Finalizer{
+		Topic:          r.cfg.NormalizedTopic,
+		Lander:         lander,
+		Checkpoint:     store,
+		CheckpointPath: r.cfg.CheckpointPath,
+	}
 	acc, err := batch.New(r.cfg.BatchMaxRecords, r.cfg.BatchMaxBytes)
 	if err != nil {
 		r.log.Error("batch config invalid", "error", err)
@@ -59,32 +73,45 @@ func (r *Runner) Run(ctx context.Context) {
 		"topic", r.cfg.NormalizedTopic,
 		"group", r.cfg.ConsumerGroup,
 		"hdfs_root", lander.Root(),
+		"checkpoint_path", r.cfg.CheckpointPath,
 		"batch_max_records", r.cfg.BatchMaxRecords,
 		"batch_max_bytes", r.cfg.BatchMaxBytes,
 	)
 
-	var pending []kafka.Message
+	var (
+		pending        []kafka.Message
+		batchPartition = -1
+		batchLastOff   int64 = -1
+	)
 
 	flush := func(msgs []kafka.Message) error {
 		if acc.Len() == 0 {
 			return nil
 		}
-		path := batch.ObjectPath(time.Now().UTC())
-		if err := lander.CommitBatch(path, acc.Bytes()); err != nil {
+		data := acc.Bytes()
+		res, err := finalizer.Finalize(msgs, data, acc.Len())
+		if err != nil {
 			r.met.IncCounter(r.cfg.MetricLandErrorsTotal)
 			return err
 		}
 		rec := acc.Len()
 		r.met.IncCounter(r.cfg.MetricBatchesCommitted)
+		r.met.IncCounter(r.cfg.MetricManifestsCommitted)
 		for i := 0; i < rec; i++ {
 			r.met.IncCounter(r.cfg.MetricRecordsCommitted)
 		}
 		r.log.Info("hdfs batch committed",
-			"path", path,
+			"batch_id", res.Manifest.BatchID,
+			"path", res.Manifest.DataPath,
+			"manifest_skipped", res.Skipped,
 			"records", rec,
-			"bytes", len(acc.Bytes()),
+			"partition", res.Manifest.OffsetRanges[0].Partition,
+			"first_offset", res.Manifest.OffsetRanges[0].FirstOffset,
+			"last_offset", res.Manifest.OffsetRanges[0].LastOffset,
 		)
 		acc.Reset()
+		batchPartition = -1
+		batchLastOff = -1
 		if err := reader.CommitMessages(ctx, msgs...); err != nil {
 			r.met.IncCounter(r.cfg.MetricConsumeErrorsTotal)
 			return err
@@ -105,21 +132,67 @@ func (r *Runner) Run(ctx context.Context) {
 			r.log.Error("fetch failed", "error", err)
 			continue
 		}
+
+		if err := store.ValidateNext(r.cfg.NormalizedTopic, msg.Partition, msg.Offset); err != nil {
+			if errors.Is(err, sinkcheckpoint.ErrAlreadyProcessed) {
+				if acc.Len() > 0 {
+					if flushErr := flush(pending); flushErr != nil {
+						r.log.Error("flush before checkpoint skip failed", "error", flushErr)
+						continue
+					}
+					pending = pending[:0]
+				}
+				r.met.IncCounter(r.cfg.MetricCheckpointSkipTotal)
+				if err := reader.CommitMessages(ctx, msg); err != nil {
+					r.met.IncCounter(r.cfg.MetricConsumeErrorsTotal)
+					r.log.Error("commit skipped offset failed", "error", err)
+				}
+				continue
+			}
+			r.met.IncCounter(r.cfg.MetricCheckpointErrorsTotal)
+			r.log.Error("checkpoint validation failed", "error", err,
+				"partition", msg.Partition, "offset", msg.Offset)
+			continue
+		}
+
+		if acc.Len() > 0 && msg.Partition != batchPartition {
+			if flushErr := flush(pending); flushErr != nil {
+				r.log.Error("flush failed", "error", flushErr)
+				continue
+			}
+			pending = pending[:0]
+		}
+
+		if acc.Len() == 0 {
+			batchPartition = msg.Partition
+			batchLastOff = -1
+		}
+		if batchLastOff >= 0 && msg.Offset != batchLastOff+1 {
+			r.met.IncCounter(r.cfg.MetricCheckpointErrorsTotal)
+			r.log.Error("non-contiguous batch offsets",
+				"partition", msg.Partition,
+				"expected", batchLastOff+1,
+				"got", msg.Offset)
+			continue
+		}
+
 		if err := acc.Add(msg.Value); err != nil {
 			if flushErr := flush(pending); flushErr != nil {
 				r.log.Error("flush failed", "error", flushErr)
 				continue
 			}
 			pending = pending[:0]
-			pending = append(pending, msg)
+			batchPartition = msg.Partition
+			batchLastOff = -1
 			if err := acc.Add(msg.Value); err != nil {
 				r.met.IncCounter(r.cfg.MetricLandErrorsTotal)
 				r.log.Error("add to batch failed", "error", err)
 				continue
 			}
-		} else {
-			pending = append(pending, msg)
 		}
+		pending = append(pending, msg)
+		batchLastOff = msg.Offset
+
 		if acc.Ready() {
 			if err := flush(pending); err != nil {
 				r.log.Error("flush failed", "error", err)

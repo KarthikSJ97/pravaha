@@ -78,7 +78,8 @@ See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 | `PRAVAHA_HDFS_DEV_ROOT` | Landing root on volume (default `/hdfs` in Compose) |
 | `PRAVAHA_OSM_HDFS_SINK_BATCH_MAX_RECORDS` | Flush when record count reached |
 | `PRAVAHA_OSM_HDFS_SINK_BATCH_MAX_BYTES` | Flush when batch bytes reached |
-| `PRAVAHA_METRIC_OSM_HDFS_SINK_*` | Worker gauge, batches/records committed, land/consume errors |
+| `PRAVAHA_METRIC_OSM_HDFS_SINK_*` | Worker gauge, batches/manifests/records committed, land/consume errors |
+| `PRAVAHA_OSM_HDFS_SINK_CHECKPOINT_PATH` | Sink checkpoint file; required if worker enabled (ADR 0011) |
 
 ## Compose / infrastructure (.env)
 

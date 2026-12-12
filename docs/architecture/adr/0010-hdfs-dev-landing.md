@@ -23,7 +23,8 @@ HDFS manifests (slice 5). A full multi-DataNode cluster is heavy on laptops;
 - **Optional profile:** `compose.hdfs.yaml` adds a single-node Apache Hadoop 3
   namenode + datanode for manual `hdfs dfs` inspection of the same volume mount
   (not required for sink operation in filesystem mode).
-- **Slice 5+:** WebHDFS client mode, commit manifests, and offset↔range linkage.
+- **Slice 5:** commit manifests and offset↔range linkage ([ADR 0011](0011-hdfs-commit-manifest.md)).
+- **Later:** WebHDFS client mode.
 
 ## Consequences
 

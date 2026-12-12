@@ -15,10 +15,22 @@ func TestLoadTestEnv(t *testing.T) {
 
 func TestWorkerRequiresBrokers(t *testing.T) {
 	cfg := Config{
+		WorkerEnabled:  true,
+		HDFSDevRoot:    "/hdfs",
+		CheckpointPath: "/hdfs/pravaha/metadata/checkpoints/osm-hdfs-sink.checkpoint.json",
+	}
+	if err := cfg.WorkerConfigOK(); err == nil {
+		t.Fatal("expected brokers error")
+	}
+}
+
+func TestWorkerRequiresCheckpoint(t *testing.T) {
+	cfg := Config{
 		WorkerEnabled: true,
 		HDFSDevRoot:   "/hdfs",
 	}
+	cfg.KafkaBrokers = []string{"kafka:9092"}
 	if err := cfg.WorkerConfigOK(); err == nil {
-		t.Fatal("expected error")
+		t.Fatal("expected checkpoint error")
 	}
 }

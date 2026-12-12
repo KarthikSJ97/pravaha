@@ -15,6 +15,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0008](0008-osm-normalized-topic.md) | OSM normalized Kafka topic | Accepted |
 | [0009](0009-osm-parser-checkpoint.md) | OSM parser checkpoint (raw Kafka offsets) | Accepted |
 | [0010](0010-hdfs-dev-landing.md) | HDFS dev landing (filesystem batch sink) | Accepted |
+| [0011](0011-hdfs-commit-manifest.md) | HDFS batch commit manifest and sink checkpoint | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.

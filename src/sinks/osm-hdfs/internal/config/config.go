@@ -18,12 +18,16 @@ type Config struct {
 	HDFSDevRoot       string
 	BatchMaxRecords   int
 	BatchMaxBytes     int
+	CheckpointPath    string
 
-	WorkerEnabledMetric      string
-	MetricBatchesCommitted   string
-	MetricRecordsCommitted   string
-	MetricLandErrorsTotal    string
-	MetricConsumeErrorsTotal string
+	WorkerEnabledMetric           string
+	MetricBatchesCommitted        string
+	MetricManifestsCommitted      string
+	MetricRecordsCommitted        string
+	MetricLandErrorsTotal         string
+	MetricConsumeErrorsTotal      string
+	MetricCheckpointSkipTotal     string
+	MetricCheckpointErrorsTotal   string
 }
 
 func Load() (Config, error) {
@@ -75,6 +79,19 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	metricManifests, err := config.RequireEnv("METRIC_OSM_HDFS_SINK_MANIFESTS_COMMITTED_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricCkptSkip, err := config.RequireEnv("METRIC_OSM_HDFS_SINK_CHECKPOINT_SKIP_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricCkptErr, err := config.RequireEnv("METRIC_OSM_HDFS_SINK_CHECKPOINT_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	checkpointPath := strings.TrimSpace(config.EnvOptional("OSM_HDFS_SINK_CHECKPOINT_PATH"))
 
 	return Config{
 		Common:                   common,
@@ -83,12 +100,16 @@ func Load() (Config, error) {
 		WorkerEnabled:            workerEnabled,
 		HDFSDevRoot:              root,
 		BatchMaxRecords:          maxRec,
-		BatchMaxBytes:            maxBytes,
-		WorkerEnabledMetric:      metricWorker,
-		MetricBatchesCommitted:   metricBatches,
-		MetricRecordsCommitted:   metricRecords,
-		MetricLandErrorsTotal:    metricLandErr,
-		MetricConsumeErrorsTotal: metricConsumeErr,
+		BatchMaxBytes:               maxBytes,
+		CheckpointPath:              checkpointPath,
+		WorkerEnabledMetric:         metricWorker,
+		MetricBatchesCommitted:      metricBatches,
+		MetricManifestsCommitted:    metricManifests,
+		MetricRecordsCommitted:      metricRecords,
+		MetricLandErrorsTotal:       metricLandErr,
+		MetricConsumeErrorsTotal:    metricConsumeErr,
+		MetricCheckpointSkipTotal:   metricCkptSkip,
+		MetricCheckpointErrorsTotal: metricCkptErr,
 	}, nil
 }
 
@@ -101,6 +122,9 @@ func (c Config) WorkerConfigOK() error {
 	}
 	if strings.TrimSpace(c.HDFSDevRoot) == "" {
 		return errors.New("HDFS_DEV_ROOT is required when worker enabled")
+	}
+	if c.CheckpointPath == "" {
+		return errors.New("OSM_HDFS_SINK_CHECKPOINT_PATH is required when OSM_HDFS_SINK_WORKER_ENABLED=true")
 	}
 	return nil
 }

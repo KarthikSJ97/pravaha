@@ -21,6 +21,10 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_RECORDS_COMMITTED_TOTAL", "pravaha_osm_hdfs_sink_records_committed_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_LAND_ERRORS_TOTAL", "pravaha_osm_hdfs_sink_land_errors_total")
 	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_CONSUME_ERRORS_TOTAL", "pravaha_osm_hdfs_sink_consume_errors_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_MANIFESTS_COMMITTED_TOTAL", "pravaha_osm_hdfs_sink_manifests_committed_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_CHECKPOINT_SKIP_TOTAL", "pravaha_osm_hdfs_sink_checkpoint_skip_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_HDFS_SINK_CHECKPOINT_ERRORS_TOTAL", "pravaha_osm_hdfs_sink_checkpoint_errors_total")
+	t.Setenv("PRAVAHA_OSM_HDFS_SINK_CHECKPOINT_PATH", "")
 	t.Setenv("PRAVAHA_SERVICE_NAME", "osm-hdfs-sink")
 	t.Setenv("PRAVAHA_HTTP_ADDR", ":8080")
 }

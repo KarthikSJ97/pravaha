@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 2 slice 5 — HDFS commit manifest + offset linkage (`docs/operations/phase-2-plan.md`).
+**Current work:** Phase 2 slice 6 — DLQ/quarantine + crash/replay tests (`docs/operations/phase-2-plan.md`).
 
 ## Repository layout
 

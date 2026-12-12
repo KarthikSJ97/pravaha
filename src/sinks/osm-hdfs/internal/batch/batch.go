@@ -3,8 +3,6 @@ package batch
 import (
 	"bytes"
 	"fmt"
-	"time"
-
 )
 
 // Accumulator collects Kafka message values until limits are hit.
@@ -54,11 +52,4 @@ func (a *Accumulator) Bytes() []byte { return append([]byte(nil), a.buf.Bytes().
 func (a *Accumulator) Reset() {
 	a.buf.Reset()
 	a.records = 0
-}
-
-// ObjectPath builds a deterministic-relative path for a new batch file.
-func ObjectPath(now time.Time) string {
-	ts := now.UTC().UnixNano()
-	return fmt.Sprintf("pravaha/normalized/osm/ingest_date=%s/batch-%d.ndjson",
-		now.UTC().Format("2006-01-02"), ts)
 }

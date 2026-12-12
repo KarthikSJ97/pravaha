@@ -97,5 +97,32 @@ Optional Hadoop inspection profile (not required for the sink):
 make dev-up-hdfs   # adds hdfs-namenode + hdfs-datanode profile
 ```
 
-See [ADR 0010](../architecture/adr/0010-hdfs-dev-landing.md). Offset↔HDFS manifests
-are slice 5.
+See [ADR 0010](../architecture/adr/0010-hdfs-dev-landing.md).
+
+## Slice 5 verification
+
+```bash
+go test -race -count=1 ./src/sinks/osm-hdfs/internal/manifest/... \
+  ./src/sinks/osm-hdfs/internal/commit/... \
+  ./src/sinks/osm-hdfs/internal/sinkcheckpoint/...
+make sync-env
+```
+
+With the hdfs sink worker enabled, each new batch should have a manifest and
+`batch-<batch_id>.ndjson` path (slice 4 timestamp names may still exist from
+earlier runs):
+
+```bash
+docker compose -f deployments/docker/compose.yaml exec osm-hdfs-sink \
+  ls /hdfs/pravaha/metadata/manifests/normalized/osm | head
+docker compose -f deployments/docker/compose.yaml exec osm-hdfs-sink \
+  cat /hdfs/pravaha/metadata/checkpoints/osm-hdfs-sink.checkpoint.json
+```
+
+Pick a manifest and confirm `offset_ranges` match the linked `data_path`:
+
+```bash
+curl -s http://localhost:18084/metrics | grep -E 'manifests_committed|checkpoint_skip'
+```
+
+See [ADR 0011](../architecture/adr/0011-hdfs-commit-manifest.md).
