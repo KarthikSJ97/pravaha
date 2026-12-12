@@ -92,6 +92,31 @@ services:
       retries: 6
       start_period: 5s
 
+  github-connector:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile.github-connector
+    networks: [pravaha]
+    env_file: .env
+    volumes:
+      - osm-checkpoint:/var/lib/pravaha
+    ports:
+      - "${PRAVAHA_GITHUB_CONNECTOR_HOST_PORT:-18094}:8080"
+    environment:
+      PRAVAHA_SERVICE_NAME: ${PRAVAHA_GITHUB_CONNECTOR_SERVICE_NAME}
+      PRAVAHA_HTTP_ADDR: ${PRAVAHA_GITHUB_CONNECTOR_HTTP_ADDR}
+    depends_on:
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/readyz >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
   osm-normalizer:
     build:
       context: ../..
@@ -271,6 +296,8 @@ services:
       platform:
         condition: service_healthy
       osm-connector:
+        condition: service_healthy
+      github-connector:
         condition: service_healthy
 
   grafana:

@@ -13,7 +13,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | Slice | Scope | Done when |
 |-------|--------|-----------|
 | **1** | ADR 0025 (GitHub Archive feed + topics); `pravaha.github.raw.*` / `pravaha.github.normalized.*` in `kafkatopics` + `init-topics.sh` | **Done** — topics after `make dev-up`; [ADR 0025](../architecture/adr/0025-github-archive-topics.md) |
-| **2** | GitHub connector skeleton (`src/connectors/github`): config, health, metrics; worker off by default | `make build-github`; `/readyz` without publish |
+| **2** | GitHub connector skeleton (`src/connectors/github`): config, health, metrics; worker off by default | **Done** — `make build-github`; http://localhost:18094/readyz |
 | **3** | Hourly archive discovery + fetch + **source checkpoint** (time window / path; not OSM sequence) | Tests; no Kafka produce yet |
 | **4** | Raw Kafka publish (opaque or NDJSON lines per design in ADR) | Records on `pravaha.github.raw.events` |
 | **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | Normalized topic provisioned; consumer metrics |
@@ -47,9 +47,23 @@ docker compose -f deployments/docker/compose.yaml exec kafka \
 
 Expect `pravaha.github.raw.events` and `pravaha.github.normalized.events` (exact names per ADR 0025).
 
+## Slice 2 verification
+
+```bash
+make sync-env
+make build-github
+go test ./src/connectors/github/...
+make dev-up
+curl -s http://localhost:18094/readyz
+curl -s http://localhost:18094/metrics | grep pravaha_github_worker_enabled
+```
+
+With `PRAVAHA_GITHUB_WORKER_ENABLED=false` (default), `/readyz` passes when Kafka is reachable.
+Enabling the worker without `PRAVAHA_GITHUB_CHECKPOINT_PATH` makes `/readyz` fail.
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 2** — GitHub connector skeleton (`make build-github`, `/readyz`).
+Next: **slice 3** — hourly archive fetch + source checkpoint (tests; no Kafka).
