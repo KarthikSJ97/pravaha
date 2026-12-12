@@ -1,0 +1,40 @@
+# Phase 2 delivery plan
+
+Goal: convert OSM raw units into normalized logical events and land them durably
+(`PROJECT_CONTEXT.md` §14). **Regional Karnataka filtering is not a Phase 2 connector
+concern** — parser consumes planet raw replication; curated regional scope is later.
+
+## Slices
+
+| Slice | Scope | Done when |
+|-------|--------|-----------|
+| **1** | ADR 0008, normalized Kafka topic, OSM normalizer skeleton (consume raw, no parse) | Topic after `make dev-up`; normalizer metrics when worker on |
+| **2** | OSM `.osc.gz` / OSC XML parser → envelope v1 | Unit tests on fixture diffs; publish to normalized topic |
+| **3** | Parser checkpoint (separate from source checkpoint) | Restart without skip/duplicate at parser boundary (tests) |
+| **4** | HDFS dev profile + batch sink (write, no offset link yet) | Committed files under dev volume; metrics |
+| **5** | HDFS commit manifest + offset commit after finalize | Offset range maps to HDFS range (tests) |
+| **6** | DLQ/quarantine + crash/replay tests | Phase 2 exit criteria in `PROJECT_CONTEXT.md` §14 |
+
+Update [`README.md`](../../README.md) when Phase **2 exit criteria** are met.
+
+## Scope notes
+
+- **Input:** `pravaha.osm.raw.replication` (opaque diff bytes from Phase 1).
+- **Output (Kafka):** `pravaha.osm.normalized.events` (envelope v1 JSON, slice 2+).
+- **HDFS:** introduced slice 4+ per [ADR 0002](../architecture/adr/0002-docker-compose-topology.md).
+
+## Slice 1 verification
+
+```bash
+make sync-env
+make test
+make dev-up
+docker compose -f deployments/docker/compose.yaml exec kafka \
+  /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list | grep normalized
+curl -s http://localhost:18083/readyz
+curl -s http://localhost:18083/metrics | grep pravaha_osm_normalizer
+```
+
+With `PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED=true` in `.env`, recreate
+`osm-normalizer`; `pravaha_osm_normalizer_raw_messages_total` increases when the raw
+topic receives data (no normalized publish until slice 2).

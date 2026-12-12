@@ -1,6 +1,20 @@
 # Phase 1 delivery plan
 
+**Status: complete** (see [Phase 2 plan](phase-2-plan.md)).
+
 Goal: fetch genuine OSM data and deliver it reliably to Kafka (`PROJECT_CONTEXT.md` §13).
+
+## Exit criteria (met)
+
+| Criterion | How we satisfy it |
+|-----------|-------------------|
+| Bootstrap from documented snapshot + verified incremental start | [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md), align job |
+| Replication without silent sequence skip | Cursor + tests (slices 3–4) |
+| Restart without unaccounted gap | File checkpoint after Kafka ack (ADR 0007) |
+| Duplicate publication detectable | Kafka keys / `pravaha-source-unit-id` headers |
+| Live rate measured | Prometheus metrics on connector |
+
+**Not in scope for Phase 1:** Karnataka-filtered events, parsing, or HDFS — planet raw bytes only.
 
 ## Slices
 
@@ -12,7 +26,7 @@ Goal: fetch genuine OSM data and deliver it reliably to Kafka (`PROJECT_CONTEXT.
 | **4** | Checkpoint store + Kafka producer + integration tests | Restart/idempotency rules tested; messages on `pravaha.osm.raw.replication` |
 | **5** | Snapshot downloader + bootstrap alignment procedure | Documented Karnataka bootstrap path; `make osm-snapshot-download` |
 
-Update [`README.md`](../../README.md) status table only when Phase **1 exit criteria** are met.
+Phase 1 README status is **Complete**. Phase 2 updates use [phase-2-plan.md](phase-2-plan.md).
 
 ## Slice 1 verification
 

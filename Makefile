@@ -1,4 +1,4 @@
-.PHONY: build build-osm build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
+.PHONY: build build-osm build-osm-normalizer build-all test vet lint sync-env docker-build dev-up dev-down dev-status dev-logs dev-reset-volumes osm-snapshot-download osm-bootstrap-align
 
 GO ?= go
 DOCKER_DIR := deployments/docker
@@ -9,7 +9,10 @@ build:
 build-osm:
 	$(GO) build -o bin/osm-connector ./src/connectors/osm
 
-build-all: build build-osm
+build-osm-normalizer:
+	$(GO) build -o bin/osm-normalizer ./src/processors/osm-normalizer
+
+build-all: build build-osm build-osm-normalizer
 
 test:
 	$(GO) test ./src/...

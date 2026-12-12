@@ -39,7 +39,7 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, prometheus, grafana
+make dev-up      # kafka, topics, kafbat-ui, platform, osm-connector, osm-normalizer, prometheus, grafana
 make dev-status
 make dev-down
 ```
@@ -54,6 +54,7 @@ Endpoints (host):
 | Kafka      | `localhost:9092` |
 | Kafbat UI  | http://localhost:18081 (override with `KAFKA_UI_HOST_PORT`) |
 | OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
+| OSM normalizer | http://localhost:18083/readyz (`PRAVAHA_OSM_NORMALIZER_HOST_PORT`) |
 
 ### Persistent data
 
@@ -83,7 +84,9 @@ make lint    # requires golangci-lint
 - **Phase 1 slice 1** — raw OSM Kafka topics + Kafbat UI (see [phase-1-plan.md](phase-1-plan.md)).
 - **Phase 1 slice 2** — OSM connector skeleton (`src/connectors/osm`); worker off by default.
 - **Phase 1 slices 3–4** — replication fetch, checkpoints, Kafka produce.
-- **Phase 1 slice 5** — snapshot download and bootstrap alignment (`make osm-snapshot-download`).
+- **Phase 1** — complete (see [phase-1-plan.md](phase-1-plan.md)).
+- **Phase 2 slice 1** — normalized topic + `osm-normalizer` consumer skeleton ([phase-2-plan.md](phase-2-plan.md)).
 
 See [deployment.md](deployment.md) for the distributed-test profile,
-[phase-0-pr-plan.md](phase-0-pr-plan.md), and [phase-1-plan.md](phase-1-plan.md).
+[phase-0-pr-plan.md](phase-0-pr-plan.md), [phase-1-plan.md](phase-1-plan.md), and
+[phase-2-plan.md](phase-2-plan.md).

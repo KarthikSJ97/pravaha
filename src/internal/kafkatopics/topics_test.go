@@ -31,7 +31,11 @@ func TestEnvExampleDefinesTopics(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := string(data)
-	for _, key := range []string{"PRAVAHA_OSM_RAW_TOPIC=", "PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC="} {
+	for _, key := range []string{
+		"PRAVAHA_OSM_RAW_TOPIC=",
+		"PRAVAHA_OSM_RAW_SNAPSHOT_TOPIC=",
+		"PRAVAHA_OSM_NORMALIZED_TOPIC=",
+	} {
 		if !strings.Contains(body, key) {
 			t.Fatalf(".env.example missing %q", key)
 		}

@@ -20,8 +20,8 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 
 | Variable | Used by | Description |
 |----------|---------|-------------|
-| `PRAVAHA_SERVICE_NAME` | platform, osm | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME` or `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME` |
-| `PRAVAHA_HTTP_ADDR` | platform, osm | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
+| `PRAVAHA_SERVICE_NAME` | platform, osm, normalizer | Set by Compose from `PRAVAHA_PLATFORM_SERVICE_NAME`, `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME`, or `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME` |
+| `PRAVAHA_HTTP_ADDR` | platform, osm, normalizer | Listen address; mapped from `PRAVAHA_*_HTTP_ADDR` in `.env` |
 | `PRAVAHA_SHUTDOWN_TIMEOUT` | all | Graceful shutdown window (e.g. `15s`) |
 | `PRAVAHA_LOG_LEVEL` | all | `debug`, `info`, `warn`, `error` |
 | `PRAVAHA_LOG_FORMAT` | all | `json` or `text` |
@@ -56,12 +56,24 @@ Compose passes `.env` to Pravaha services via `env_file` and maps per-service
 
 See [osm-karnataka-bootstrap.md](osm-karnataka-bootstrap.md).
 
+### OSM normalizer only (Phase 2)
+
+| Variable | Description |
+|----------|-------------|
+| `PRAVAHA_OSM_NORMALIZED_TOPIC` | Normalized envelope topic (ADR 0008) |
+| `PRAVAHA_OSM_NORMALIZER_RAW_TOPIC` | Consume from raw replication topic |
+| `PRAVAHA_OSM_NORMALIZER_CONSUMER_GROUP` | Kafka consumer group id |
+| `PRAVAHA_OSM_NORMALIZER_WORKER_ENABLED` | `true` / `false` — raw consume loop (parse in slice 2+) |
+| `PRAVAHA_METRIC_OSM_NORMALIZER_*` | Worker gauge and raw message counter |
+
 ## Compose / infrastructure (.env)
 
 | Variable | Description |
 |----------|-------------|
 | `KAFKA_BOOTSTRAP` | Broker address for init script and Kafbat UI |
 | `PRAVAHA_OSM_RAW_PARTITIONS` | Partition count for OSM raw topics |
+| `PRAVAHA_OSM_NORMALIZED_PARTITIONS` | Partition count for normalized topic |
+| `PRAVAHA_OSM_NORMALIZED_TOPIC` | Created by `kafka-init` |
 | `PRAVAHA_KAFKA_REPLICATION_FACTOR` | Topic RF in dev (1 for single broker) |
 | `KAFKA_UI_CLUSTER_NAME` | Label in Kafbat UI |
 | `GRAFANA_ADMIN_PASSWORD` | Grafana admin password |
@@ -84,6 +96,8 @@ go run ./src
 ```
 
 For the OSM connector, set `PRAVAHA_SERVICE_NAME` from `PRAVAHA_OSM_CONNECTOR_SERVICE_NAME` and all OSM variables from `.env`.
+
+For the OSM normalizer, map `PRAVAHA_OSM_NORMALIZER_SERVICE_NAME` → `PRAVAHA_SERVICE_NAME` and normalizer variables from `.env`.
 
 ## Tests
 

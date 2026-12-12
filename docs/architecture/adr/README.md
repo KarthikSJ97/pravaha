@@ -12,6 +12,7 @@ Format: Context → Options → Decision → Consequences → Revisit triggers.
 | [0005](0005-dev-kafka-ui.md) | Development Kafka UI (Kafbat) | Accepted |
 | [0006](0006-osm-bootstrap-alignment.md) | OSM snapshot/replication alignment (initial) | Accepted |
 | [0007](0007-osm-source-checkpoint.md) | OSM source checkpoint and raw Kafka publish | Accepted |
+| [0008](0008-osm-normalized-topic.md) | OSM normalized Kafka topic | Accepted |
 
 Additional ADRs from `PROJECT_CONTEXT.md` §17 (checkpoint persistence, HDFS commit
 protocol, etc.) land in their implementing slices.
