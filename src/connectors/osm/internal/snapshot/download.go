@@ -95,6 +95,7 @@ func (d *Downloader) get(ctx context.Context, url string) (io.ReadCloser, error)
 		if err != nil {
 			return nil, err
 		}
+		req.Header.Set("User-Agent", "pravaha-osm-connector/1.0 (+https://github.com/pravaha)")
 		resp, err := d.client.Do(req)
 		if err != nil {
 			lastErr = err

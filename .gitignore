@@ -33,6 +33,13 @@ deployments/docker/.env
 deployments/docker/.env.bak
 deployments/docker/config/trino/auth/
 
+# Dev bind mount at repo data/ (Compose + host snapshot jobs)
+data/snapshots/*.pbf
+data/snapshots/*.json
+data/*.checkpoint.json
+data/*parser.checkpoint.json
+data/quarantine/
+
 # Editor/IDE
 # .idea/
 # .vscode/

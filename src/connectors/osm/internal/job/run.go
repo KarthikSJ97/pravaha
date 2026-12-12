@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"time"
 
 	osmconfig "github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/config"
 	"github.com/KarthikSJ97/pravaha/src/connectors/osm/internal/bootstrap"
@@ -39,7 +40,12 @@ func runDownload(ctx context.Context, cfg osmconfig.Config, log *slog.Logger, me
 		return err
 	}
 
-	dl := snapshot.NewDownloader(cfg.HTTPTimeout, cfg.FetchMaxAttempts, cfg.FetchRetryBaseDelay)
+	dlTimeout := cfg.HTTPTimeout
+	const minSnapshotDownloadTimeout = 2 * time.Hour
+	if dlTimeout < minSnapshotDownloadTimeout {
+		dlTimeout = minSnapshotDownloadTimeout
+	}
+	dl := snapshot.NewDownloader(dlTimeout, cfg.FetchMaxAttempts, cfg.FetchRetryBaseDelay)
 	res, err := dl.Download(ctx, cfg.SnapshotSourceURL, cfg.SnapshotDataPath, cfg.SnapshotManifestPath,
 		cfg.SnapshotGeographicScope, cfg.SnapshotSkipIfPresent, prior)
 	if err != nil {

@@ -18,9 +18,11 @@ replication sequence must align before claiming gap-free continuity.
 
 ## Decision (initial)
 
-- **Snapshot:** Use a documented **Geofabrik** (or equivalent) **Karnataka** PBF extract
-  for bootstrap; record extract URL, download time, and file checksum in connector metadata
-  (implementation slice 2+).
+- **Snapshot:** Use a documented **Geofabrik** (or equivalent) regional PBF extract
+  for bootstrap (initial program scope **Karnataka**; dev default **Southern Zone**
+  when no standalone Karnataka extract is published — see
+  [osm-karnataka-bootstrap.md](../../operations/osm-karnataka-bootstrap.md));
+  record extract URL, download time, and file checksum in connector metadata.
 - **Replication:** Consume **OpenStreetMap planet replication** (`minute`/`hour` diffs per
   chosen feed) as the canonical incremental source for Phase 1 connector development.
 - **Alignment:** Before advancing the source checkpoint into live replication, the connector
@@ -39,5 +41,5 @@ replication sequence must align before claiming gap-free continuity.
 
 ## Revisit when
 
-- Snapshot downloader lands (record provenance fields).
+- A Karnataka-only extract mirror is chosen (update `PRAVAHA_OSM_SNAPSHOT_SOURCE_URL`).
 - Regional replication feeds or third-party mirrors are evaluated.

@@ -3,6 +3,13 @@
 
 name: pravaha-dev
 
+# Host repo data/ is bind-mounted as /var/lib/pravaha (snapshots, checkpoints, quarantine).
+# Override with PRAVAHA_LOCAL_DATA_DIR in deployments/docker/.env (path relative to this file).
+x-pravaha-data-mount: &pravaha-data-mount
+  - type: bind
+    source: ${PRAVAHA_LOCAL_DATA_DIR:-../../data}
+    target: /var/lib/pravaha
+
 services:
   kafka:
     image: apache/kafka:3.8.0
@@ -73,8 +80,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.osm-connector
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_OSM_CONNECTOR_HOST_PORT:-18082}:8080"
     environment:
@@ -98,8 +104,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.github-connector
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_GITHUB_CONNECTOR_HOST_PORT:-18094}:8080"
     environment:
@@ -123,8 +128,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.github-normalizer
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_GITHUB_NORMALIZER_HOST_PORT:-18095}:8080"
     environment:
@@ -148,8 +152,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.osm-normalizer
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_OSM_NORMALIZER_HOST_PORT:-18083}:8080"
     environment:
@@ -225,8 +228,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.osm-normalizer
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_OSM_NORMALIZER_REPLAY_HOST_PORT:-18093}:8080"
     environment:
@@ -286,8 +288,7 @@ services:
       dockerfile: deployments/docker/Dockerfile.github-normalizer
     networks: [pravaha]
     env_file: .env
-    volumes:
-      - osm-checkpoint:/var/lib/pravaha
+    volumes: *pravaha-data-mount
     ports:
       - "${PRAVAHA_GITHUB_NORMALIZER_REPLAY_HOST_PORT:-18097}:8080"
     environment:
@@ -439,5 +440,4 @@ volumes:
   kafka-data:
   prometheus-data:
   grafana-data:
-  osm-checkpoint:
   hdfs-data:

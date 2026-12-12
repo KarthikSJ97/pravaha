@@ -73,12 +73,14 @@ Endpoints (host):
 
 ### Persistent data
 
-Kafka, OSM connector/normalizer checkpoints, HDFS dev landing files, Prometheus,
+Kafka, HDFS dev landing files, Prometheus,
 and (when the Cadence profile is used) Cadence Postgres
-use named volumes (`kafka-data`, `osm-checkpoint`, `hdfs-data`, `prometheus-data`,
+use named volumes (`kafka-data`, `hdfs-data`, `prometheus-data`,
 `grafana-data`, `cadence-postgres-data`, `spark-events`, `hive-postgres-data`,
-`hive-warehouse`). Connector and normalizer entrypoints `chown` `/var/lib/pravaha` for
-UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
+`hive-warehouse`). OSM/GitHub connector and normalizer **checkpoints, snapshots, and
+quarantine** live under repo **`data/`**, bind-mounted as `/var/lib/pravaha`
+(`PRAVAHA_LOCAL_DATA_DIR` in `.env.example`). Connector and normalizer entrypoints
+prepare `/var/lib/pravaha` for UID **65532** before dropping privileges; the HDFS sink entrypoint `chown`s
 `PRAVAHA_HDFS_DEV_ROOT` (default `/hdfs`). If you see `permission denied` on
 `*.checkpoint.json.tmp`, rebuild both images and recreate services, or run once as root:
 `docker compose exec -u root osm-normalizer chown -R 65532:65532 /var/lib/pravaha`.

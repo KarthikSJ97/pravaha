@@ -14,6 +14,6 @@ docker compose \
   -f compose.spark.yaml \
   -f compose.cadence.yaml \
   -f compose.query.yaml \
-  --profile hdfs --profile spark --profile cadence --profile query \
+  --profile hdfs --profile spark --profile cadence --profile query --profile replay \
   down -v
 echo "Dev profile volumes removed."

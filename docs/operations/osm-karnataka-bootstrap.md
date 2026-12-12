@@ -6,15 +6,25 @@ Phase 1 stores the regional **PBF on disk** and publishes a **manifest** to
 
 ## Snapshot source (documented default)
 
+**Program scope** is Karnataka (`PROJECT_CONTEXT.md` §3.1). **Geofabrik** (2025+)
+no longer lists a standalone `karnataka-latest.osm.pbf`; the documented dev
+bootstrap uses India **Southern Zone** (superset including Karnataka).
+
 | Field | Value |
 |-------|--------|
 | Provider | Geofabrik |
-| Extract | Karnataka |
-| URL | `https://download.geofabrik.de/asia/india/karnataka-latest.osm.pbf` |
-| Scope label | `Karnataka, IN` |
+| Extract | Southern Zone (India) |
+| URL | `https://download.geofabrik.de/asia/india/southern-zone/southern-zone-latest.osm.pbf` |
+| Scope label (`PRAVAHA_OSM_SNAPSHOT_GEOGRAPHIC_SCOPE`) | `"Southern Zone, IN"` |
+
+On-disk artifact names (`karnataka-latest.osm.pbf`, `karnataka.manifest.json`) stay
+for Cadence `REGION=karnataka` and existing volume paths — they are **bootstrap
+ids**, not a claim that the PBF is Karnataka-only.
 
 Geofabrik rebuilds extracts on a schedule. Record the page “last modified” time
 when you download; it is an **hint only** — not replication sequence metadata.
+Verify the URL on [Geofabrik India](https://download.geofabrik.de/asia/india.html)
+before production use.
 
 ## Paths (development Compose)
 
@@ -25,19 +35,22 @@ when you download; it is an **hint only** — not replication sequence metadata.
 | Alignment record | `PRAVAHA_OSM_BOOTSTRAP_ALIGNMENT_PATH` | `/var/lib/pravaha/snapshots/karnataka.alignment.json` |
 | Replication checkpoint | `PRAVAHA_OSM_CHECKPOINT_PATH` | `/var/lib/pravaha/osm-replication.checkpoint.json` |
 
-Data lives on the `osm-checkpoint` volume (`deployments/docker/compose.yaml`).
+Dev Compose **bind-mounts** repo `data/` as `/var/lib/pravaha` (see `PRAVAHA_LOCAL_DATA_DIR`
+in `.env.example`) so host `make osm-snapshot-download` / `make osm-bootstrap-align` and the
+`osm-connector` container share the same files without `docker compose cp`.
 
 ## Step 1 — Download snapshot
 
 1. Set in `deployments/docker/.env` (see `.env.example`):
    - `PRAVAHA_OSM_SNAPSHOT_SOURCE_URL` (Geofabrik URL above)
    - `PRAVAHA_OSM_SNAPSHOT_DATA_PATH`, `PRAVAHA_OSM_SNAPSHOT_MANIFEST_PATH`
-   - `PRAVAHA_OSM_SNAPSHOT_GEOGRAPHIC_SCOPE=Karnataka, IN`
-   - `PRAVAHA_KAFKA_BROKERS` for manifest publish (host: `localhost:9092` after `make dev-up`)
+   - `PRAVAHA_OSM_SNAPSHOT_GEOGRAPHIC_SCOPE="Southern Zone, IN"` (quotes required if the value contains commas)
+   - `PRAVAHA_KAFKA_BROKERS` — Compose uses `kafka:9092`; host `make osm-snapshot-download`
+     remaps that to `localhost:9092` when snapshot paths use the host remap (requires `make dev-up`)
 
-2. On the **host** (not in Docker), point paths at a writable directory, e.g.
-   `PRAVAHA_OSM_SNAPSHOT_DATA_PATH=./data/snapshots/karnataka-latest.osm.pbf` and
-   matching manifest/alignment paths under `./data/snapshots/`.
+2. On the **host**, `make osm-snapshot-download` runs `go run` locally. If `.env`
+   uses container paths (`/var/lib/pravaha/…`), `osm-snapshot-job.sh` maps them to the
+   same **`data/`** tree the containers mount.
 
 3. Run the one-shot job (from repo root):
 
@@ -51,8 +64,8 @@ Or align-only later:
 make osm-bootstrap-align
 ```
 
-Inside the connector container, use the `/var/lib/pravaha/snapshots/…` paths from
-`.env.example` (volume `osm-checkpoint`).
+Container paths stay `/var/lib/pravaha/snapshots/…` in `.env`; on disk they are
+`data/snapshots/…` at the repo root.
 
 Jobs load `deployments/docker/.env`, map connector service env, and set
 `PRAVAHA_OSM_SNAPSHOT_JOB_MODE`.
@@ -108,7 +121,9 @@ immediately after download (same validation rules).
 
 ## Limitations (explicit)
 
-- This bootstrap does **not** prove spatial completeness of Karnataka; geographic
+- The default PBF is **Southern Zone**, not a Karnataka clip; spatial filtering for
+  Karnataka is a **later curated-phase** concern (Spark/Gold), not Phase 1 ingest.
+- This bootstrap does **not** prove spatial completeness of any sub-region; geographic
   correctness rules in `PROJECT_CONTEXT.md` apply to curated regional datasets in
   later phases.
 - Duplicate Kafka messages remain possible across crash windows; detect via
