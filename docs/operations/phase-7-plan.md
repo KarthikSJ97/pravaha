@@ -16,7 +16,7 @@ limits are documented in the slice 1 ADR; do not treat GH Archive as full GitHub
 | **2** | GitHub connector skeleton (`src/connectors/github`): config, health, metrics; worker off by default | **Done** — `make build-github`; http://localhost:18094/readyz |
 | **3** | Hourly archive discovery + fetch + **source checkpoint** (time window / path; not OSM sequence) | **Done** — [ADR 0026](../architecture/adr/0026-github-source-checkpoint.md); `go test ./src/connectors/github/...` |
 | **4** | Raw Kafka publish (opaque or NDJSON lines per design in ADR) | **Done** — [ADR 0027](../architecture/adr/0027-github-raw-kafka-publish.md); `pravaha.github.raw.events` |
-| **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | Normalized topic provisioned; consumer metrics |
+| **5** | GitHub event schema contract + **github-normalizer** skeleton (consume raw, no parse) | **Done** — [ADR 0028](../architecture/adr/0028-github-normalized-topic.md); `make build-github-normalizer` |
 | **6** | Parse GH Archive JSON → envelope v1 (`source=github`); **parser checkpoint**; dedup identity | Unit tests; publish `pravaha.github.normalized.events` |
 | **7** | **github-hdfs-sink**: raw + normalized lake paths under `pravaha/…/github/…`, manifests, sink checkpoint | Committed batches on `hdfs-data`; quarantine path |
 | **8** | GitHub replay/benchmark (isolated namespace per ADR 0013); comparative report vs OSM | `benchmark-*` or replay run documents GitHub separately |
@@ -84,9 +84,23 @@ PRAVAHA_KAFKA_BROKERS=localhost:9092 go test -tags=integration -count=1 ./src/co
 With worker enabled, `pravaha_github_kafka_events_published_total` increases; consume
 `pravaha.github.raw.events` in Kafbat UI (`localhost:18081`).
 
+## Slice 5 verification
+
+```bash
+make sync-env
+make build-github-normalizer
+go test ./src/processors/github-normalizer/... ./src/contracts/github-event/...
+make dev-up
+curl -s http://localhost:18095/readyz
+curl -s http://localhost:18095/metrics | grep pravaha_github_normalizer
+```
+
+With `PRAVAHA_GITHUB_NORMALIZER_WORKER_ENABLED=true`, recreate `github-normalizer`;
+`pravaha_github_normalizer_raw_messages_total` increases when the raw topic receives data.
+
 ## Dependencies
 
 - Phase 1–3 patterns: raw topic → normalizer → HDFS sink → replay isolation.
 - Phase 6 query layer is optional for exit; no GitHub Trino tables in Phase 7 unless a slice is added later.
 
-Next: **slice 5** — github-normalizer skeleton + schema contract.
+Next: **slice 6** — GH Archive JSON → envelope v1 + parser checkpoint.

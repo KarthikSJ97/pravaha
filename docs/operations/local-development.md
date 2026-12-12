@@ -39,7 +39,7 @@ go run ./src
 From the repository root:
 
 ```bash
-make dev-up         # kafka, topics, kafbat-ui, platform, osm/github-connector, osm-normalizer, osm-hdfs-sink, prometheus, grafana
+make dev-up         # kafka, topics, kafbat-ui, platform, osm/github services, osm-normalizer, osm-hdfs-sink, prometheus, grafana
 make dev-up-hdfs    # optional Hadoop 3 namenode/datanode profile (ADR 0010)
 make dev-up-spark   # optional Spark local-mode profile (ADR 0014)
 make dev-up-cadence # optional Cadence + Postgres + Web + worker (ADR 0017/0018)
@@ -59,6 +59,7 @@ Endpoints (host):
 | Kafbat UI  | http://localhost:18081 (override with `KAFKA_UI_HOST_PORT`) |
 | OSM connector | http://localhost:18082/readyz (`PRAVAHA_OSM_CONNECTOR_HOST_PORT`) |
 | GitHub connector | http://localhost:18094/readyz (`PRAVAHA_GITHUB_CONNECTOR_HOST_PORT`) |
+| GitHub normalizer | http://localhost:18095/readyz (`PRAVAHA_GITHUB_NORMALIZER_HOST_PORT`) |
 | OSM normalizer | http://localhost:18083/readyz (`PRAVAHA_OSM_NORMALIZER_HOST_PORT`) |
 | OSM HDFS sink | http://localhost:18084/readyz (`PRAVAHA_OSM_HDFS_SINK_HOST_PORT`) |
 | Cadence Web | http://localhost:18088 (`CADENCE_WEB_HOST_PORT`; `make dev-up-cadence`) |

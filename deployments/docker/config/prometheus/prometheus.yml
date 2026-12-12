@@ -15,6 +15,10 @@ scrape_configs:
     static_configs:
       - targets: ["github-connector:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-github-normalizer
+    static_configs:
+      - targets: ["github-normalizer:8080"]
+    metrics_path: /metrics
   - job_name: pravaha-osm-normalizer
     static_configs:
       - targets: ["osm-normalizer:8080"]
