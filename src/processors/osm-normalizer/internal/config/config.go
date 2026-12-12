@@ -2,6 +2,7 @@ package config
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/KarthikSJ97/pravaha/src/internal/config"
 )
@@ -23,6 +24,10 @@ type Config struct {
 	MetricEventsPublishedTotal string
 	MetricPublishErrorsTotal   string
 	MetricParseErrorsTotal     string
+
+	CheckpointPath              string
+	MetricCheckpointSkipTotal   string
+	MetricCheckpointErrorsTotal string
 }
 
 func Load() (Config, error) {
@@ -77,6 +82,14 @@ func Load() (Config, error) {
 	if _, err := ParseKafkaRequiredAcks(kafkaAcks); err != nil {
 		return Config{}, err
 	}
+	metricCkptSkip, err := config.RequireEnv("METRIC_OSM_NORMALIZER_CHECKPOINT_SKIP_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
+	metricCkptErr, err := config.RequireEnv("METRIC_OSM_NORMALIZER_CHECKPOINT_ERRORS_TOTAL")
+	if err != nil {
+		return Config{}, err
+	}
 	return Config{
 		Common:                 common,
 		RawInputTopic:          rawIn,
@@ -90,6 +103,9 @@ func Load() (Config, error) {
 		MetricParseErrorsTotal:       metricParseErr,
 		KafkaClientID:                kafkaClientID,
 		KafkaRequiredAcks:            kafkaAcks,
+		CheckpointPath:               strings.TrimSpace(config.EnvOptional("OSM_NORMALIZER_CHECKPOINT_PATH")),
+		MetricCheckpointSkipTotal:    metricCkptSkip,
+		MetricCheckpointErrorsTotal:  metricCkptErr,
 	}, nil
 }
 
@@ -106,6 +122,9 @@ func (c Config) WorkerConfigOK() error {
 	}
 	if c.ConsumerGroup == "" {
 		return errors.New("OSM_NORMALIZER_CONSUMER_GROUP is required when worker enabled")
+	}
+	if c.CheckpointPath == "" {
+		return errors.New("OSM_NORMALIZER_CHECKPOINT_PATH is required when OSM_NORMALIZER_WORKER_ENABLED=true")
 	}
 	return nil
 }

@@ -8,10 +8,12 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/osm-normalizer ./s
 
 # Runtime stage
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates wget \
+RUN apk add --no-cache ca-certificates wget su-exec \
   && adduser -D -u 65532 -g 65532 nonroot
 WORKDIR /
 COPY --from=build /out/osm-normalizer /osm-normalizer
-USER 65532:65532
+COPY deployments/docker/entrypoint-pravaha-data.sh /entrypoint-pravaha-data.sh
+RUN chmod +x /entrypoint-pravaha-data.sh
 EXPOSE 8080
-ENTRYPOINT ["/osm-normalizer"]
+ENTRYPOINT ["/entrypoint-pravaha-data.sh"]
+CMD ["/osm-normalizer"]

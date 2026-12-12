@@ -5,6 +5,7 @@ import (
 	"log/slog"
 
 	normconfig "github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/config"
+	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/parsercheckpoint"
 	"github.com/KarthikSJ97/pravaha/src/processors/osm-normalizer/internal/publish"
 	"github.com/KarthikSJ97/pravaha/src/internal/metrics"
 	"github.com/segmentio/kafka-go"
@@ -48,7 +49,14 @@ func (r *Runner) Run(ctx context.Context) {
 		}
 	}()
 
-	handler := NewHandler(r.cfg, r.log, r.met, pub)
+	store, err := parsercheckpoint.OpenFile(r.cfg.CheckpointPath)
+	if err != nil {
+		r.log.Error("parser checkpoint store failed", "error", err)
+		<-ctx.Done()
+		return
+	}
+
+	handler := NewHandler(r.cfg, r.log, r.met, pub, store)
 
 	reader := kafka.NewReader(kafka.ReaderConfig{
 		Brokers:     r.cfg.KafkaBrokers,

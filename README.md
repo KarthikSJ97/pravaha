@@ -22,7 +22,7 @@ Update this table when a phase meets its exit criteria in `PROJECT_CONTEXT.md`
 | 7 | GitHub source onboarding | Planned |
 | 8 | Optional AI query interface | Out of scope (initial delivery) |
 
-**Current work:** Phase 2 slice 3 — parser checkpoint (`src/processors/osm-normalizer`).
+**Current work:** Phase 2 slice 4 — HDFS dev profile + batch sink (`docs/operations/phase-2-plan.md`).
 
 ## Repository layout
 

@@ -22,4 +22,7 @@ func SetTestEnv(t *testing.T) {
 	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_PARSE_ERRORS_TOTAL", "pravaha_osm_normalizer_parse_errors_total")
 	t.Setenv("PRAVAHA_OSM_NORMALIZER_KAFKA_CLIENT_ID", "osm-normalizer")
 	t.Setenv("PRAVAHA_OSM_NORMALIZER_KAFKA_REQUIRED_ACKS", "1")
+	t.Setenv("PRAVAHA_OSM_NORMALIZER_CHECKPOINT_PATH", "")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_CHECKPOINT_SKIP_TOTAL", "pravaha_osm_normalizer_checkpoint_skip_total")
+	t.Setenv("PRAVAHA_METRIC_OSM_NORMALIZER_CHECKPOINT_ERRORS_TOTAL", "pravaha_osm_normalizer_checkpoint_errors_total")
 }

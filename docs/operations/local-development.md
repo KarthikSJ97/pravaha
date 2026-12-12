@@ -58,8 +58,14 @@ Endpoints (host):
 
 ### Persistent data
 
-Kafka, OSM connector checkpoints, and Prometheus use named volumes (`kafka-data`,
-`osm-checkpoint`, `prometheus-data`, `grafana-data`). Restarting containers with
+Kafka, OSM connector/normalizer checkpoints, and Prometheus use named volumes
+(`kafka-data`, `osm-checkpoint`, `prometheus-data`, `grafana-data`). Connector and
+normalizer entrypoints `chown` `/var/lib/pravaha` for UID **65532** before dropping
+privileges. If you see `permission denied` on `*.checkpoint.json.tmp`, rebuild both
+images and recreate services, or run once as root:
+`docker compose exec -u root osm-normalizer chown -R 65532:65532 /var/lib/pravaha`.
+
+Restarting containers with
 `make dev-down` / `make dev-up` **without** `dev-reset-volumes` keeps broker log
 segments, replication checkpoint files, and metrics TSDB data.
 

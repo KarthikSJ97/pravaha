@@ -1,17 +1,19 @@
 # Build stage
 FROM golang:1.23-bookworm AS build
 WORKDIR /src
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/osm-connector ./src/connectors/osm
 
 # Runtime stage
 FROM alpine:3.20
-RUN apk add --no-cache ca-certificates wget \
+RUN apk add --no-cache ca-certificates wget su-exec \
   && adduser -D -u 65532 -g 65532 nonroot
 WORKDIR /
 COPY --from=build /out/osm-connector /osm-connector
-USER 65532:65532
+COPY deployments/docker/entrypoint-pravaha-data.sh /entrypoint-pravaha-data.sh
+RUN chmod +x /entrypoint-pravaha-data.sh
 EXPOSE 8080
-ENTRYPOINT ["/osm-connector"]
+ENTRYPOINT ["/entrypoint-pravaha-data.sh"]
+CMD ["/osm-connector"]

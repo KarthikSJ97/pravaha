@@ -11,3 +11,7 @@ scrape_configs:
     static_configs:
       - targets: ["osm-connector:8080"]
     metrics_path: /metrics
+  - job_name: pravaha-osm-normalizer
+    static_configs:
+      - targets: ["osm-normalizer:8080"]
+    metrics_path: /metrics

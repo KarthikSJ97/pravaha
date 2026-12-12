@@ -53,3 +53,21 @@ curl -s http://localhost:18083/metrics | grep events_published
 ```
 
 Identity format: `osm:<replication_sequence>:<type>:<id>:v<version>:<action>`.
+
+## Slice 3 verification
+
+```bash
+go test -race -count=1 ./src/processors/osm-normalizer/internal/parsercheckpoint/...
+```
+
+With worker enabled, parser state is persisted separately from the connector source
+checkpoint:
+
+```bash
+docker compose -f deployments/docker/compose.yaml exec osm-normalizer \
+  cat /var/lib/pravaha/osm-parser.checkpoint.json
+```
+
+After restarting `osm-normalizer`, offsets already in the checkpoint file should not
+republish (`pravaha_osm_normalizer_checkpoint_skip_total` may increase). Offset gaps
+surface as checkpoint errors, not silent skips.
